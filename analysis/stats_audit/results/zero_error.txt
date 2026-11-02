@@ -1,0 +1,15 @@
+method, P, A, bound at X = 0 (true rho not needed: no errors observed)
+cp_indep, 45, 1603, 0.00230
+boot_pct, 45, 1603, 0.00000
+wald_cluster_t, 45, 1603, 0.00000
+cp_deff_est, 45, 1603, 0.00230
+cp_deff_assumed_rho0.10, 45, 1603, 0.01216
+cp_deff_assumed_rho0.20, 45, 1603, 0.02192
+bayes_betabin, 45, 1603, 0.01423
+cp_indep, 75, 2744, 0.00134
+boot_pct, 75, 2744, 0.00000
+wald_cluster_t, 75, 2744, 0.00000
+cp_deff_est, 75, 2744, 0.00134
+cp_deff_assumed_rho0.10, 75, 2744, 0.00745
+cp_deff_assumed_rho0.20, 75, 2744, 0.01351
+bayes_betabin, 75, 2744, 0.00863

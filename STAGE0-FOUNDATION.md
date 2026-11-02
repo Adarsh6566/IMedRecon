@@ -39,7 +39,7 @@ Design and implement Clinix-MR, a resource-efficient multimodal medication recon
 > (b) an end-to-end VLM/LLM reconciliation baseline.
 
 The operating point is a field-level incorrect-acceptance rate of ≤ 2% (decision D1), with each system's acceptance
-threshold selected on validation and applied unchanged to test. The end-to-end baseline is B1-local, the VLM/LLM that
+threshold screened on validation, locked, and confirmed once on test. The end-to-end baseline is B1-local, the VLM/LLM that
 fits the 8 GB GPU. An optional hosted model (B1-hosted, decision D4) is a separate reference on synthetic data only and
 never replaces the local comparison. Details and the decision rule: benchmark specification §10.4–§10.8.
 
@@ -67,7 +67,7 @@ treatments, prescribe medicines or autonomously alter medication instructions.
 | Medication schema | Exact fields and allowed values |
 | Medication status | active, started, stopped, changed, held, historical, unknown |
 | Identity normalisation | Brand, generic, strength, formulation |
-| Extraction validity | correct, misrecognised, unsupported, insufficient evidence |
+| Extraction validity | Evidence state (clear, degraded, destroyed, absent) and output outcome (correct, misrecognised, unsupported, correct abstention, missed extraction) |
 | Event relationship | consistent, contradiction, temporal change, duplicate, unresolved |
 | Temporal rules | Event timestamps, encounter ordering, source precedence |
 | Synthetic generation | Templates, variations, corruption procedures |
@@ -88,9 +88,11 @@ against that, and a model's own extraction error never changes the benchmark lab
 
 | # | Deliverable | Document | Status |
 |---|---|---|---|
-| 1 | IMedRecon-Bench Specification | [docs/stage0/01-benchmark-specification.md](docs/stage0/01-benchmark-specification.md) | Draft v0.2 |
-| 2 | Literature and Baseline Audit | `docs/stage0/02-literature-baseline-audit.md` | Not started |
-| 3 | Technical Architecture and Experimental Blueprint | `docs/stage0/03-architecture-blueprint.md` | Not started |
+| 1 | IMedRecon-Bench Specification | [docs/stage0/01-benchmark-specification.md](docs/stage0/01-benchmark-specification.md) | Draft v0.3 |
+| 1b | Statistical design for the primary endpoint (supports Deliverable 1) | [docs/stage0/01b-statistical-design.md](docs/stage0/01b-statistical-design.md) | Draft v0.1 |
+| 1c | Evaluation protocol (supports Deliverable 1) | [docs/stage0/02-evaluation-protocol.md](docs/stage0/02-evaluation-protocol.md) | Draft v0.1 |
+| 2 | Literature and Baseline Audit | `docs/stage0/03-literature-baseline-audit.md` | Not started |
+| 3 | Technical Architecture and Experimental Blueprint | `docs/stage0/04-architecture-blueprint.md` | Not started |
 
 Deliverable 1 comes first. Deliverable 2 can run in parallel where it informs benchmark choices (n2c2 medication
 schemas, existing Indian prescription benchmarks). Deliverable 3 starts only once the benchmark is frozen.
@@ -101,6 +103,9 @@ schemas, existing Indian prescription benchmarks). Deliverable 3 starts only onc
   rules and the test split first, and by the independent transfer set.
 - **Data access.** No public dataset pairs prescription images with dictations of the same encounter; the paired set
   will be synthetic. Real data, if any, must be de-identified and used with consent.
+- **Statistical power.** The planned 300-patient split may be too small to certify an incorrect-acceptance rate of 2%
+  when errors cluster within patients. This is quantified in `01b-statistical-design.md` and must be resolved before
+  freeze (by enlarging the evaluation cohort or by changing what is claimed), not by loosening the rule silently.
 - **VRAM.** OCR, ASR, VLM and NER models cannot all stay resident in 8 GB; GPU scheduling is a design problem, not a
   footnote.
 - **Citations.** Every reference in the literature audit is verified against the primary source before use.

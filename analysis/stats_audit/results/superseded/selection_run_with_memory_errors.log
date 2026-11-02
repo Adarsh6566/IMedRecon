@@ -1,0 +1,94 @@
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\pool.py", line 48, in mapstar
+    return list(map(*args))
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\Projects\ClinixMR\analysis\stats_audit\sim_selection.py", line 97, in run
+    ucb_t = {k: np.stack([UCB[k](mt[:, :, j], xt[:, :, j]) for j in range(K)], axis=1) for k in need_t}
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\Projects\ClinixMR\analysis\stats_audit\sim_selection.py", line 97, in <dictcomp>
+    ucb_t = {k: np.stack([UCB[k](mt[:, :, j], xt[:, :, j]) for j in range(K)], axis=1) for k in need_t}
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\Projects\ClinixMR\analysis\stats_audit\sim_selection.py", line 97, in <listcomp>
+    ucb_t = {k: np.stack([UCB[k](mt[:, :, j], xt[:, :, j]) for j in range(K)], axis=1) for k in need_t}
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\Projects\ClinixMR\analysis\stats_audit\sim_selection.py", line 39, in <lambda>
+    "bayes_betabin": lambda m, x: c.ucb_bayes_bb(m, x),
+                                  ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\Projects\ClinixMR\analysis\stats_audit\common.py", line 119, in ucb_bayes_bb
+    t2 = gammaln((mm - xx)[:, None, None, :] + b[None, :, :, None])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 20.6 MiB for an array with shape (40, 90, 10, 75) and data type float64
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\DELL\Projects\ClinixMR\analysis\stats_audit\sim_selection.py", line 135, in <module>
+    res = pool.map(run, tasks, chunksize=1)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\pool.py", line 774, in get
+    raise self._value
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 20.6 MiB for an array with shape (40, 90, 10, 75) and data type float64
+
+real	1m58.994s
+user	0m0.000s
+sys	0m0.015s
+hon\Python311\Lib\multiprocessing\spawn.py", line 297, in _fixup_main_from_path
+    main_content = runpy.run_path(main_path,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+    main_content = runpy.run_path(main_path,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 291, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\DELL\Projects\ClinixMR\analysis\stats_audit\sim_selection.py", line 25, in <module>
+  File "<frozen runpy>", line 291, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\DELL\Projects\ClinixMR\analysis\stats_audit\sim_selection.py", line 25, in <module>
+    from scipy.optimize import brentq
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\scipy\optimize\__init__.py", line 422, in <module>
+    from scipy.optimize import brentq
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\scipy\optimize\__init__.py", line 423, in <module>
+    from ._minimize import *
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\scipy\optimize\_minimize.py", line 31, in <module>
+    from ._optimize import *
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\scipy\optimize\_optimize.py", line 33, in <module>
+    from scipy.linalg import cholesky, issymmetric, LinAlgError
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\scipy\linalg\__init__.py", line 202, in <module>
+    from scipy.linalg import cholesky, issymmetric, LinAlgError
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\scipy\linalg\__init__.py", line 219, in <module>
+    from ._lbfgsb_py import _minimize_lbfgsb
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\scipy\optimize\_lbfgsb_py.py", line 38, in <module>
+    from ._cythonized_array_utils import *
+  File "scipy/linalg/_cythonized_array_utils.pyx", line 11, in init scipy.linalg._cythonized_array_utils
+    from ._decomp_update import *
+ImportError: DLL load failed while importing _decomp_update: The paging file is too small for this operation to complete.
+    from . import _lbfgsb
+ImportError: DLL load failed while importing _lbfgsb: The paging file is too small for this operation to complete.
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\scipy\_lib\_util.py", line 17, in <module>
+    from scipy._lib._array_api import (Array, array_namespace, is_lazy_array, is_numpy,
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\scipy\_lib\_array_api.py", line 24, in <module>
+    from scipy._lib.array_api_compat import (
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\scipy\_lib\array_api_compat\numpy\__init__.py", line 9, in <module>
+    __all__ = clone_module("numpy", globals())
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\scipy\_lib\array_api_compat\_internal.py", line 64, in clone_module
+    exec(f"from {mod.__name__} import *", objs)
+  File "<string>", line 1, in <module>
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\numpy\__init__.py", line 731, in __getattr__
+    import numpy.random as random
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\numpy\random\__init__.py", line 180, in <module>
+    from . import _bounded_integers, _common, _pickle
+  File "C:\Users\DELL\AppData\Local\Programs\Python\Python311\Lib\site-packages\numpy\random\_pickle.py", line 7, in <module>
+    from .mtrand import RandomState
+ImportError: DLL load failed while importing mtrand: The paging file is too small for this operation to complete.
+wrote results/selection.csv 720 rows
