@@ -4,7 +4,7 @@ A system that extracts medication events from handwritten and printed prescripti
 historical records, aligns them across sources, tells recognition errors apart from genuine contradictions, duplicates
 and legitimate changes over time, and uses calibrated uncertainty to decide what a human must verify.
 
-**Current stage: Stage 0 (foundation).** No implementation. The benchmark specification comes first.
+**Current stage: Stage 0 (foundation).** No implementation. Benchmark specification drafted (v0.1, nothing frozen yet).
 
 ## Start here
 
@@ -15,7 +15,7 @@ and legitimate changes over time, and uses calibrated uncertainty to decide what
 
 | Document | Contents |
 |---|---|
-| [docs/stage0/01-benchmark-specification.md](docs/stage0/01-benchmark-specification.md) | IMedRecon-Bench: schema, label taxonomy, generation, annotation, splits, evaluation |
+| [docs/stage0/01-benchmark-specification.md](docs/stage0/01-benchmark-specification.md) | IMedRecon-Bench v0.1 draft: schema, label taxonomy, generation, annotation, splits, evaluation, open decisions (§14) |
 | `docs/stage0/02-literature-baseline-audit.md` | *Not started.* 25–35 verified publications and implementations |
 | `docs/stage0/03-architecture-blueprint.md` | *Not started.* Services, models, GPU scheduling, APIs, schema, milestones |
 

@@ -79,7 +79,7 @@ from "the doctor changed it".
 
 | # | Deliverable | Document | Status |
 |---|---|---|---|
-| 1 | IMedRecon-Bench Specification | [docs/stage0/01-benchmark-specification.md](docs/stage0/01-benchmark-specification.md) | Skeleton |
+| 1 | IMedRecon-Bench Specification | [docs/stage0/01-benchmark-specification.md](docs/stage0/01-benchmark-specification.md) | Draft v0.1 |
 | 2 | Literature and Baseline Audit | `docs/stage0/02-literature-baseline-audit.md` | Not started |
 | 3 | Technical Architecture and Experimental Blueprint | `docs/stage0/03-architecture-blueprint.md` | Not started |
 
