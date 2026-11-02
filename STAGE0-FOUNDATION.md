@@ -38,17 +38,22 @@ Design and implement Clinix-MR, a resource-efficient multimodal medication recon
 > will require less human verification than (a) independent per-modality extraction with fixed confidence thresholds and
 > (b) an end-to-end VLM/LLM reconciliation baseline.
 
-The operating point (the incorrect-acceptance rate) is fixed in the benchmark specification before any system is built.
+The operating point is a field-level incorrect-acceptance rate of ≤ 2% (decision D1), with each system's acceptance
+threshold selected on validation and applied unchanged to test. The end-to-end baseline is B1-local, the VLM/LLM that
+fits the 8 GB GPU. An optional hosted model (B1-hosted, decision D4) is a separate reference on synthetic data only and
+never replaces the local comparison. Details and the decision rule: benchmark specification §10.4–§10.8.
 
 ## 5. Evaluation
 
 Evaluate against the baselines above using **IMedRecon-Bench**:
 
 - generation rules fixed before system development;
-- held-out test set, split at encounter/template level;
+- held-out test set, split at patient/template level;
 - controlled OCR/ASR corruption;
 - public component-level datasets;
-- a small, independently validated transfer set (real or semi-synthetic).
+- a small transfer set of independently authored semi-synthetic cases (decision D5). It measures generalisation beyond
+  the benchmark generator, not real-world clinical performance, and is never used for training, model selection,
+  calibration or threshold tuning.
 
 ## 6. Scope
 
@@ -67,19 +72,23 @@ treatments, prescribe medicines or autonomously alter medication instructions.
 | Temporal rules | Event timestamps, encounter ordering, source precedence |
 | Synthetic generation | Templates, variations, corruption procedures |
 | Annotation protocol | Ground-truth definitions and adjudication |
-| Data splitting | Encounter/template-level separation |
+| Data splitting | Patient/template-level separation |
 | Evaluation | Metrics, baselines, acceptance criteria |
-| Transfer validation | Independent real or semi-synthetic cases |
+| Transfer validation | Independently authored semi-synthetic cases (Option B, decided) |
 
 Extraction validity and event relationship are two **independent label axes**: a pair of mentions can be a temporal
 change *and* contain a misrecognised dose. Keeping them separate is what lets the system tell "the OCR misread it" apart
 from "the doctor changed it".
 
+The benchmark labels only what the generator deliberately built (the *construction cause*, e.g. injected corruption or a
+seeded contradiction). What an evaluated system explains (its *predicted cause*, e.g. recognition error) is scored
+against that, and a model's own extraction error never changes the benchmark label (specification §5).
+
 ## 8. Deliverables (Stage 0)
 
 | # | Deliverable | Document | Status |
 |---|---|---|---|
-| 1 | IMedRecon-Bench Specification | [docs/stage0/01-benchmark-specification.md](docs/stage0/01-benchmark-specification.md) | Draft v0.1 |
+| 1 | IMedRecon-Bench Specification | [docs/stage0/01-benchmark-specification.md](docs/stage0/01-benchmark-specification.md) | Draft v0.2 |
 | 2 | Literature and Baseline Audit | `docs/stage0/02-literature-baseline-audit.md` | Not started |
 | 3 | Technical Architecture and Experimental Blueprint | `docs/stage0/03-architecture-blueprint.md` | Not started |
 
