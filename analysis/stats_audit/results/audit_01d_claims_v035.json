@@ -1,0 +1,442 @@
+[
+ {
+  "id": "R1",
+  "section": "0",
+  "claim": "Python 3.11.9, numpy 2.4.6, scipy 1.17.1",
+  "recomputed": "3.11.9, 2.4.6, 1.17.1",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T1a",
+  "section": "1",
+  "claim": "rho_max = base rho: 1.1%-11.6% across non-neutral profiles",
+  "recomputed": "1.1%-11.6%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T1a2",
+  "section": "1",
+  "claim": "'above the 2.5% limit in several'",
+  "recomputed": "19 of 24 cells above 2.5%, 18 by more than 2 SE",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T1b",
+  "section": "1",
+  "claim": "pooled rho 0.026-0.309 (within) and 0.032-0.325 (total)",
+  "recomputed": "0.026-0.309 and 0.032-0.325",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T1c",
+  "section": "1",
+  "claim": "rho_cond: 0.0-2.1%; rho_total: 0.0-1.6% (all fixed-voice rows)",
+  "recomputed": "0.0%-2.1%; 0.0%-1.6%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T1c2",
+  "section": "1",
+  "claim": "with rho_cond the maximum is 2.1% (limit 2.5%)",
+  "recomputed": "max 2.1%; non-neutral max 2.1%; SE of the maximum cell 0.2 points",
+  "status": "NOTE",
+  "note": "one cell at 2.1% is within 2 SE of 2.5%; 'was not contradicted' is the correct reading, 'valid' is not"
+ },
+ {
+  "id": "T1d",
+  "section": "1",
+  "claim": "random-voice rows 12.4%-16.4%",
+  "recomputed": "12.4%-16.4%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T1e",
+  "section": "1",
+  "claim": "clipped target differs from unclipped by under 0.04 points",
+  "recomputed": "0.031 points",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T1f",
+  "section": "1",
+  "claim": "4,000 runs per row; 45 or 75 patients",
+  "recomputed": "runs ['4000']; patients ['45', '75']",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T1g",
+  "section": "1",
+  "claim": "true estimand 2.00% after calibration (fixed-voice rows)",
+  "recomputed": "max deviation 0.000 points",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T1h2",
+  "section": "1",
+  "claim": "random-voice target is 2.00% (rho_param 0.02)",
+  "recomputed": "calibrated on 200 voice draws; population mean 1.972% (SE 0.002)",
+  "status": "CALC",
+  "note": "the target was fitted on a small voice sample; see report finding S-4"
+ },
+ {
+  "id": "T1h5",
+  "section": "1",
+  "claim": "random-voice target is 2.00% (rho_param 0.05)",
+  "recomputed": "calibrated on 200 voice draws; population mean 1.979% (SE 0.002)",
+  "status": "CALC",
+  "note": "the target was fitted on a small voice sample; see report finding S-4"
+ },
+ {
+  "id": "S2-0.10-0.005",
+  "section": "2",
+  "claim": "power 83% at 75 patients, rho 0.10, true IAR 0.5% (01b 7.4)",
+  "recomputed": "83.0%",
+  "status": "OK",
+  "note": "bound = design effect from the TRUE rho, no DEFF_hat term (sim_sizing.ucb_known), 2000 runs"
+ },
+ {
+  "id": "S2-0.05-0.005",
+  "section": "2",
+  "claim": "power 98% at 75 patients, rho 0.05, true IAR 0.5% (01b 7.4)",
+  "recomputed": "97.5%",
+  "status": "OK",
+  "note": "bound = design effect from the TRUE rho, no DEFF_hat term (sim_sizing.ucb_known), 2000 runs"
+ },
+ {
+  "id": "S2-0.10-0.01",
+  "section": "2",
+  "claim": "power 34% at 75 patients, rho 0.10, true IAR 1% (01b 7.4)",
+  "recomputed": "33.6%",
+  "status": "OK",
+  "note": "bound = design effect from the TRUE rho, no DEFF_hat term (sim_sizing.ucb_known), 2000 runs"
+ },
+ {
+  "id": "S2-0.05-0.01",
+  "section": "2",
+  "claim": "power 62% at 75 patients, rho 0.05, true IAR 1% (01b 7.4)",
+  "recomputed": "62.1%",
+  "status": "OK",
+  "note": "bound = design effect from the TRUE rho, no DEFF_hat term (sim_sizing.ucb_known), 2000 runs"
+ },
+ {
+  "id": "S2-0.02-0.01",
+  "section": "2",
+  "claim": "power 87% at 75 patients, rho 0.02, true IAR 1% (01b 7.4)",
+  "recomputed": "86.6%",
+  "status": "OK",
+  "note": "bound = design effect from the TRUE rho, no DEFF_hat term (sim_sizing.ucb_known), 2000 runs"
+ },
+ {
+  "id": "S2m-0.1-0.005",
+  "section": "2",
+  "claim": "M6 as specified (max with DEFF_hat, rho_max = 0.10): power at 75 patients, rho 0.1, IAR 0.5%",
+  "recomputed": "78.8%",
+  "status": "NOTE",
+  "note": "compare the oracle 83.0%; the power figures quoted in 01d are for the oracle bound, not for M6"
+ },
+ {
+  "id": "S2m-0.1-0.01",
+  "section": "2",
+  "claim": "M6 as specified (max with DEFF_hat, rho_max = 0.10): power at 75 patients, rho 0.1, IAR 1%",
+  "recomputed": "32.6%",
+  "status": "NOTE",
+  "note": "compare the oracle 33.6%; the power figures quoted in 01d are for the oracle bound, not for M6"
+ },
+ {
+  "id": "S2m-0.05-0.005",
+  "section": "2",
+  "claim": "M6 as specified (max with DEFF_hat, rho_max = 0.10): power at 75 patients, rho 0.05, IAR 0.5%",
+  "recomputed": "86.4%",
+  "status": "NOTE",
+  "note": "compare the oracle 97.5%; the power figures quoted in 01d are for the oracle bound, not for M6"
+ },
+ {
+  "id": "S2m-0.05-0.01",
+  "section": "2",
+  "claim": "M6 as specified (max with DEFF_hat, rho_max = 0.10): power at 75 patients, rho 0.05, IAR 1%",
+  "recomputed": "24.9%",
+  "status": "NOTE",
+  "note": "compare the oracle 62.1%; the power figures quoted in 01d are for the oracle bound, not for M6"
+ },
+ {
+  "id": "T2a",
+  "section": "4",
+  "claim": "M6 (rho_max = rho): at most 1.7% for gamma >= 0",
+  "recomputed": "1.7%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T2b",
+  "section": "4",
+  "claim": "M6: up to 16.7% (P=45, rho=0.1, gamma=-0.5) for gamma < 0",
+  "recomputed": "16.7% (P=45, rho=0.1, gamma=-0.5)",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T2c",
+  "section": "4",
+  "claim": "variance ratio 1.03-2.18 when gamma < 0",
+  "recomputed": "1.03-2.18",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T2d",
+  "section": "4",
+  "claim": "true design effect 1.06-2.30 times the floor",
+  "recomputed": "1.06-2.30",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T2e",
+  "section": "4",
+  "claim": "rho_w 0.022-0.237, up to 2.4 times the base rho",
+  "recomputed": "0.022-0.237; max ratio 2.37",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T2f",
+  "section": "4",
+  "claim": "oracle design-effect floor gave at most 1.8%",
+  "recomputed": "1.8%; max SE 0.21 points",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T2-m6_rho_0.20",
+  "section": "4",
+  "claim": "m6_rho_0.20: max gamma>=0 0.0%, gamma<0 4.8%",
+  "recomputed": "0.0%, 4.8%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T2-deff_hat_only",
+  "section": "4",
+  "claim": "deff_hat_only: max gamma>=0 6.0%, gamma<0 42.9%",
+  "recomputed": "6.0%, 42.9%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T2-wald_t",
+  "section": "4",
+  "claim": "wald_t: max gamma>=0 10.7%, gamma<0 34.8%",
+  "recomputed": "10.7%, 34.8%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T2-score_t",
+  "section": "4",
+  "claim": "score_t: max gamma>=0 9.7%, gamma<0 53.1%",
+  "recomputed": "9.7%, 53.1%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T2-boot_t",
+  "section": "4",
+  "claim": "boot_t: max gamma>=0 3.9%, gamma<0 7.5%",
+  "recomputed": "3.9%, 7.5%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T2-m6_mmax_floor",
+  "section": "4",
+  "claim": "m6_mmax_floor: max gamma>=0 1.1%, gamma<0 4.7%",
+  "recomputed": "1.1%, 4.7%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T2g",
+  "section": "4",
+  "claim": "studentised bootstrap: B = 10,000, 1,000 runs",
+  "recomputed": "runs ['1000'], others ['4000']; max MC SE 0.83 points",
+  "status": "NOTE",
+  "note": "boot_t has 1,000 runs per cell (SE up to ~0.8 points near 7%), the other methods 4,000: the 3.9% and 7.5% are less precise"
+ },
+ {
+  "id": "T2amb-m6_rho_eq",
+  "section": "4",
+  "claim": "cells within 2 SE of the 2.5% limit for m6_rho_eq",
+  "recomputed": "4 cells",
+  "status": "NOTE",
+  "note": "[('45', '0.02', '-1.0', 0.0253), ('45', '0.02', '-0.5', 0.0283), ('45', '0.05', '-1.0', 0.0225), ('75', '0.02', '-1.0', 0.0222)]"
+ },
+ {
+  "id": "T2amb-m6_rho_0.20",
+  "section": "4",
+  "claim": "cells within 2 SE of the 2.5% limit for m6_rho_0.20",
+  "recomputed": "1 cells",
+  "status": "NOTE",
+  "note": "[('45', '0.1', '-0.5', 0.0217)]"
+ },
+ {
+  "id": "T2amb-m6_mmax_floor",
+  "section": "4",
+  "claim": "cells within 2 SE of the 2.5% limit for m6_mmax_floor",
+  "recomputed": "0 cells",
+  "status": "NOTE",
+  "note": "[]"
+ },
+ {
+  "id": "T2h",
+  "section": "4",
+  "claim": "true estimand 2.00% in every T2 cell",
+  "recomputed": "max deviation 0.000 points",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "S13a",
+  "section": "5",
+  "claim": "DEFF_hat alone: 1.9%-6.0% over neutral and favourable cells, up to 42.9% adverse",
+  "recomputed": "1.9%-6.0%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "S13b",
+  "section": "5",
+  "claim": "'The floor alone behaves conservatively when rho_max is right and sizes are uninformative'",
+  "recomputed": "no simulation of a floor-only bound with a declared rho_max exists in v0.3.3; every M6 variant simulated includes the DEFF_hat term; sim_sizing used a floor-only oracle",
+  "status": "DIFF",
+  "note": "unsupported as worded; the evidence is for M6 (the maximum) at gamma >= 0, max 1.7%"
+ },
+ {
+  "id": "S13c",
+  "section": "5",
+  "claim": "zero errors: 1.2% (45 patients) and 0.7% (75) at rho_max = 0.10",
+  "recomputed": "1.2% and 0.7%",
+  "status": "OK",
+  "note": "single deterministic example (seed 7, one draw of cluster sizes), not a distribution; A differs between the two sizes"
+ },
+ {
+  "id": "T3-0",
+  "section": "3",
+  "claim": "percentile superpopulation P=(15,): 90.1-93.1%",
+  "recomputed": "90.1-93.1%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T3-1",
+  "section": "3",
+  "claim": "percentile superpopulation P=(30, 75, 225): 92.0-95.9%",
+  "recomputed": "92.0-95.9%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T3-2",
+  "section": "3",
+  "claim": "wald_t superpopulation P=(15,): 93.7-95.1%",
+  "recomputed": "93.7-95.1%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T3-3",
+  "section": "3",
+  "claim": "wald_t superpopulation P=(30, 75, 225): 93.4-96.1%",
+  "recomputed": "93.4-96.1%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T3-4",
+  "section": "3",
+  "claim": "boot_t superpopulation P=(15,): 93.8-95.0%",
+  "recomputed": "93.8-95.0%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T3-5",
+  "section": "3",
+  "claim": "boot_t superpopulation P=(30, 75, 225): 93.7-96.2%",
+  "recomputed": "93.7-96.2%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T3-6",
+  "section": "3",
+  "claim": "wald_t conditional P=(15, 30, 75, 225): 98.1-99.3%",
+  "recomputed": "98.1-99.3%",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T3se",
+  "section": "3",
+  "claim": "Monte-Carlo SE about 0.7 points per row",
+  "recomputed": "max 0.94 points; reps ['1000']; B ['10000']",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "T3low",
+  "section": "3",
+  "claim": "cells with superpopulation coverage more than 2 SE below 95%",
+  "recomputed": "8 cells",
+  "status": "NOTE",
+  "note": "[('15', 'percentile', '0.931'), ('15', 'percentile', '0.901'), ('15', 'percentile', '0.916'), ('15', 'percentile', '0.919'), ('30', 'percentile', '0.934'), ('30', 'wald_t', '0.934'), ('30', 'percentile', '0.92'), ('75', 'percentile', '0.934')]"
+ },
+ {
+  "id": "T3cond",
+  "section": "3",
+  "claim": "conditional-estimand rows coincide with superpopulation rows when the nominal difference is 0",
+  "recomputed": "yes: for d = 0 the two estimands are identical by construction (p1 = p2)",
+  "status": "NOTE",
+  "note": "the 'conditional' columns are informative only for the d = -0.10 rows; ranges that pool both overstate the evidence"
+ },
+ {
+  "id": "A-T3",
+  "section": "App A",
+  "claim": "T3: opportunities per patient 'Poisson(Gamma(4, mean 12))'",
+  "recomputed": "code is rng.gamma(4.0, 12.0): shape 4, SCALE 12, mean 48",
+  "status": "DIFF",
+  "note": "documentation error: the mean is 48, not 12"
+ },
+ {
+  "id": "A-T1",
+  "section": "App A",
+  "claim": "T1: accepted counts independent; Poisson(Gamma(4, scale 10)) mean 40",
+  "recomputed": "mean 40; m_eff = 51",
+  "status": "OK",
+  "note": ""
+ },
+ {
+  "id": "A-T2",
+  "section": "App A",
+  "claim": "T2: lambda_i = 40 * weights / norm (no gamma variation of cluster size)",
+  "recomputed": "neutral m_eff in CSV: ['41.0']; baseline m_eff 51",
+  "status": "NOTE",
+  "note": "the 'neutral' T2 scenario has homogeneous expected cluster size (m_eff 41), unlike the baseline generator and the planned design (m_eff about 51)"
+ },
+ {
+  "id": "A-seed",
+  "section": "0",
+  "claim": "seeds are fixed and independent per configuration",
+  "recomputed": "T2 uses SeedSequence([20261104, idx]); sim_sizing.py (v0.3) uses the same form [20261104, idx]",
+  "status": "NOTE",
+  "note": "identical seed entropy for idx < 30 across two different simulations: harmless for validity, but not 'independent streams'"
+ }
+]
