@@ -1,6 +1,6 @@
 # Decision Note: E17, evidence locators and primary event matching
 
-**Status:** Draft v0.1, accompanies specification Draft v0.3.4. **E17 stays open.** This note compares the options and
+**Status:** Draft v0.1, accompanies specification Draft v0.3.6. **E17 stays open.** This note compares the options and
 recommends one; nothing in the protocol, the reference scorer or the fixtures has been changed to implement either.
 **Date:** 2026-11-04
 **Decision needed from:** the project owner (E17 in `02-evaluation-protocol.md` §10).

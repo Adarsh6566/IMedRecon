@@ -1,6 +1,6 @@
 # Statistical Design for the Primary Endpoint
 
-**Status:** Draft v0.1, accompanies benchmark specification Draft v0.3.4 (written for v0.3). Nothing is frozen. Tables regenerated in v0.3.3 (undefined bounds no longer count as bounds of 0). Amended in v0.3.1 and v0.3.3 by `01c-statistical-addendum.md` (fixed versus random source factors, ratio-of-totals assumptions, the paired review-rate interval, and a correction to the M6 definition).
+**Status:** Draft v0.1, accompanies benchmark specification Draft v0.3.6 (written for v0.3). Nothing is frozen. Tables regenerated in v0.3.3 (undefined bounds no longer count as bounds of 0). Sample-size sections qualified in v0.3.6 (the power figures are for an oracle bound, not M6). Amended in v0.3.1 and v0.3.3 by `01c-statistical-addendum.md` (fixed versus random source factors, ratio-of-totals assumptions, the paired review-rate interval, and a correction to the M6 definition).
 **Date:** 2026-11-02
 **Supports:** specification sections 10.4 (primary endpoint), 10.7 (statistics) and 10.8 (decision rules), and the points C1/C2/C3.
 
@@ -137,7 +137,7 @@ patients) but still above 2.5% whenever ρ ≥ 0.02. Limitation: cannot be calib
 **M6. Beta-quantile limit on effective counts (Clopper–Pearson form), design effect from an assumed ρ_max.** *(v0.3.3: with fractional effective counts the limit is a continuous approximation of the Clopper–Pearson limit. It has no exact coverage guarantee. Its validity was shown only by simulation, and `01c` §2 shows it fails when accepted counts are positively associated with error propensity; S11 is open.)*
 Design effect used: DEFF = max(DEFF_hat, 1 + (m_eff − 1) ρ_max), with DEFF_hat = max(1, V_cl / V_bin) when errors are observed and 1 otherwise; the exact formulas, inputs and edge cases are in specification 10.4.2 step 2 and `01c` §2.6, and the reference code is `analysis/stats_audit/deff_reference.py`. *(Corrected in v0.3.1 and made exact in v0.3.2: this is what the simulations computed; the v0.3 text gave only the assumed term.)* Target: θ, *conditional on the true ρ being no larger than ρ_max*. Zero errors: positive, and large (1.2% at ρ_max = 0.10
 and 2.2% at ρ_max = 0.20 for 45 patients and 1,600 accepted fields). Sparse errors: behaves like a binomial bound at the
-reduced effective sample size, so it is as valid as that approximation. Correlation: valid when ρ ≤ ρ_max, anti-conservative
+reduced effective sample size, so it is only as reliable as that approximation. Correlation: not contradicted when ρ ≤ ρ_max (with uninformative cluster sizes; `01c` §2 shows it fails otherwise), anti-conservative
 when ρ exceeds it. Found: type-I error 0.0–0.2% for ρ ≤ 0.10 with ρ_max = 0.10, 2.4% at ρ = 0.20 and 11.7% at ρ = 0.40
 (45 patients). Limitation: the guarantee is only as good as the assumption about ρ, which is not testable from sparse
 errors; power is poor (below).
@@ -147,7 +147,7 @@ Target: the population mean error rate μ under the model *p_i ~ Beta(μ s, (1 �
 μ uniform on [10⁻⁴, 0.30], ρ on ten equally weighted values from 0.001 to 0.5. These are a modelling choice, not a derived
 optimum. Zero errors: positive bound (1.4% for 45 patients), driven by the prior on ρ because the data cannot rule out large
 ρ. Sparse errors: the posterior is dominated by the ρ prior. Correlation: estimated rather than assumed, within the prior's
-range. Found: type-I 0.4–2.8% across all beta-binomial scenarios (valid in those), 9.1% and 7.2% in the contaminated
+range. Found: type-I 0.4–2.8% across all beta-binomial scenarios (not contradicted in those), 9.1% and 7.2% in the contaminated
 scenario (misspecified), and very low power (below). Limitation: result depends on the prior; not robust to heavy-tailed
 patient heterogeneity; computing a coverage guarantee needs the model to be correct.
 
@@ -256,13 +256,13 @@ IAR is lower. Only methods that stay near or below 2.5% in §2 are worth asking 
 
 What the tables show:
 
-1. **No method is both valid and powerful at the planned sizes.** The methods that stay at or below about 2.5% type-I error
+1. **No method both held its nominal level and was powerful at the planned sizes.** The methods that stayed at or below about 2.5% type-I error
    across clustering levels (M6 with ρ_max = 0.20, and M7 in the beta-binomial scenarios) certify a truly 1%-IAR system only
    a small fraction of the time. At 75 patients and ρ = 0.10, M6 with ρ_max = 0.10 certifies a system with a true IAR of 0.5% 79%
    of the time and one with 1% only 33% of the time. M7 certifies 35% and 10%.
-2. **The powerful methods are the invalid ones.** M1 and the v0.2 rule certify well, because they ignore most of the
+2. **The powerful methods are the ones that did not hold their level.** M1 and the v0.2 rule certify well, because they ignore most of the
    clustering. Their apparent power is the same defect that makes them wrong at the 2% boundary.
-3. **Each method that is valid depends on an assumption about ρ.** M6 on ρ ≤ ρ_max; M7 on the model and the prior. The data
+3. **Each method that held its level depends on an assumption about ρ.** M6 on ρ ≤ ρ_max; M7 on the model and the prior. The data
    available at validation (a few dozen errors in a few dozen patients) cannot test either assumption, because ρ is estimated
    from the same sparse errors.
 4. **A system with a true IAR close to 2% cannot be certified at these cohort sizes by any method here.** To be certified
@@ -386,7 +386,7 @@ Findings:
    threshold truly violates 2% in about a quarter of runs under strong clustering (24–25% for every system tested), against
    5–7% when the design effect is estimated, and 0–3% when it is taken from an assumed ρ_max = 0.10.
 2. **The one-shot test confirmation removes most of this.** The probability that the test certifies a threshold that truly
-   violates 2% stays at or below 0.5% for every valid-ish confirmation bound, even when the screening choice is wrong 7% of
+   violates 2% stays at or below 0.5% for every confirmation bound tried, even when the screening choice is wrong 7% of
    the time. Only the independent-field bound used for confirmation leaks (2–4% false certification under clustering).
    This is the main structural result: the validity of the final claim rests on the test, not on validation.
 3. **A conservative confirmation bound makes the lock-in problem a power problem.** The more conservative the test bound
@@ -525,6 +525,31 @@ A model-based cross-check with the hierarchical beta-binomial bound (ρ = 0.10, 
 It needs about 150 patients for 91% power at a true IAR of 0.5% and more than 150 for any useful power at 1%, against 99%
 and 70% for the oracle bound at 150 patients. A bound that must also learn ρ costs patients.
 
+**Note (v0.3.6): the table and curves above are for an oracle bound, not for M6.** `sim_sizing.py` builds the design effect from the **true** ρ and has no `DEFF_hat` term.
+M6 as specified takes the maximum with `DEFF_hat` and uses a **declared** `ρ_max`. The same 16 cells for 45 and 75 patients are shown below from the existing CSV files
+(`sizing.csv` and `fixed_threshold.csv`, 2,000 runs per cell, percent ± Monte-Carlo SE; † = true ρ above the declared `ρ_max`). With `ρ_max` equal to the truth M6 is 1–4 points below the oracle at 75
+patients; over-declaring `ρ_max` costs much more (ρ = 0.05 with `ρ_max` = 0.10: 97.5% falls to 86.4% at a true IAR of 0.5%, and 62.1% to 24.9% at 1%). Wherever ρ ≤ ρ_max, M6 as specified is below the oracle or equal to it within Monte-Carlo error, so
+the oracle table is, if anything, optimistic about the cohort size needed. Cells for other cohort sizes with M6 were not simulated.
+
+| Patients | True IAR | ρ | Oracle (true ρ, no DEFF_hat) | M6, ρ_max = 0.10 | M6, ρ_max = 0.20 |
+|---|---|---|---|---|---|
+| 45 | 1% | 0.02 | 62 ± 1.1 | 3 ± 0.4 | 0 ± 0.0 |
+| 45 | 1% | 0.05 | 34 ± 1.1 | 7 ± 0.6 | 0 ± 0.0 |
+| 45 | 1% | 0.1 | 14 ± 0.8 | 15 ± 0.8 | 0 ± 0.0 |
+| 45 | 1% | 0.2 | 0 ± 0.0 | 26 ± 1.0† | 0 ± 0.0 |
+| 45 | 0.5% | 0.02 | 99 ± 0.3 | 44 ± 1.1 | 0 ± 0.0 |
+| 45 | 0.5% | 0.05 | 85 ± 0.8 | 48 ± 1.1 | 0 ± 0.0 |
+| 45 | 0.5% | 0.1 | 53 ± 1.1 | 51 ± 1.1 | 0 ± 0.0 |
+| 45 | 0.5% | 0.2 | 0 ± 0.0 | 57 ± 1.1† | 0 ± 0.0 |
+| 75 | 1% | 0.02 | 87 ± 0.8 | 21 ± 0.9 | 0 ± 0.1 |
+| 75 | 1% | 0.05 | 62 ± 1.1 | 25 ± 1.0 | 1 ± 0.2 |
+| 75 | 1% | 0.1 | 34 ± 1.1 | 33 ± 1.0 | 3 ± 0.4 |
+| 75 | 1% | 0.2 | 11 ± 0.7 | 36 ± 1.1† | 12 ± 0.7 |
+| 75 | 0.5% | 0.02 | 100 ± 0.0 | 92 ± 0.6 | 22 ± 0.9 |
+| 75 | 0.5% | 0.05 | 98 ± 0.3 | 86 ± 0.8 | 29 ± 1.0 |
+| 75 | 0.5% | 0.1 | 83 ± 0.8 | 79 ± 0.9 | 38 ± 1.1 |
+| 75 | 0.5% | 0.2 | 45 ± 1.1 | 69 ± 1.0† | 44 ± 1.1 |
+
 **(d) Minimum to compare systems.** The paired comparison is a difference in patient-level review rates, tested with a
 patient bootstrap. For a paired difference of size δ and a standard deviation σ_d of the per-patient difference, the number
 of patients for 80% power at two-sided 5% is approximately `N = 7.85 σ_d² / δ²`:
@@ -552,13 +577,14 @@ are descriptive.
 ### 7.3 Is the 45-patient validation split adequate?
 
 For choosing a threshold as a screening heuristic with a safety margin: workable but noisy (§6). For certifying IAR ≤ 2%
-with a valid bound: **no**. Even with ρ known, the probability of certifying a system whose true IAR is 0.5% is 53% at
-ρ = 0.10 and 0% at ρ = 0.20, and for a system at 1% it is 14% and 0%.
+with a bound that held its level: **no**. Even with ρ known (oracle bound, see the note after §7.2(c)), the probability of certifying a system whose true IAR is 0.5% is 53% at
+ρ = 0.10 and 0% at ρ = 0.20, and for a system at 1% it is 14% and 0%. For M6 as specified with ρ_max = ρ = 0.10 the figures are 51% and 15% (45 patients, `results/v036_power_table.md`).
 
 ### 7.4 Is the 75-patient test split adequate?
 
 For confirming a system with a true IAR of about 0.5%: yes when ρ ≲ 0.10 (83% at ρ = 0.10, 98% at 0.05). For a system at 1%:
-no (34% at ρ = 0.10, 62% at 0.05, 87% at 0.02, with ρ known). Under the strict reading of C2 ("Target demonstrated" is
+no (34% at ρ = 0.10, 62% at 0.05, 87% at 0.02, with ρ known; **oracle bound**, see the note after §7.2(c)). For M6 as specified the corresponding figures are lower: with ρ_max = ρ = 0.10 they are
+79% at a true IAR of 0.5% and 33% at 1%; with ρ_max = 0.10 declared and ρ = 0.05 they are 86% and 25%. Under the strict reading of C2 ("Target demonstrated" is
 required for support), the hypothesis can be supported with 75 test patients only by a system whose true IAR is roughly
 half the target or lower. A system with a true IAR of 1% will usually be reported as "point estimate meets target,
 uncertainty remains", and the verdict will be "inconclusive".
@@ -616,7 +642,7 @@ by this document. **Do not read the planned 300-patient split as adequate.**
 | # | Option | Effect (evidence in §7) | Cost and caveats |
 |---|---|---|---|
 | O1 | Keep 300 patients and 60/15/25. Accept that a true IAR near 1% will usually yield "inconclusive" | None. Honest, but the primary hypothesis becomes hard to support | No work. The headline is likely "inconclusive" |
-| O2 | **Enlarge the programmatic cohort** (patients are synthetic, so cost is compute, not people), for example ≥ 225–500 test patients | 80% power at a true IAR of 1% needs 225 (ρ = 0.10) to 500 (ρ = 0.20) test patients even with ρ known | More generation and annotation-free scoring; TTS and rendering throughput. More patients sharing the same ~8 voices and ~10 layouts do **not** add independence along those dimensions (S1), so voices and layouts should grow too, which touches D3 |
+| O2 | **Enlarge the programmatic cohort** (patients are synthetic, so cost is compute, not people), for example ≥ 225–500 test patients | 80% power at a true IAR of 1% needs 225 (ρ = 0.10) to 500 (ρ = 0.20) test patients even with ρ known (**oracle bound**; M6 as specified needs more, see §7.2(c) note) | More generation and annotation-free scoring; TTS and rendering throughput. More patients sharing the same ~8 voices and ~10 layouts do **not** add independence along those dimensions (S1), so voices and layouts should grow too, which touches D3 |
 | O3 | Re-allocate within 300 (for example 40/10/50) | More test patients (150: 91% power for a 1% system at ρ = 0.05, 70% at 0.10), fewer validation patients | Screening cohort of 30 patients is too small for even heuristic screening. Combine with O4 |
 | O4 | Add out-of-fold training scores to screening (up to 225) | Better threshold choice. Does not raise test power | Needs cross-fitting for fine-tuned components (§6.4) |
 | O5 | Change what "supported" requires (for example a one-sided 90% bound, or "point estimate meets target" with the interval reported) | Raises power. Increases the false-support rate, which is no longer 2.5% | Changes the claim. D1 (2% target) is untouched. A statistician and the owner must decide; not done here |

@@ -63,6 +63,20 @@ def cov(method, est, ps, het=False):
     return f"{100 * min(v):.1f}–{100 * max(v):.1f}%"
 
 
+# ---- v0.3.6 corrections: values read from existing files
+import re
+
+audit = json.load(open(R + "audit_01d_claims_v035.json", encoding="utf-8"))
+rv_real = {a["id"]: float(re.search(r"population mean ([0-9.]+)%", a["recomputed"]).group(1)) for a in audit if a["id"] in ("T1h2", "T1h5")}
+cond_cells = [x for x in fixed if x["method"] == "m6_rho_max=rho_cond"]
+cond_max_cell = max(cond_cells, key=lambda x: float(x["false_cert"]))
+cond_max_se = 100 * float(cond_max_cell["mc_se"])
+meff = {g: sorted({float(x["m_eff"]) for x in t2 if x["gamma"] == g}) for g in ("0.0", "0.5", "1.0", "-0.5", "-1.0")}
+meff_fav = [float(x["m_eff"]) for x in t2 if float(x["gamma"]) >= 0]
+baseline_meff = (40 ** 2 * (1 + 1 / 4) + 40) / 40  # lambda ~ Gamma(shape 4, mean 40): E[m^2] / E[m]
+power_table = open(R + "v036_power_table.md", encoding="utf-8").read().strip()
+power_indented = chr(10).join("  " + l for l in power_table.splitlines())
+
 # ---- zero-error, fixed threshold
 zero = {}
 for line in open(R + "zero_error.txt", encoding="utf-8").read().splitlines()[1:]:
@@ -71,9 +85,10 @@ for line in open(R + "zero_error.txt", encoding="utf-8").read().splitlines()[1:]
 
 doc = f"""# Statistical Review Package: S1, S2, S11, S12, S13
 
-**Status:** Draft v0.1, prepared in v0.3.4 for external statistical review. Accompanies specification Draft v0.3.4.
+**Status:** Draft v0.2, prepared in v0.3.4 for external statistical review and corrected in v0.3.6 after the v0.3.5 audit (findings S-1 to S-5, S-7, S-8;
+see §8). Accompanies specification Draft v0.3.6.
 Nothing is frozen. **No statistician has reviewed any part of this document or the methods it describes.**
-**Date:** 2026-11-04
+**Date:** 2026-11-06
 **Audience:** an external statistician asked to decide or validate the open questions below. The document is meant to be read on its own;
 the files named are for checking, not for understanding.
 
@@ -122,14 +137,19 @@ layouts, these writers, nothing more") the right one, and (d) how many levels pe
 propensity; accepted counts independent of propensity; `ρ_max` bounds the pooled patient-level correlation across the benchmark's own
 voices.
 
-**Simulation evidence (T1, `sim_t1.py`, 4,000 runs per row, true estimand 2.00% after calibration, 10 voices, 45 or 75 patients).**
+**Simulation evidence (T1, `sim_t1.py`, 4,000 runs per row, true estimand 2.00% after calibration for the fixed-voice rows (random-voice rows: see below), 10 voices, 45 or 75 patients).**
 - Fixed voices, `ρ_max` set to the base correlation fed to the generator ({", ".join(base_rho)}): false certification {pc(base_rng[0])}–{pc(base_rng[1])}
   across non-neutral voice profiles, above the 2.5% limit in several. A multiplicative voice effect raises the pooled patient-level
   correlation to {min(rc):.3f}–{max(rc):.3f} (within voice) and {min(rt):.3f}–{max(rt):.3f} (within plus between voice).
 - Fixed voices, `ρ_max` set to those pooled correlations: {pc(cond_rng[0])}–{pc(cond_rng[1])} (`ρ_cond`) and {pc(tot_rng[0])}–{pc(tot_rng[1])} (`ρ_total`), in balanced,
-  unbalanced and iid allocation. Conservative in the strong-effect scenarios.
+  unbalanced and iid allocation. **These ρ values are oracle values**: they are computed from the generator's clipped propensities, not estimated from data, and a pilot
+  would only have an estimate of them (S2). The largest cell ({pc(cond_rng[1])}, SE {cond_max_se:.1f} points) is within two Monte-Carlo SE of the 2.5% limit, so the correct reading is
+  "not contradicted", and the rates are lower than the limit in the strong-effect scenarios.
 - Voice multipliers redrawn every run (a random-factor estimand), `ρ_max` at the base correlation: {pc(min(rv))}–{pc(max(rv))}. This is what a claim about
-  "all voices" would face.
+  "all voices" would face. **Target of these rows:** the target was fitted on 200 voice multipliers drawn once, while each run draws new ones. The realised population
+  mean is {rv_real["T1h2"]:.3f}% (ρ_param 0.02) and {rv_real["T1h5"]:.3f}% (ρ_param 0.05), not 2.00% (deterministic calculation, `audit_01d_claims_v035.py`, SE 0.002 points). The `estimand`
+  column of `t1_voice_effects.csv` shows the fitted value (see `results/t1_voice_effects.NOTE.md`). A target below 2% makes certification more likely, so these rates are somewhat
+  higher than they would be at exactly 2.00%; by how much was not quantified (no rerun).
 - Clipping of probabilities at 1 was checked and is immaterial here (target differs from the unclipped one by under 0.04 points).
 
 **Not covered, and why this is not solved.** Crossed factors; several voices per patient; layout and writer effects; voice effects that differ by field type;
@@ -154,8 +174,18 @@ explicit margin, recorded before validation (`01b` §8.1 step 7). Assumes the co
 and across systems, and that the pilot patients resemble the test patients.
 
 **Evidence.**
-- Sensitivity to ρ_max: a bound with the right `ρ_max` is valid in the neutral scenarios; with `ρ_max` above the truth it is conservative and loses power
-  (`01b` §5, §7; v0.3 simulations, not rerun in v0.3.3). Power example from `01b` §7.4 (known ρ, neutral cluster sizes): with 75 test patients and a true IAR of 0.5%, 83% at ρ = 0.10 and 98% at ρ = 0.05; at a true IAR of 1%, 34% at ρ = 0.10 and 62% at ρ = 0.05.
+- Sensitivity to ρ_max (`01b` §5, §7; v0.3 simulations, not rerun in v0.3.3): with the right `ρ_max` and uninformative cluster sizes the false-certification rate was not
+  contradicted at 2.5%; with `ρ_max` above the truth the bound is conservative and loses power.
+- **Power: oracle bound versus M6 as specified (corrected in v0.3.6).** The power figures quoted in `01b` §7.4 (for example 83% and 98% at a true IAR of 0.5%, 34% and 62% at 1%, 75 patients)
+  come from `sim_sizing.py`, whose bound uses the design effect built from the **true** ρ and has **no `DEFF_hat` term**. It is an oracle that no analysis could use; M6 as specified takes the
+  maximum with `DEFF_hat` and uses a **declared** `ρ_max`. Both are shown below from the existing CSV files (2,000 runs per cell, same generator: accepted counts mean 40, `m_eff` about
+  {baseline_meff:.0f}). With `ρ_max` equal to the truth M6 loses 1–4 points to the oracle at 75 patients (83.0% against 78.8% at 0.5% and ρ = 0.10; 33.6% against 32.6% at 1%); declaring `ρ_max` = 0.10 when ρ = 0.05
+  costs 11 points at 0.5% (97.5% against 86.4%) and 37 points at 1% (62.1% against 24.9%). Each cell is percent ± Monte-Carlo SE; † marks a true ρ above the declared `ρ_max`
+  (outside the bound's stated conditions).
+
+{power_indented}
+
+  These figures are for uninformative cluster sizes and a known or declared `ρ_max`; they are not evidence about the power of any real system (S2, S11).
 - Two ways the declared value can be too small even when the pilot is unbiased: (i) shared voice effects raise the pooled correlation well above the base one
   (§1: base 0.02–0.05 became {min(rc):.2f}–{max(rc):.2f}); (ii) informative accepted counts make the size-weighted correlation `ρ_w` larger than ρ, by up to {max(r[0] / r[1] for r in rw):.1f} times in the adverse
   scenarios (§4).
@@ -197,10 +227,10 @@ is associated with the patient's error propensity (error-prone patients contribu
 cluster sizes and a rare numerator that has a coverage argument, and under what condition on `m_i` versus propensity?
 
 **Current method and assumptions.** M6 with `ρ_max`; the design effect assumes `m_i` independent of propensity. **Status: the claim is
-restricted** (specification 10.4.2 step 2): valid only if `ρ_max` covers the pooled correlation and the accepted count is not positively associated with the patient's error propensity.
+restricted** (specification 10.4.2 step 2): can be relied on only if `ρ_max` covers the pooled correlation and the accepted count is not positively associated with the patient's error propensity.
 
 **Simulation evidence (T2, `sim_t2.py`, `sim_t2_mechanism.py`; 4,000 runs per cell, true estimand 2.00%; γ < 0: error-prone patients contribute more accepted fields, γ > 0 fewer).**
-- M6 with `ρ_max` equal to the true ρ: at most {pc(fav["m6_rho_eq"])} for γ ≥ 0; up to {pc(adv["m6_rho_eq"][0])} (P={adv["m6_rho_eq"][1]["P"]}, ρ={adv["m6_rho_eq"][1]["rho"]}, γ={adv["m6_rho_eq"][1]["gamma"]}) for γ < 0.
+- M6 with `ρ_max` equal to the true ρ: at most {pc(fav["m6_rho_eq"])} for γ ≥ 0 (**at `m_eff` = {meff["0.0"][0]:.0f} for the neutral γ = 0 cells and {min(meff_fav):.0f}–{max(meff_fav):.0f} over all γ ≥ 0 cells; the baseline generator and the planned design have `m_eff` about {baseline_meff:.0f}, so the neutral cell is a milder size distribution than planned and the result at about {baseline_meff:.0f} was not simulated**); up to {pc(adv["m6_rho_eq"][0])} (P={adv["m6_rho_eq"][1]["P"]}, ρ={adv["m6_rho_eq"][1]["rho"]}, γ={adv["m6_rho_eq"][1]["gamma"]}) for γ < 0.
 - Cause: the empirical variance of the estimate is {min(vr_adv):.2f}–{max(vr_adv):.2f} times the variance implied by the floor when γ < 0; the true design effect is {min(dr):.2f}–{max(dr):.2f} times the floor. The size-weighted
   correlation `ρ_w` needed is {min(r[0] for r in rw):.3f}–{max(r[0] for r in rw):.3f}, up to {max(r[0] / r[1] for r in rw):.1f} times the base ρ. An oracle floor using the true design effect (not available in practice) gave at most {pc(max(orc))}.
 - Alternatives (maximum over cells; limit 2.5%): `ρ_max = 0.20`: γ ≥ 0 {pc(fav["m6_rho_0.20"])}, γ < 0 {pc(adv["m6_rho_0.20"][0])}; DEFF_hat only: {pc(fav["deff_hat_only"])}, {pc(adv["deff_hat_only"][0])}; Wald-t: {pc(fav["wald_t"])}, {pc(adv["wald_t"][0])};
@@ -220,8 +250,8 @@ degenerate (equal to 1 with zero errors)?
 **Current method.** As in §0. Both pieces are heuristics adopted because they behaved acceptably in simulation (`01b` §3, §5): the floor protects against a noisy low `DEFF_hat`, the beta-quantile is a smooth interpolation.
 
 **Evidence.**
-- `DEFF_hat` alone (no floor) is not valid: false certification between {pc(mn("deff_hat_only", True))} and {pc(fav["deff_hat_only"])} across the neutral and favourable cells at a true 2% (limit 2.5%), and up to {pc(adv["deff_hat_only"][0])} in adverse ones (T2).
-- The floor alone behaves conservatively when ρ_max is right and sizes are uninformative; the maximum inherits the floor's weakness under S11.
+- `DEFF_hat` alone (no floor) did not hold its level: false certification between {pc(mn("deff_hat_only", True))} and {pc(fav["deff_hat_only"])} across the neutral and favourable cells at a true 2% (limit 2.5%), and up to {pc(adv["deff_hat_only"][0])} in adverse ones (T2).
+- **No bound consisting of the floor alone was simulated for false certification**, so nothing is claimed about it. Every simulated M6 variant is the maximum of `DEFF_hat` and the floor; for that maximum the false-certification rate was at most {pc(fav["m6_rho_eq"])} when sizes were unrelated or negatively related to propensity (γ ≥ 0, `ρ_max` = true ρ) and failed otherwise (§4). The floor-only bound appears only in the power study (§2), where it is an oracle.
 - Zero errors (`01b` §3.1, `zero_error.py`): bound {pc(zero[("cp_deff_assumed_rho0.10", 45)])[:-1]}% at 45 patients and {pc(zero[("cp_deff_assumed_rho0.10", 75)])[:-1]}% at 75 for `ρ_max` = 0.10 (the data cannot rule out clustering, so the assumed floor decides). The Wald and bootstrap constructions return undefined and never certify.
 - The edge cases (no accepted field, one patient, zero errors) are tested in `tests_edge.py` and `tests_deff.py`; these tests check the code against the written definition, not the statistical validity.
 
@@ -241,15 +271,29 @@ test split) remain open in `01b` §10. The cohort size (C13) interacts with ever
 3. A list of the simulations the statistician considers necessary before any section can be frozen, and acceptance criteria for them.
 4. Confirmation or correction of the wording of the claims in specification 10.4.2 steps 1 and 2 and 10.8.
 
+## 8. Corrections made in v0.3.6 (after the v0.3.5 audit)
+
+| Audit item | Where | Correction |
+|---|---|---|
+| S-1 | §2 | The power figures are now labelled as an oracle bound and shown beside M6 as specified (`results/v036_power_table.md`, from existing CSV files) |
+| S-2 | §5 | The unsupported statement about a floor-only bound was replaced by what was simulated |
+| S-3 | Appendix A | T3 opportunity counts: gamma shape 4, scale 12 (mean 48) |
+| S-4 | §1 | The random-voice target is stated as realised (1.972% and 1.979%) and the CSV label is explained in a sidecar note |
+| S-5 | §4, Appendix A | The neutral T2 cell has `m_eff` 41 against about 51 in the baseline and the plan |
+| S-7 | §1 | The pooled correlations used as `ρ_max` are oracle values; the maximum cell is within two SE of the limit |
+| S-8 | §2 | 'Valid' replaced by 'not contradicted'; 'valid only if' replaced by 'can be relied on only if' |
+
+The other findings of the audit (S-6, S-9 to S-13) were not applied in this version. No simulation was rerun and no result was changed.
+
 ## Appendix A. The simulation generators (self-contained)
 
 - **Baseline (v0.3, `common.gen_patients`, `01b` §4).** Patient *i*: accepted count `m_i ~ Poisson(λ_i)`, `λ_i ~ Gamma(shape 4, mean 40)`; propensity
   `π_i ~ Beta(mean p, correlation ρ)` (constant `p` if ρ = 0); `x_i ~ Binomial(m_i, π_i)`. Contaminated variant: 5% of patients have 20 times the error propensity.
 - **T1 (`sim_t1.py`).** `π_i = min(base_i · v_voice(i), 1)`, `base_i ~ Beta(mean p, ρ_param)`, 10 voices with fixed multipliers (neutral, moderate CV 0.5,
   two voices at 5×, one voice at 8×) or gamma-distributed per run (CV 1.0); `m_i` independent. `p` is calibrated so the clipped target equals 2.00%.
-- **T2 (`sim_t2.py`).** `λ_i = 40 · clip((π_i/p)^(−γ), 0.2, 5)/norm`, γ ∈ {{−1, −0.5, 0, 0.5, 1}}; ρ ∈ {{0.02, 0.05, 0.10}}; P ∈ {{45, 75}}; `p` calibrated so θ = 2.00% within 5e-4 (asserted).
+- **T2 (`sim_t2.py`).** `λ_i = 40 · clip((π_i/p)^(−γ), 0.2, 5)/norm`, γ ∈ {{−1, −0.5, 0, 0.5, 1}}; ρ ∈ {{0.02, 0.05, 0.10}}; P ∈ {{45, 75}}; `p` calibrated so θ = 2.00% within 5e-4 (asserted). Expected accepted counts have no gamma variation, so the neutral cell (γ = 0) has `m_eff` = {meff["0.0"][0]:.0f}, against about {baseline_meff:.0f} in the baseline generator and the plan.
 - **T3 (`sim_t3.py`).** Routing propensities `b_i ~ Beta(mean 0.45, ρ_p)`; system 2 uses `b_i`, system 1 uses `b_i + d_i`, `d_i = d · Gamma(mean 1, CV 0.5)`; one shared-versus-independent decision per
-  field with probability ρ_s (0.5 or 0.7) used by both systems; opportunities per patient Poisson(Gamma(4, mean 12)), at least 3.
+  field with probability ρ_s (0.5 or 0.7) used by both systems; opportunities per patient Poisson(Gamma(shape 4, scale 12)), that is a gamma mean of 48, at least 3.
 - All seeds come from `numpy.random.SeedSequence` with fixed bases; see the run record.
 
 ## Appendix B. Where things are

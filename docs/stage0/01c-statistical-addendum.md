@@ -1,8 +1,8 @@
 # Statistical Design Addendum (v0.3.3)
 
-**Status:** Draft v0.2 of the addendum, accompanies benchmark specification Draft v0.3.4 and `01b-statistical-design.md`.
+**Status:** Draft v0.2 of the addendum, accompanies benchmark specification Draft v0.3.6 and `01b-statistical-design.md`.
 Nothing is frozen. **Not reviewed by a statistician.** Items S1, S11, S12 and S13 remain unresolved blockers (§5).
-**Date:** 2026-11-04
+**Date:** 2026-11-06 (v0.3.6: the oracle-ρ qualification of §1.3 and the random-voice target of §1.2 added after the v0.3.5 audit)
 **Supports:** specification sections 10.4.2 (estimand and bound), 10.7 (paired intervals) and 14.2 (C14).
 
 This addendum answers three statistical points raised in the v0.3 review (fixed or random voices, the ratio-of-totals
@@ -104,12 +104,16 @@ of T1).
 | fixed_iid_alloc | extreme_one_bad | 0.05 | 75 | 2.00% | 0.0202 | 0.1877 | 0.2177 | 8.4 ± 0.4* | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 11.7 ± 0.5* |
 | random_voice | gamma_cv1.0 | 0.05 | 75 | 2.00% | n/a | n/a | n/a | 12.4 ± 0.5* | n/a | n/a | 0.1 ± 0.1 | 16.2 ± 0.6* |
 
+**Target of the random-voice rows (v0.3.6).** The random-voice target was fitted on 200 voice multipliers drawn once, while each run draws new ones; the realised population mean is
+1.972% (ρ_param 0.02) and 1.979% (0.05), not 2.00% (`audit_01d_claims_v035.py`; `results/t1_voice_effects.NOTE.md`). The table shows the fitted value in its Estimand column. Those rates are therefore
+somewhat higher than they would be at exactly 2.00%; the difference was not quantified.
+
 ### 1.3 Findings
 
 - With ρ_max set to the generator's base ρ, the bound falsely certified a 2% system 1.1%–11.6% of the time in the non-neutral
   voice profiles (above 2.5% in the unbalanced-moderate, severe and extreme profiles). **Shared voice effects are not handled by a ρ_max that ignores them.**
 - With ρ_max set to the pooled patient-level correlation actually induced across the benchmark's voices, `ρ_cond` (allocation fixed) or
-  `ρ_total` (allocation random), the false-certification rate was 0.0%–2.1% and 0.0%–1.6% respectively in every fixed-voice
+  `ρ_total` (allocation random; **both are oracle values** computed from the generator, not estimated, so a pilot would only have an estimate of them: S2), the false-certification rate was 0.0%–2.1% and 0.0%–1.6% respectively in every fixed-voice
   scenario, balanced, unbalanced and iid allocation, at 45 and 75 patients.
 - Therefore the patient-clustered bound is adequate for shared voice effects **only if `ρ_max` is declared for the pooled
   patient-level correlation across the benchmark's own voices**, including the worst voices and the actual allocation. A `ρ_max` estimated
@@ -205,7 +209,7 @@ correlation that would have to be declared is the size-weighted one, `ρ_w`; for
 
 "Holds" means within the nominal 2.5% plus two Monte-Carlo SE in every cell of that group. The adverse maximum of the M6 variants is
 the figure to read; the studentised bootstrap is the closest competitor but fails in several cells at low ρ (up to 7.5%) and,
-with 1,000 runs per cell, cannot be shown valid. `m_max` was included as a deliberately conservative reference; it too fails in adverse cells at ρ = 0.10.
+with 1,000 runs per cell, cannot be shown to hold its level. `m_max` was included as a deliberately conservative reference; it too fails in adverse cells at ρ = 0.10.
 
 **Why ρ_max is not simply raised.** ρ_max = 0.20 removed most of the failures but not all: two adverse cells at ρ = 0.10 (P = 75,
 γ = −1 and −0.5) still exceeded 2.5%, although 0.20 is close to or above the size-weighted ρ_w of those cells (0.16 and 0.24).
@@ -218,9 +222,9 @@ would also cost power (`01b` §7). Raising ρ_max is therefore not adopted.
 **No method was established that is defensible across adverse, neutral and favourable cluster-size relationships.** The claim is
 therefore restricted:
 
-- M6 held its level in the tested neutral and favourable relationships (γ ≥ 0, maximum 1.7% over all ρ ≤ ρ_max, both sample sizes) and
+- M6 held its level in the tested neutral and favourable relationships (γ ≥ 0, maximum 1.7% over all ρ ≤ ρ_max, both sample sizes; the neutral γ = 0 cells have m_eff = 41, below the about 51 of the baseline generator and the plan, so the result at about 51 was not simulated) and
   failed, up to 16.7%, when error-prone patients contribute more accepted fields (γ < 0).
-- The guarantee statement of specification 10.4.2 step 2 therefore reads: *valid only if the patient-level correlation does not exceed
+- The guarantee statement of specification 10.4.2 step 2 therefore reads: *can be relied on only if the patient-level correlation does not exceed
   `ρ_max`, as pooled across the benchmark's own voices (§1), **and** the accepted count of a patient is not positively associated with
   that patient's error propensity.* Whether the second condition holds for a real system is not testable from sparse errors. It is
   reported through the diagnostics of §2.5 and is a stated assumption, not a checked one.

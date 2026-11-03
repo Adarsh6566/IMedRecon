@@ -49,7 +49,7 @@ fuzz_env = fz["env"]
 
 doc = f"""# Adversarial Scorer Fixtures
 
-**Status:** Draft v0.2, accompanies evaluation protocol v0.2 and specification Draft v0.3.4. Nothing is frozen.
+**Status:** Draft v0.2, accompanies evaluation protocol v0.2 and specification Draft v0.3.6. Nothing is frozen.
 **Date:** 2026-11-03
 **Purpose:** test the matching and scoring rules of `02-evaluation-protocol.md` on hard cases **before** the benchmark is
 generated, so that defects in the rules are found while they are cheap to fix.

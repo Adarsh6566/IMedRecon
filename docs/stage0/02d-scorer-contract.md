@@ -1,6 +1,6 @@
 # Scorer Contract for Independent Implementation
 
-**Status:** Draft v0.1, prepared in v0.3.4. Accompanies evaluation protocol v0.2 and specification Draft v0.3.4. Nothing is frozen.
+**Status:** Draft v0.1, prepared in v0.3.4. Accompanies evaluation protocol v0.2 and specification Draft v0.3.6. Nothing is frozen.
 **Date:** 2026-11-04
 **Purpose:** let a second person implement the benchmark scorer **without reading the reference scorer** (`analysis/scorer_fixtures/ref_scorer.py`),
 so that agreement between the two is evidence that the written rules are unambiguous.
