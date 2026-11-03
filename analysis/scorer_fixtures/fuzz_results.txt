@@ -1,0 +1,5 @@
+transformation           pooled IAR base->t    pooled review base->t   runs where t dominates
+hedge_random_scores       0.051 ->  0.567        0.374 ->  0.096          385 of 18617
+duplicate                 0.051 ->  0.387        0.374 ->  0.303          105 of 18617
+split                     0.051 ->  0.344        0.374 ->  0.489          492 of 18617
+drop_event                0.052 ->  0.050        0.335 ->  0.625            0 of 10006

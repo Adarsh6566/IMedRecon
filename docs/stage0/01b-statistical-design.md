@@ -1,6 +1,6 @@
 # Statistical Design for the Primary Endpoint
 
-**Status:** Draft v0.1, accompanies benchmark specification Draft v0.3. Nothing is frozen.
+**Status:** Draft v0.1, accompanies benchmark specification Draft v0.3. Nothing is frozen. Amended in v0.3.1 by `01c-statistical-addendum.md` (fixed versus random source factors, ratio-of-totals assumptions, the paired review-rate interval, and a correction to the M6 definition).
 **Date:** 2026-11-02
 **Supports:** specification sections 10.4 (primary endpoint), 10.7 (statistics) and 10.8 (decision rules), and the points C1/C2/C3.
 
@@ -135,7 +135,7 @@ and biased low. Correlation: adjusts for it on average. Found: better than M1–
 patients) but still above 2.5% whenever ρ ≥ 0.02. Limitation: cannot be calibrated without a prior statement about ρ.
 
 **M6. Clopper–Pearson on effective counts, design effect from an assumed ρ_max.**
-Target: θ, *conditional on the true ρ being no larger than ρ_max*. Zero errors: positive, and large (1.2% at ρ_max = 0.10
+Design effect used: DEFF = max(DEFF_hat, 1 + (m_eff − 1) ρ_max), where DEFF_hat is the linearised ratio-estimator design effect from the data (1 if no errors are observed). *(Corrected in v0.3.1: this is what the simulations computed; the v0.3 text gave only the assumed term.)* Target: θ, *conditional on the true ρ being no larger than ρ_max*. Zero errors: positive, and large (1.2% at ρ_max = 0.10
 and 2.2% at ρ_max = 0.20 for 45 patients and 1,600 accepted fields). Sparse errors: behaves like a binomial bound at the
 reduced effective sample size, so it is as valid as that approximation. Correlation: valid when ρ ≤ ρ_max, anti-conservative
 when ρ exceeds it. Found: type-I error 0.0–0.2% for ρ ≤ 0.10 with ρ_max = 0.10, 2.4% at ρ = 0.20 and 11.7% at ρ = 0.40
@@ -561,7 +561,7 @@ required for support), the hypothesis can be supported with 75 test patients onl
 half the target or lower. A system with a true IAR of 1% will usually be reported as "point estimate meets target,
 uncertainty remains", and the verdict will be "inconclusive".
 
-Options, in §8. The paired bootstrap intervals for differences use at least 10,000 resamples by convention.
+Options, in §8. Paired intervals for differences are cluster-robust Wald-t intervals with a bootstrap-t cross-check (v0.3.1, `01c` §3); the percentile bootstrap used in v0.3 is descriptive only.
 
 ---
 
@@ -672,7 +672,7 @@ proposed system needs less review than both baselines at equal risk. Losing to B
 
 ## 10. Unresolved assumptions and items for a statistician
 
-This document does not settle the following. Items S1–S5 need external statistical expertise.
+This document does not settle the following. Items S1–S5, S7 and S11–S13 need external statistical expertise (S11–S13 are defined in `01c-statistical-addendum.md`).
 
 | # | Issue | Why it matters |
 |---|---|---|
@@ -683,6 +683,9 @@ This document does not settle the following. Items S1–S5 need external statist
 | S5 | **Heavy-tailed heterogeneity.** In the contaminated scenario (a few very poor patients) even the beta-binomial bound failed (7–9%) and only the most conservative design-effect bound held | Real handwriting or audio outliers could behave like this |
 | S6 | **Estimand.** Field-weighted ratio, with the number of accepted fields depending on the system and on τ | A severity-weighted or patient-weighted target would need its own analysis |
 | S7 | **Confidence level.** One-sided 97.5% is a convention carried from v0.2; it was not derived from a stated loss | Option O5 is a choice about it |
+| S11 | Ratio-of-totals bound when accepted counts depend on error propensity | See `01c` §2: the design effect from m_eff did not hold the level in the adverse case. Needs a statistician |
+| S12 | Paired review-rate interval that reflects threshold-selection variability | See `01c` §3. Needs a statistician |
+| S13 | Defensibility of the maximum of the estimated and assumed design effects | See `01c` §2.4. Needs a statistician |
 | S8 | **Monte-Carlo error.** 2,000 replicates give ±0.3 percentage points near 2.5%; 1,000 give ±0.5; the sizing grid uses 2,000. Differences smaller than this are not meaningful | Do not read small differences between rows |
 | S9 | **Multiplicity across systems and strata.** Feasibility is reported per system; the superiority claim is a conjunction of two comparisons; stratum results are descriptive | A different decision structure could need an adjustment |
 | S10 | **Repeated use of the test split.** One confirmation per system is assumed. Re-running after changes consumes the guarantee | Governance rule, enforced by the lock file |

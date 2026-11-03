@@ -1,12 +1,13 @@
 # Deliverable 1 — IMedRecon-Bench Specification
 
-**Status:** Draft v0.3. Nothing is frozen. Every section must reach **Frozen** before reconciliation-engine development
+**Status:** Draft v0.3.1. Nothing is frozen. Every section must reach **Frozen** before reconciliation-engine development
 starts (see §13).
-**Date:** 2026-11-02
-**Supersedes:** Draft v0.2 (git commit `a0ff0e6`) and Draft v0.1 (`4d127c5`), both kept in history unchanged. §15 lists
+**Date:** 2026-11-03
+**Supersedes:** Draft v0.3 (git commit `b0d4378`), Draft v0.2 (`a0ff0e6`) and Draft v0.1 (`4d127c5`), all kept in history unchanged. §15 lists
 what changed and why.
-**Companion documents:** `01b-statistical-design.md` (confidence bounds, threshold selection, sample size) and
-`02-evaluation-protocol.md` (event matching, acceptance scores, scoring).
+**Companion documents:** `01b-statistical-design.md` (confidence bounds, threshold selection, sample size),
+`01c-statistical-addendum.md` (source factors, ratio-of-totals assumptions, paired interval), `02-evaluation-protocol.md`
+(event matching, acceptance scores, scoring) and `02b-scorer-fixtures.md` (adversarial test cases for the scorer).
 
 Each section gives the decision, the alternatives considered and why they were rejected. Items marked **[DECIDE]**
 need the project owner's call; items marked **[VERIFY]** are facts (licences, access terms, dataset contents) that must
@@ -49,9 +50,12 @@ point in time. Mentions are labelled; events are derived from labelled mentions 
 | `source_id` | string | | One document page, one dictation, or one history record set |
 | `source_type` | enum | `rx_handwritten`, `rx_printed`, `dictation`, `history_record` | |
 | `evidence` | object | see §1.3 | Required for every non-null field |
-| `intended_text` | string | the medication instruction as the prescriber meant it, clean text | Ground truth. Never changed by rendering or corruption |
-| `rendered_text` | string | the text or script actually rendered into the source before any corruption (handwriting-font string, TTS script, history cell) | Differs from `intended_text` only by the rendering style (abbreviation, word order, code-switching) |
-| `media_clean_ref` | ref \| null | the source media as rendered, before corruption (hash recorded) | `null` for volunteer-produced media (§1.4) |
+| `intended_text` | string | the medication instruction as the prescriber meant it, clean text | The generator's design intent. For volunteer media it is the **script** order (§1.4). Never changed by rendering or corruption |
+| `rendered_text` | string | the text or script given to the renderer or volunteer, before any corruption (handwriting-font string, TTS script, history cell, volunteer script) | Differs from `intended_text` only by the rendering style (abbreviation, word order, code-switching) |
+| `observed_text` | string | `rendered_text` after symbolic corruption (§7.4), the text that is actually rendered into `media_observed_ref` or stored in a reference stream | Equals `rendered_text` when no symbolic corruption was applied. Not defined for volunteer media |
+| `produced_text` | string \| null | **volunteer media only:** the adjudicated transcription of what the volunteer actually wrote or said (§1.4) | `null` for programmatic media |
+| `deviation_record` | list | **volunteer media only:** each place where `produced_text` differs from `rendered_text`: field, script value, produced value, type (omitted, substituted, added, reordered) | Empty list if none |
+| `media_clean_ref` | ref \| null | the source media as rendered, before any corruption (hash recorded) | `null` for volunteer-produced media (§1.4) |
 | `media_observed_ref` | ref | the media a system receives, after corruption (hash recorded) | Equals `media_clean_ref` at level L0 |
 | `corruption_mask_ref` | ref | per-field corruption record: operation, parameters, resulting evidence state | §7.4 |
 | `brand` | string \| null | lexicon brand id or `UNMAPPED` | §3 |
@@ -67,21 +71,6 @@ point in time. Mentions are labelled; events are derived from labelled mentions 
 | `field_state` | map | field → `stated`, `not_stated` | Distinguishes "not mentioned" from "mentioned but unreadable" (§4) |
 
 Strength units: `mg`, `mcg`, `g`, `ml`, `IU`, `%`, `mg/ml`, `mg/5ml`. Anything else is out of scope for v1.
-
-### 1.4 Three representations of a source
-
-A source exists in three forms. They are stored separately and none replaces another.
-
-| Representation | Fields | Produced by | Used for |
-|---|---|---|---|
-| **Intended** | `intended_text` and the structured field values | The generator's medication truth (or, for volunteer media and S-T, the script or vignette) | Ground-truth values; the reference for `correct` / `misrecognised` |
-| **Rendered source** | `rendered_text`, `media_clean_ref` | Rendering of the intended values in a source style | Reconstructing what the source looked like before corruption; checking that corruption, not rendering, caused a difference |
-| **Observed evidence** | `media_observed_ref`, `corruption_mask_ref` | Corruption of the rendered source (§7.4) | The only form a system sees; the evidence state (§4.1) is derived from the mask |
-
-Rules: corruption writes a new file and a mask. It never overwrites or deletes the clean rendering. For volunteer-produced
-media (S-H, S-T) there is no clean rendering; both the script given to the volunteer (`rendered_text`) and the volunteer's
-actual production (`media_observed_ref`) are kept, and deviations from the script are corrected in the ground truth, not
-in the media (§8 item 2). The scorer never reads `media_clean_ref` or `corruption_mask_ref` on behalf of a system.
 
 **Scored fields.** The fields that enter the primary endpoint (§10.4) are: `identity` (the set of generic ingredients),
 `strength`, `formulation`, `route`, `dose_quantity`, `frequency`, `food_timing`, `duration`, `status`. Brand is metadata
@@ -121,6 +110,48 @@ morning + evening; "raat ko" = night. A `BD` with no slot information matches an
 
 A field value counts as **supported** only if its evidence locator overlaps the ground-truth locator (IoU ≥ 0.5 for
 boxes; ≥ 0.5 s overlap or containment for audio). This is what the "unsupported" label (§4) is computed against.
+
+### 1.4 Representations of a source
+
+A source exists in several forms. They are stored separately and none replaces another. The forms differ for
+programmatically rendered media and for volunteer-produced media (S-H, and the transfer set S-T).
+
+**Programmatic media (S-P, history records).**
+
+| Representation | Fields | Produced by | Used for |
+|---|---|---|---|
+| **Intended** | `intended_text` and the structured field values | The generator's medication truth | The reference for `correct` / `misrecognised` (§4.2) |
+| **Rendered source** | `rendered_text`, `media_clean_ref` | Rendering of the intended values in a source style | Checking that corruption, not rendering style, caused a difference |
+| **Observed evidence** | `observed_text`, `media_observed_ref`, `corruption_mask_ref` | Corruption of the rendered source (§7.4): symbolic corruption changes `observed_text`; signal corruption changes the media | The only form a system sees. The evidence state (§4.1) is derived from the mask |
+
+**Volunteer media (S-H, S-T).** Here the volunteer, not the generator, produces the source, and may deviate from the script.
+Three things must be kept apart and the v0.3 text blurred them:
+
+| Representation | Fields | What it is | Used for |
+|---|---|---|---|
+| **Script** | `intended_text`, `rendered_text` | The order the generator or vignette author designed, and the script given to the volunteer | Audit of deviations; the design-intent construction cause (§5.2). **Not** the scoring truth for a mention field |
+| **Produced content** | `produced_text`, `deviation_record` | What the volunteer actually wrote or said, transcribed and adjudicated by two annotators (§8 item 2) | **The truth for scoring the mention's fields**: a system is asked what the source states, not what the script intended |
+| **Observed evidence** | `media_observed_ref` | The volunteer's handwriting or recording as captured | What the system sees. No clean rendering exists and no corruption mask is applied |
+
+Rules for volunteer media:
+
+1. **Field values** of a volunteer mention are taken from `produced_text`, after adjudication. A field the volunteer omitted
+   has `field_state = not_stated` (not an opportunity); a substituted or added value is the produced value.
+2. **Evidence state** (§4.1) has no corruption mask. It is assigned by the two annotators from the media: `clear`,
+   `degraded` or `destroyed` by human readability, with the same definitions. Disagreements are adjudicated (§8).
+3. **Relationships** are labelled on the produced values. If a deviation makes two mentions of one script order differ
+   (the volunteer said "five hundred" for a scripted "fifty"), the pair has gold axis B `contradiction` and the
+   construction cause is **`volunteer_deviation`**, a cause added to the table of §5.2. It is not `injected_corruption`,
+   because the generator did not corrupt anything, and it is not a seeded cause, because nobody designed it. Its mapping `M`
+   is the gold axis B label of the produced values.
+4. **Reporting.** Deviation pairs are counted and reported separately for each S-H and S-T table. Cause-attribution
+   metrics are reported with and without them.
+5. **Corrections.** A deviation is recorded and the produced value becomes the scoring truth. The media is never edited and
+   the script is never overwritten (§8 item 2).
+6. The scorer never reads `media_clean_ref`, `corruption_mask_ref` or `produced_text` on behalf of a system.
+
+**Rejected:** treating the script as the scoring truth of a volunteer mention. A system that correctly reads what the
+volunteer wrote would be scored `misrecognised`, which is the wrong judgement of the system.
 
 ---
 
@@ -232,11 +263,12 @@ order `clear` > `degraded` > `destroyed`.
 ### 4.2 Output outcome (computed on system output)
 
 For a field of a matched event (matching: evaluation protocol §4), the outcome is determined by the evidence state and what
-the system output:
+the system output. The "intended value" of a volunteer mention is its produced value (§1.4). Whether the system supplied an
+evidence locator does not change the outcome (evaluation protocol §2.2); support is a separate, secondary measure:
 
 | Evidence state | System output | Outcome |
 |---|---|---|
-| recoverable (`clear`, `degraded`) | value equal to the intended value, with supporting evidence | `correct` |
+| recoverable (`clear`, `degraded`) | value equal to the intended value | `correct` |
 | recoverable | value different from the intended value | `misrecognised` |
 | recoverable | abstains or gives no value | `missed_extraction` |
 | `destroyed` | gives a value (whether or not it happens to equal the intended value) | `unsupported` |
@@ -265,9 +297,12 @@ Notes:
   abstention. It is scored on its value (`correct`, `misrecognised` or `unsupported`) and, if `correct`, counted as an
   unnecessary review when the evidence was recoverable (evaluation protocol §7.3).
 
-Fields whose reconciled value is itself disputed (gold relationship `contradiction` or `unresolved`) and identities that
-are `UNMAPPED` have no single value that may be auto-accepted. §10.4.1 defines how auto-acceptance of such a field is
-scored.
+Fields whose reconciled value is itself disputed (the fields on which the mentions of a gold `contradiction` differ, or the
+fields an `unresolved` pair cannot determine) and identities that are `UNMAPPED` have no single value that may be
+auto-accepted. They carry no `correct` or `misrecognised` outcome. Their outcomes are `accepted_disputed` and
+`routed_disputed`, defined in evaluation protocol §5.3, and §10.4.1 defines how they enter the endpoint. Every other field
+of the same events is scored as above. A field of an event whose identity is `misrecognised` or `unsupported` is counted as
+incorrect if accepted, whatever its own value (identity dominance, evaluation protocol §4.4, **[CONFIRM E15]**).
 
 ---
 
@@ -306,10 +341,12 @@ The generator labels only what it deliberately built. Every labelled pair carrie
 | `seeded_temporal_change` | Wrote a treatment change across encounters, with a change cue or a new prescription line | `temporal_change` |
 | `seeded_duplicate` | Wrote the same event more than once within one encounter's record set, in different surface forms | `duplicate` |
 | `seeded_ambiguity` | Built evidence that does not determine the relationship (§6 rule 4) | `unresolved` |
+| `volunteer_deviation` | **Volunteer media only (§1.4).** Nobody designed the discrepancy: the volunteer's produced content differs from the script, so that mentions of one script order differ | The axis B label of the produced values (normally `contradiction`) |
 
 Rules:
 
-1. **Fixed at generation.** The construction cause is set when the pair is generated and never changes afterwards. No
+1. **Fixed at generation.** The construction cause is set when the pair is generated (for volunteer media: when the
+   produced content is adjudicated, before any system is run) and never changes afterwards. No
    system output, annotation round or error analysis may relabel it.
 2. **Says nothing about evaluated systems.** An extractor that misreads a clean field has made an axis A error
    (`misrecognised`, §4.2). It does not turn a `none` pair into an `injected_corruption` pair. Likewise, an
@@ -352,7 +389,7 @@ gold = unresolved                 if determinable = false
 gold = M(construction cause)      otherwise
 ```
 
-with the mapping `M`: `none` → `no_discrepancy`; `injected_corruption` → `recognition_error`; `seeded_contradiction` →
+with the mapping `M`: `volunteer_deviation` → the axis B label of the produced values (§1.4); `none` → `no_discrepancy`; `injected_corruption` → `recognition_error`; `seeded_contradiction` →
 `contradiction`; `seeded_temporal_change` → `temporal_change`; `seeded_duplicate` → `duplicate`; `seeded_ambiguity` →
 `unresolved`.
 
@@ -494,8 +531,8 @@ Two kinds, recorded separately:
 | L3 | heavy blur, partial occlusion/crop over a field | SNR 5 dB, masked segments over a field |
 
 **Symbolic-level** (precise, for controlled ablations): the generator replaces a specific field's text with a plausible
-error (dropped digit, decimal shift, phonetic drug-name neighbour, look-alike brand), either in `rendered_text` before
-rendering, or in a stored **reference OCR/ASR stream** derived from the gold text through a fixed degradation model. It is
+error (dropped digit, decimal shift, phonetic drug-name neighbour, look-alike brand), either in the text before rendering
+(the result is `observed_text`; `rendered_text` is never modified), or in a stored **reference OCR/ASR stream** derived from the gold text through a fixed degradation model. It is
 never applied to a live system's own output, so that the corrupted evidence is identical for every system **[CONFIRM E12]**.
 This makes "the dose is wrong because of injected corruption" exactly controllable.
 
@@ -576,8 +613,10 @@ Rules:
 
 1. **Synthetic data:** labels come from the generator by construction. No manual annotation of the bulk set.
 2. **Human-rendered subset:** volunteers deviate from scripts (skip a word, misspeak). Every human-written prescription
-   and human-recorded dictation is checked against its script; deviations are corrected in the ground truth, not in the
-   media. Evidence locators (boxes, timestamps) are drawn manually for this subset.
+   and human-recorded dictation is transcribed by two annotators into `produced_text` and compared with its script. The
+   differences are written to `deviation_record`, the produced values become the scoring truth for the mention (§1.4), and
+   the script is kept unchanged. The media is not edited. Evidence states are assigned by the annotators from the media
+   (§1.4 rule 2). Evidence locators (boxes, timestamps) are drawn manually for this subset.
 3. **Transfer set (§11):** full manual annotation.
    - Two independent annotators per item, following a written guideline (to be produced as
      `docs/stage0/01a-annotation-guidelines.md`).
@@ -659,17 +698,21 @@ Computed per §5.4 against the construction ground truth, and reported with pati
   unmerged duplicate of an event already matched) have all their fields counted as `unsupported`. Unmatched ground-truth
   events yield opportunities that are routed to review. The matching algorithm and the definition of each system's
   per-field acceptance score are specified in the evaluation protocol (`02-evaluation-protocol.md` §4–§5 and §3). Its open
-  items are E1–E14 (§14.2, C7).
+  items are E1–E17 (§14.2, C7). The matching does not use the correctness of scored fields (protocol §4); the scorer's
+  behaviour under splitting, merging, duplicating and hedging is tested by fixtures (`02b-scorer-fixtures.md`).
 - **Field opportunity.** A (ground-truth event, scored field) whose `field_state` is `stated` in at least one mention of
   that event. Fields never stated are **not** opportunities, and neither are unscored schema items. Opportunities
   include fields whose best evidence state is `destroyed`. For those the correct behaviour is to route to review, so
   they form an irreducible review floor that is reported separately (§10.4.3).
 - **Auto-accepted field.** An output field the system passes without human review. Any accepted field counts, whether it
   corresponds to an opportunity or not (a hallucinated field on a never-stated slot is accepted and unsupported).
-- **Incorrect accepted field.** An auto-accepted field whose validity (§4.2) is `misrecognised` or `unsupported`, **or**
-  whose event field has gold relationship `contradiction` or `unresolved` (§5.4 gold label), or whose identity is `UNMAPPED`
-  (§3.4), or whose event is entirely unobservable, since no single value is correct there and acceptance would hide a flagged
-  conflict or an unknown drug **[CONFIRM C8, E14]**.
+- **Incorrect accepted field.** An auto-accepted field whose outcome (§4.2) is `misrecognised` or `unsupported`, **or** that
+  is a disputed field (outcome `accepted_disputed`: a field on which the mentions of a gold `contradiction` differ, or a
+  field an `unresolved` pair cannot determine, evaluation protocol §5.3), **or** whose identity is `UNMAPPED` (§3.4), **or**
+  that belongs to an entirely unobservable event, since no single value is correct there and acceptance would hide a
+  flagged conflict or an unknown drug **[CONFIRM C8, E14]**; **or** any field of an event whose identity outcome is
+  `misrecognised` or `unsupported` (identity dominance, **[CONFIRM E15]**). Only the *differing* fields of a contradiction
+  are disputed; the other fields of the same events are scored normally.
 - **IAR** = incorrect accepted fields / auto-accepted fields. Both counts include accepted fields that match no
   opportunity.
 - **Coverage** = auto-accepted opportunities / opportunities. **Review rate** = 1 − coverage: opportunities routed to
@@ -692,19 +735,26 @@ score. The definitions for every system, including how B0's threshold vector is 
 protocol §3. A field is auto-accepted iff its score ≥ τ (and it is not flagged or abstained, protocol §2).
 
 1. **Estimand.** The field-weighted population IAR, θ(τ) = E[incorrect accepted fields per patient] / E[accepted fields per
-   patient]. Patients are the independent units; fields within a patient are correlated. The inference population is
-   patients rendered with the benchmark's **fixed** templates, voices, writers and letterheads. Correlation across patients
-   that share a voice, layout or writer is **not modelled** (C14).
+   patient]. Patients are the independent units; fields within a patient are correlated. The estimand is **conditional on the benchmark's fixed templates, voices, writers and letterheads**: it is the IAR for
+   these rendering conditions, averaged over the patients drawn, and every verdict is worded that way. Simulation supports
+   the patient-clustered bound for this fixed-factor estimand and not for a random-factor one when voice effects are strong
+   (`01c` §1). Correlation across patients that share a voice, layout or writer is **not modelled** (C14), and nothing is
+   claimed about other voices, layouts or writers.
 2. **Primary bound (confirmation).** A design-effect-adjusted one-sided 97.5% Clopper–Pearson upper bound. With `m_i` the
    accepted fields of patient *i*, `A = Σ m_i`, `X` incorrect accepted fields, `m_eff = Σ m_i² / Σ m_i`:
 
    ```
-   DEFF = 1 + (m_eff − 1) · ρ_max        n_eff = A / DEFF        x_eff = X / DEFF
+   DEFF = max( DEFF_hat , 1 + (m_eff − 1) · ρ_max )        n_eff = A / DEFF        x_eff = X / DEFF
    UCB  = one-sided 97.5% Clopper–Pearson upper limit for x_eff events in n_eff trials
    ```
 
+   `DEFF_hat` is the linearised ratio-estimator design effect from the data (1 when no incorrect accepted field is
+   observed). The v0.3 text omitted this term although the simulations included it; the assumed term is the floor.
+
    `ρ_max` is declared in advance from a pilot (C12). The bound is valid only if the true intrapatient correlation of the
-   incorrect-acceptance indicators does not exceed `ρ_max`. What the simulations show (`01b` §2): a system whose true IAR is
+   incorrect-acceptance indicators does not exceed `ρ_max` **and** the accepted count of a patient is not strongly and
+   positively associated with the patient's own error propensity (`01c` §2: under an extreme association the coverage fell to
+   90–95% although ρ equalled `ρ_max`). What the simulations show (`01b` §2): a system whose true IAR is
    exactly 2% was certified at most 0.8% of the time when the true correlation was at or below `ρ_max`, between 0.1% and 4.2%
    when it was twice `ρ_max`, and 10.5–11.7% when it was four times `ρ_max` (tested for `ρ_max` = 0.10 only). **Not claimed:** exact coverage;
    validity under cross-classified clustering (C14); validity under heavier-tailed heterogeneity than the scenarios tried.
@@ -714,7 +764,10 @@ protocol §3. A field is auto-accepted iff its score ≥ τ (and it is not flagg
 3. **Estimable.** A threshold is estimable iff `A / DEFF ≥ 183` (the smallest effective sample at which zero errors could
    give a bound ≤ 2%; 1 − 0.025^(1/183) = 1.995%). This replaces the v0.2 values 183 accepted fields, 30 patients and 99%
    non-empty resamples, which were not derived for clustered data. Otherwise: not estimable.
-4. **Sensitivity.** The category is also reported for `ρ_max` ∈ {0.02, 0.05, 0.10, 0.20}, together with the
+4. **Sensitivity and diagnostics.** `m_eff`, the largest accepted count of any patient and the rank correlation between
+   accepted count and per-patient error rate are reported, with a flag if `m_eff` exceeds twice its pilot value
+   **[CONFIRM C15]**. The IAR, accepted fields and incorrect accepted fields **per voice, per layout and per writer** are
+   tabulated, and the category is recomputed leaving out each level once (`01c` §1.3). The category is also reported for `ρ_max` ∈ {0.02, 0.05, 0.10, 0.20}, together with the
    estimated-design-effect bound, the hierarchical beta-binomial bound and the cluster-robust Wald interval as descriptive
    diagnostics (`01b` §3). If the category depends on which is used, the report says so. The category and the verdict use the
    primary bound only.
@@ -743,9 +796,9 @@ and about 1% only if `ρ` ≤ 0.02. With 45 validation patients certification-gr
 
 Accepted-field count `A`; incorrect accepted-field count `I`; accepted opportunities; opportunities; coverage; review
 rate; IAR with its upper bound (§10.4.2 method); the reporting category (§10.8); severity-weighted IAR and review rate;
-the **unavoidable review floor** (share of opportunities whose evidence is `destroyed`); and the **unnecessary review
-rate** (opportunities routed to review whose evidence is `clear` or `degraded` and which a correct system could have
-accepted). Every number comes with its stratum sizes (§7.7).
+the **unavoidable review floor** (share of opportunities whose evidence is `destroyed`); the **necessary dispute review**
+(routed disputed or unresolved fields, `R_dispute`); and the **unnecessary review rate** (opportunities routed to review
+whose evidence is `clear` or `degraded`, which are not disputed, and which a correct system could have accepted). Every number comes with its stratum sizes (§7.7).
 
 #### 10.4.4 Edge cases
 
@@ -765,7 +818,7 @@ accepted). Every number comes with its stratum sizes (§7.7).
 | Id | Baseline | Role |
 |---|---|---|
 | B0 | Per-modality extraction, union of outputs (no cross-source reconciliation), fixed per-model confidence thresholds selected on validation by §10.4.2 | The "independent per-modality extraction with fixed confidence thresholds" comparison in the hypothesis |
-| **B1-local** | End-to-end VLM/LLM that runs locally within the 8 GB GPU constraint: prescription image(s) + transcript + history in one prompt, asked for a reconciled list with per-field confidences. Acceptance score declared before validation | The "end-to-end VLM/LLM" comparison in the hypothesis (D4). **The primary end-to-end baseline** |
+| **B1-local** | End-to-end VLM/LLM that runs locally within the 8 GB GPU constraint: prescription image(s) + transcript + history in one prompt, asked for a reconciled list. Acceptance score (agreement fraction over five samples, with the edge-case rules of protocol §3.4) declared before validation; conflicts reported through the common `conflict` object (protocol §2.1) | The "end-to-end VLM/LLM" comparison in the hypothesis (D4). **The primary end-to-end baseline** |
 | B1-hosted | Optional larger hosted VLM/LLM, same prompt and output format | Reference only (D4). **Reported in a separate table.** Never replaces B1-local in the hypothesis test |
 | B2 | Rule-based reconciliation: exact identity match, latest-wins, no uncertainty | Floor |
 | O1 | Oracle extraction (ground-truth mentions) + proposed reconciliation | Upper bound isolating the reconciliation layer |
@@ -805,11 +858,14 @@ Severity-weighted IAR and review rate are reported as secondary endpoints. They 
 ### 10.7 Statistics
 
 - **IAR bounds** follow §10.4.2 and `01b-statistical-design.md`. They do **not** use a bootstrap.
-- **Paired differences** (review rate between two systems, and the screening-versus-test gap) use a paired bootstrap over
-  **patients** (not fields), ≥ 10,000 resamples, two-sided 95% percentile intervals. The resample count is a convention
-  that limits Monte-Carlo error; it is not a validity guarantee. With few clusters (S-H, S-T) a percentile bootstrap can be
-  too narrow, so those intervals are descriptive. The patients needed for a given difference are in `01b` §7.2(d) and
-  depend on a pilot estimate of the per-patient variability.
+- **Paired differences in review rate** (ratio of totals: opportunities routed ÷ opportunities, same test patients for
+  both systems). **Primary interval:** the cluster-robust linearised Wald-t interval (patients as clusters, t with P − 1
+  degrees of freedom), two-sided 95%. **Cross-check:** bootstrap-t over patients with ≥ 10,000 resamples; if the two
+  disagree on whether the interval contains zero, the verdict is "Inconclusive". The percentile bootstrap is descriptive
+  only: in simulation it covered 90.6–93.0% at 15 patients (`01c` §3). Intervals for S-H and S-T are descriptive. The
+  intervals are conditional on the locked operating points; threshold-selection variability is not included (S12). The
+  screening-versus-test gap is reported with a patient-level percentile bootstrap, descriptive. The patients needed for a given
+  difference are in `01b` §7.2(d) and depend on a pilot estimate of the per-patient variability.
 - The hypothesis decision (§10.8) is a conjunction of conditions, so each comparison is tested at its own level without
   multiplicity adjustment.
 - Every other breakdown (corruption level L0–L3, source type, seen/unseen templates, language mix, stratum) is descriptive.
@@ -851,7 +907,7 @@ reported descriptively.
 
 | Verdict | Condition |
 |---|---|
-| **Supported (feasibility and superiority)** | The proposed system qualifies and its main-test category (S-P and S-H pooled, strata shown per §10.9) is "Target demonstrated" **[CONFIRM C2]**; and for B0 and for B1-local, Claim B is defined and the paired interval for the review-rate difference lies entirely below zero |
+| **Supported (feasibility and superiority)** | The proposed system qualifies and its main-test category (S-P and S-H pooled, strata shown per §10.9) is "Target demonstrated" **[CONFIRM C2]**; and for B0 and for B1-local, Claim B is defined and the paired interval (§10.7) for the review-rate difference lies entirely below zero |
 | **Partially supported: feasibility only** | As above for the proposed system; for at least one of B0 and B1-local Claim B is undefined because that comparator does not qualify; and for each comparator for which it is defined, the interval lies entirely below zero. The report names the comparators that could not be compared and gives the validation and test numbers of both systems |
 | **Inconclusive** | The proposed system's category is "Point estimate meets target, uncertainty remains" or "Not estimable"; or a paired interval includes zero |
 | **Not supported** | The proposed system has no qualifying operating point; or its test category is "Target missed"; or a comparator that meets the target has a significantly lower review rate |
@@ -953,9 +1009,12 @@ The benchmark is frozen when all of the following are true:
 - [ ] Cue lexicon and frequency phrases reviewed by native Hindi and Telugu speakers.
 - [ ] Generator implemented and a 20-patient pilot generated and manually inspected.
 - [ ] Recoverability of L1–L3 corruption checked by human reading on a sample (§4.1).
-- [ ] Evaluation protocol (`02-evaluation-protocol.md`) reviewed, and its items E1–E14 resolved or changed in a new version.
-- [ ] **Statistical design reviewed by a statistician** (`01b` items S1–S5), including the choice of bound, the treatment of
-      cross-classified clustering, and the decision on the cohort size (C13).
+- [ ] Evaluation protocol (`02-evaluation-protocol.md`) reviewed, and its items E1–E17 resolved or changed in a new version.
+- [ ] **Scorer fixtures** (`02b-scorer-fixtures.md`) pass under an independently written scorer, and the gaming requirements
+      G1–G9 of protocol §4.9 hold.
+- [ ] **Statistical design reviewed by a statistician** (`01b` items S1–S5, S7 and `01c` items S1, S11–S13), including the choice of bound,
+      the fixed-factor estimand, the treatment of cross-classified clustering, the ratio-of-totals assumptions, the paired
+      interval, and the decision on the cohort size (C13).
 - [ ] **Pilot estimate of the intrapatient correlation** on error-rich data, `ρ_max` set from it with its margin recorded
       before the validation split is opened (C12), and the simulation of `01b` rerun at the pilot values.
 - [ ] Split table inspected: strata sizes (§7.7), S-H allocation, and writer/speaker counts per split, with the
@@ -989,7 +1048,7 @@ regenerated.
 ### 14.2 Specification points to confirm before freeze
 
 These are choices made to make the approved decisions testable. They are not owner decisions yet and each must be
-confirmed, changed or dropped before the benchmark can be frozen. Points C1–C11 were raised in v0.2; C12–C14 in v0.3.
+confirmed, changed or dropped before the benchmark can be frozen. Points C1–C11 were raised in v0.2; C12–C14 in v0.3; C15 in v0.3.1.
 
 | # | Point | Where | Status and proposed value |
 |---|---|---|---|
@@ -999,18 +1058,20 @@ confirmed, changed or dropped before the benchmark can be frozen. Points C1–C1
 | C4 | Hosted-baseline data scope | §10.5 | S-P only; S-H and S-T excluded unless consent covers it |
 | C5 | Human-rendered stratum | §7.7, §9 | Inside the ~1,000 encounters; validation and test only; ≥ ~40 in test; no mixed encounters |
 | C6 | Evidence for writer/speaker generalisation | §7.7 | ≥ 3 unseen writers and ≥ 3 unseen speakers in test, else no claim |
-| C7 | Evaluation protocol | `02-evaluation-protocol.md` | **Drafted in v0.3.** Open items E1–E14 listed in its §10 |
+| C7 | Evaluation protocol | `02-evaluation-protocol.md` | **Drafted in v0.3, corrected in v0.3.1** (matching no longer depends on field outcomes; disputed values defined; evidence scored the same for every system; B1 conflict field and agreement-fraction edge cases defined). Open items E1–E17 listed in its §10 |
 | C8 | Accepting a field with gold relationship `contradiction` or `unresolved` | §10.4.1 | Counts as an incorrect accepted field. Extended in v0.3 to `UNMAPPED` identity and unobservable events (protocol E14) |
 | C9 | `formulation` severity weight | §10.6 | 2 |
 | C10 | Weights for the natural-mix reweighting | §10.5 | Declared before test evaluation; source to be agreed |
 | C11 | Transfer-set author in a solo project | §11 | A recruited person outside the project, ideally a clinician or pharmacist |
 | C12 | Parameters of the bound and the screening step | §10.4.2 | `ρ_max` (from the pilot, with a margin); `c_start` = 25%; margin = 1.5% against 2%; 20-point grid. **Needs a statistician** |
 | C13 | Cohort size for the primary endpoint | §10.4.2, `01b` §8 | Open. Options O1–O7 in `01b` §8.3; recommendation O2 + O4 (enlarge the programmatic cohort and screen on 225 patients). **Not adopted.** Interacts with D3 (number of voices) |
-| C14 | Inference population and cross-classified clustering | §10.4.2, `01b` §1, §10 S1 | Inference is stated for patients rendered with the benchmark's fixed templates, voices and writers. Whether to model clustering by voice, layout and writer, or to enlarge their number, is open. **Needs a statistician** |
+| C14 | Inference population and cross-classified clustering | §10.4.2, `01b` §1, §10 S1, `01c` §1 | **Sharpened in v0.3.1:** the estimand is conditional on the benchmark's fixed voices, layouts and writers (a fixed-factor estimand). Evidence: valid for it, not for a random-factor estimand when voice effects are strong. Whether to model crossed clustering, or to enlarge the number of levels, is open. **Needs a statistician** |
+| C15 | Reporting flag for the accepted-count structure | §10.4.2 step 4, `01c` §2.4 | Flag if `m_eff` exceeds twice its pilot value. A reporting convention with no statistical derivation |
 
 **Items that need external statistical expertise** (not resolved here): the choice of bound under cross-classified
-clustering, the estimation and transfer of `ρ_max`, the Bayesian prior if M7 is used, heavy-tailed heterogeneity, and the
-confidence level (`01b` §10, S1–S5, S7).
+clustering, the estimation and transfer of `ρ_max`, the Bayesian prior if M7 is used, heavy-tailed heterogeneity, the
+confidence level (`01b` §10, S1–S5, S7), and, added in v0.3.1, the ratio-of-totals bound, the paired interval under
+threshold-selection variability, and the maximum-of-two design effect (`01c` §4, S11–S13).
 
 ---
 
@@ -1021,3 +1082,4 @@ confidence level (`01b` §10, S1–S5, S7).
 | 0.1 | 2026-11-02 | First full draft of all sections (commit `4d127c5`) |
 | 0.2 | 2026-11-02 | Recorded D1, D4, D5 as decided (§14.1). **Split benchmark construction cause from system-predicted cause** (§5.2–§5.6): `recognition_error` is no longer a construction label (renamed `injected_corruption`; kept only as a predicted label); added gold scoring label, `determinable` flag, intended-consistent equivalence, and named error rates (§5.4–§5.5). **Rewrote the primary endpoint** (§10.4): review-rate denominator is required field opportunities, UCB-based threshold selection on validation, lock before test, full reporting set, explicit edge cases (zero accepted, insufficient samples). **Replaced the CI-overlap rule** with four reporting categories and a three-clause hypothesis decision (§10.8). **Made the data composition explicit** (§7.6–§7.7, §10.9): about 940 programmatic and 60 human-rendered encounters, mandatory per-stratum reporting, writer/speaker caveat. **Clarified the transfer set** (§11): independent semi-synthetic, post-lock, no real-world claim. Renamed B1 to B1-local and added B1-hosted (§10.5). Bootstrap resamples raised from 1,000 to ≥ 10,000 (§10.7). Added `formulation` to the severity table and to scored fields. Added §14.2 and new freeze-checklist items. Nothing is frozen |
 | 0.3 | 2026-11-02 | **Statistical and evaluation audit.** Withdrew the v0.2 IAR bound (the larger of an independent-field Clopper–Pearson limit and a patient-bootstrap percentile): simulation shows it certifies a truly-2% system 5–25% of the time under clustering (`01b-statistical-design.md`). Replaced §10.4.2 with a screening/confirmation structure, a design-effect Clopper–Pearson bound with a pre-declared `ρ_max`, and a derived estimability rule; withdrew the 30-patient and 99%-resample values. Quantified that the planned cohort is probably too small to certify a true IAR near 1% (C13) without choosing a remedy. Replaced the single non-qualifying-baseline rule with Claims A and B and a four-way verdict (§10.8). **Restructured §4:** evidence state (ground truth) separated from output outcome, with `correct_abstention` and `missed_extraction`; `insufficient_evidence` is no longer an output label. **§1.1/§1.4:** `surface_text` replaced by intended, rendered and observed representations, clean media never discarded. **§3.4/§10.4.1:** `UNMAPPED` identities are review-required. Symbolic corruption applies to stored reference streams only (§7.4). Validation is used for threshold screening only (§9). Added `02-evaluation-protocol.md` and `01b-statistical-design.md`. Added C12–C14; revised C1, C3, C7, C8. Nothing is frozen |
+| 0.3.1 | 2026-11-03 | **Targeted correction pass after an external review of v0.3** (no new design, no freeze). **Statistics (`01c-statistical-addendum.md`):** estimand declared fixed-factor with evidence (valid for fixed voices, not for random when voice effects are strong); the ratio-of-totals assumptions of the design-effect bound listed and tested (one adverse case falls to 90–95% coverage); the bound's text corrected to the maximum of the estimated and assumed design effects, as simulated; paired review-rate interval changed to a cluster-robust Wald-t with a bootstrap-t cross-check (the percentile bootstrap under-covers at 15 patients). Added S11–S13 and C15. **Scoring protocol (`02-evaluation-protocol.md` v0.2):** matching no longer maximises agreeing fields (it uses ingredient set, locators, strength agreement only, and a claim order from the system's own scores); identity dominance; disputed values defined (`accepted_disputed`, `routed_disputed`, only differing fields of a contradiction); evidence locators no longer affect `correct` for any system, support is a separate measure with a strict variant; a common `conflict` object replaces B1's private field; the B1 agreement fraction is fully defined; gaming requirements G1–G9. **Schema:** volunteer media now has script, produced content and observed evidence, with the produced content as scoring truth and a `volunteer_deviation` cause; `observed_text` added so that `rendered_text` is never modified by corruption; §1.4 moved after §1.3. **Fixtures:** `02b-scorer-fixtures.md` and `analysis/scorer_fixtures/`. Nothing is frozen |

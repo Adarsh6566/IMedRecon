@@ -1,7 +1,7 @@
 # Evaluation Protocol — IMedRecon-Bench
 
-**Status:** Draft v0.1 of the protocol (accompanies benchmark specification Draft v0.3). Nothing is frozen.
-**Date:** 2026-11-02
+**Status:** Draft v0.2 of the protocol (accompanies benchmark specification Draft v0.3.1). Nothing is frozen.
+**Date:** 2026-11-03
 **Resolves:** specification point C7 (event matching and acceptance-score definitions).
 
 This protocol says how every evaluated system is run and scored. Its governing rule is **comparability**: the proposed
@@ -75,7 +75,7 @@ Each run emits one JSON document. The scorer reads only this document and the go
 ```
 run:        { system_id, system_version_hash, encounter_id, patient_id }
 events:     [ {
-              event_id,
+              event_id,                                          # opaque; never used by the scorer to break ties (§4.3)
               encounter_ref:   <encounter_id> | "HISTORY",
               ingredients:     [ { generic_id | "UNMAPPED", strength_value, strength_unit } ],
               brand:           <string | null>,                 # metadata; not scored except as a normalisation component
@@ -83,10 +83,12 @@ events:     [ {
                  identity | strength | formulation | route | dose_quantity | frequency | food_timing | duration | status:
                  { value, score, abstain, flag_review, evidence: [ locator ... ] }
               },
+              conflict:        { present: bool, fields: [ <field name> ... ] },   # §2.1; declared by every system
               mention_ids:     [ ... ]                           # input mentions this event merges (optional)
             } ]
 pairs:      [ { mention_a, mention_b, predicted_cause, score } ]  # optional; see §6.3
 emits_pairs: true | false                                         # declared at registration
+provides_evidence: true | false                                   # declared at registration (§2.2)
 ```
 
 Rules:
@@ -96,12 +98,44 @@ Rules:
   supply defaults **[CONFIRM E3]**. The instruction text is identical for every system that takes a prompt.
 - `score` ∈ [0, 1], higher = more confident. `abstain = true` means the system declines to give a value. `flag_review =
   true` means the system forces human review whatever the score (for example a detected conflict).
-- A field is **auto-accepted** iff `abstain = false`, `flag_review = false`, `value` is not null, and `score ≥ τ`.
-- `evidence` locators follow S§1.3. They are required for the proposed system and O1/O2, optional for baselines, and are
-  used for the evidence-support check of S§1.3 only where present. A baseline that gives no locator is scored on
-  value correctness and is reported as "evidence not provided" in the supported-field column (§9).
+- A field is **auto-accepted** iff `abstain = false`, `flag_review = false`, the field is not listed in the event's
+  `conflict.fields` while `conflict.present = true`, `value` is not null, and `score ≥ τ`.
+- `evidence` locators follow S§1.3. Whether a system provides them is declared at registration (`provides_evidence`) and is
+  the same for every field it outputs. Locators never change the correctness outcome of a field in the primary endpoint
+  (§2.2).
 - `events[].fields` has no free text. Anything that cannot be put in the structured form is dropped, and the drop is
   counted in a diagnostic (`unparseable_output_rate`).
+
+### 2.1 The `conflict` object (all systems)
+
+`conflict` is the single common-format representation of "this system found a conflict". Every system emits it, so that no
+system has a private conflict field. A system that has no mechanism for conflicts emits `present = false` on every event.
+
+- `conflict.present = true` and `conflict.fields` listing field names means those fields are routed to review (they cannot
+  be auto-accepted, §2 rules). Nothing else follows from it: a conflict is a flag, not a cause prediction. Causes are
+  given only in `pairs` (§6.3).
+- B1's own output schema may use whatever structure the prompt needs. The adapter that converts it to this format is
+  part of the registered system and is run on every output; if the model reports a conflict but names no field, all
+  fields of the event are listed. B1 therefore has no way to flag review that B0, B2 or the proposed system lack.
+- A conflict flag raised by the scorer's own comparison is not allowed. The scorer does not infer conflicts.
+
+### 2.2 Evidence locators: one rule for every system
+
+The primary endpoint scores **values only**. A field is `correct` (§5.2) when its value equals the intended value,
+whatever locator the system gave or did not give. Reasons: requiring locators of some systems and not others would make the
+comparison depend on output format, and a locator mismatch on a correct value is not an incorrect acceptance in the sense of
+the endpoint.
+
+Evidence support is a **separate, secondary measure**, defined once and applied identically:
+
+- *Located field*: the system provided a locator. *Supported*: the locator overlaps the gold locator (S§1.3).
+- Reported per system and field type: share of output fields located, and among located fields the share supported.
+  A system with `provides_evidence = false` shows 0% located, not a missing value.
+- **Strict variant (sensitivity analysis, §9.3).** The endpoint is recomputed with `correct` requiring a supported
+  locator, for every system alike. A field without a locator counts as unsupported under the strict variant, so a system
+  that does not provide locators is penalised there and only there. The strict result is descriptive; it never selects a
+  threshold and is not part of the hypothesis decision.
+- O1 and O2 are scored the same way. They are not given gold locators.
 
 ---
 
@@ -148,13 +182,40 @@ detected `contradiction` or `unresolved` relationship carry `flag_review = true`
 - Runs on the local 8 GB GPU. The prompt contains the encounter's image(s), the ASR transcript (from a fixed local ASR
   that is the same component B0 and the proposed system use, so that B1 does not receive different audio information),
   and the history record, and asks for the structured output of §2, leaving unstated fields null.
-- **Score** **[CONFIRM E7]**. Primary: the **agreement fraction** of the field value across n = 5 sampled generations
-  (temperature > 0), computed after the same normalisation as scoring. Secondary score for a sensitivity analysis: the
-  minimum token probability over the field's value tokens from the deterministic generation. The primary score is declared
-  before validation and is not switched afterwards.
-- `flag_review` is set only if the model itself reports a conflict in its structured output (the output schema has a
-  `conflict` field per event). `emits_pairs = true` if the model fills `predicted_cause` per pair.
+- **Score** **[CONFIRM E7]**: the **agreement fraction** over n = 5 sampled generations (temperature > 0). It is defined
+  completely below, because every edge case would otherwise be decided by whoever writes the adapter.
+- **Conflicts.** B1 reports conflicts through the common `conflict` object (§2.1). `emits_pairs = true` if the model fills
+  `predicted_cause` per pair.
 - B1-local receives the same monotone recalibration option as the proposed system (§3.1, point 3).
+
+**Agreement fraction: definition.**
+
+1. *Sample set.* S = the 5 sampled generations. The deterministic (greedy) generation is not in S. It is used only for the
+   secondary score and for tie-breaking (rule 5).
+2. *Event alignment across samples.* Events are aligned by the ingredient set. If a sample holds several events with the
+   same ingredient set, they are ordered by normalised strength (ascending) and the k-th is aligned with the k-th of
+   other samples. A sample that lacks the event is a disagreement for every field of it. An event present in fewer than 3
+   of the 5 samples is not emitted (counted as `unstable_event_dropped`) **[CONFIRM E7a]**.
+3. *Value normalisation.* Values are compared after the normalisation of §4.8.
+4. *Null and unparseable samples.* A null value for a field is a value, `∅`. An unparseable sample, or a sample missing the
+   event, contributes `∅` for the field and also counts as a disagreement with any non-null value. The denominator is
+   always 5. If all 5 samples of a run are unparseable, the run emits no events and is counted in `unparseable_output_rate`.
+5. *Kept value and score.* Let *v\** be the most frequent value over the 5 samples (including `∅`). The field value is *v\**
+   and the score is `count(v*) / 5`, a number in {0.2, 0.4, 0.6, 0.8, 1.0}. If *v\** = `∅` the field is null and `abstain =
+   true`. If two or more values tie for the highest count, the kept value is the one the deterministic generation produced
+   if it is among them, otherwise the one whose normalised canonical string is lexicographically smallest, with `∅` sorting first, and the
+   score is the tie count / 5. A tie that includes `∅` and in which the deterministic generation is not among the tied values
+   is therefore resolved to `∅`: the field is null and abstains. The kept value never depends on gold or on the correctness of any value.
+6. *Ranking resolution.* The score takes at most five distinct values, so a threshold grid would have at most five
+   coverage levels. To give the screening procedure a usable grid, ties are broken by the minimum token probability of the
+   kept value under the deterministic generation (higher = more confident); the registered score is the pair (agreement
+   fraction, tie-break probability), ordered lexicographically **[CONFIRM E7]**. A single scalar threshold τ is applied to the
+   pair as a position in this order, so it remains one degree of freedom.
+7. *Hosted API without token probabilities.* The tie-break of rule 6 is replaced by the order of first appearance of the
+   kept value in the 5 samples (earliest = higher). This is stated in the registration.
+
+Secondary score for a sensitivity analysis: the minimum token probability alone. The primary score is declared before
+validation and is not switched afterwards.
 
 ### 3.5 B1-hosted — optional hosted reference (D4)
 
@@ -197,11 +258,20 @@ the instruction to leave unstated fields null, and the accounting of §6.
 
 Matching is done by the scorer, not by the systems. It is deterministic, one-to-one, and identical for every system.
 
+**Design principle (changed in v0.2 of the protocol).** The matching must not reward a system for being right. v0.1
+chose the assignment that maximised the number of agreeing scored fields, which makes the matching a function of the very
+outcomes being scored: a system could output several variants of one event and be credited with the one closest to gold.
+The rules below use, in order of preference, (1) the ingredient set, (2) evidence locators (independent of any value), and
+(3) a single declared value-assisted comparison, only where nothing else separates the candidates. The order in which a
+system's events claim gold events is fixed by the system's own scores, never by gold. Every value-assisted match is counted
+and reported (§9.2).
+
 ### 4.1 Gold events
 
 A **gold event** is the reconciled medication event for a patient at an encounter (S§1): its intended field values, the
 mentions that support it, and its status at that encounter. Duplicated mentions of the same order (`seeded_duplicate`)
-collapse into one gold event. Events that exist only in the history record carry `encounter_ref = HISTORY`.
+collapse into one gold event. Events that exist only in the history record carry `encounter_ref = HISTORY`. A field with
+two conflicting intended values (gold `contradiction`) carries `disputed_values` and no single intended value (§5.3).
 
 ### 4.2 Candidate pairs
 
@@ -228,9 +298,30 @@ required for compatibility. They are scored as fields.
   side. A predicted event that names a composition for an unmapped brand is incompatible, and its identity is
   `unsupported` if matched in pass 2.
 
-Among compatible candidates the assignment maximises, in order: (1) number of agreeing scored fields among `strength`,
-`formulation`, `dose_quantity`, `frequency`, `duration`, `food_timing`, `route`, `status`; (2) agreement on `strength`
-specifically; (3) lowest `event_id` (deterministic tie-break). It is solved by the Hungarian algorithm per group.
+**Assignment inside a class of compatible events.** Let C be the set of predicted events and G the set of gold events of
+one (patient, `encounter_ref`, ingredient set).
+
+1. If |C| = 1 and |G| = 1, they are matched. No field value is used.
+2. Otherwise predicted events claim gold events one at a time, in **claim order**: descending *event rank score* (the **minimum**
+   `score` over the event's non-null fields, computed from the system's own output; a minimum rather than a mean so that
+   the order is unchanged by any monotone recalibration applied to every score of the system, §4.9 G8), ties broken by the SHA-256
+   of the event's canonical serialisation with `event_id` and `mention_ids` removed. `event_id` is never used, because
+   the system chooses it.
+3. Each claiming event takes the still-unclaimed gold event that is best by the following key, compared lexicographically:
+   (a) evidence-locator overlap: the largest IoU or temporal overlap between any locator of the predicted event and the
+   gold locators of the gold event, if the system provides locators; (b) **strength agreement**, a boolean: every
+   ingredient strength equal after §4.8 normalisation (this is the only field value used, and it is used only here and
+   only to separate gold events that share an ingredient set); (c) gold event order (the generator's canonical order).
+4. Predicted events left without a gold event in the class are unmatched (surplus, §4.6). Gold events left unclaimed are
+   missed.
+5. If strength agreement (b) decided at least one claim in a class (the free gold events differed in strength agreement and
+   not in locator overlap), **every match in that class** is **value-assisted**, including the last one, which is forced by
+   elimination. The count is reported per system in `value_assisted_matches`. Matches decided by rule 1, by (a), or by (c)
+   alone are not.
+
+Consequences, which §4.9 turns into tests: a system cannot raise its score by listing several variants of an event (only
+the highest-ranked claims, the rest are surplus); the field outcomes other than `strength` play no role in the choice;
+and output order and `event_id` play no role.
 
 ### 4.4 Pass 2: near-identity match **[CONFIRM E1]**
 
@@ -239,20 +330,32 @@ identity could only be counted as a surplus event. Identity misrecognition (look
 case, so a second pass pairs leftovers:
 
 - Within the same (patient, `encounter_ref`) group, take the predicted and gold events that remain unmatched after pass 1.
-- A pair is eligible iff they agree on **at least 2** of the fields `strength` (all ingredients), `formulation`,
-  `dose_quantity`, `frequency`, `duration`, `food_timing`, `route`.
-- Eligible pairs are assigned one-to-one by the Hungarian algorithm on the number of agreeing fields, ties broken as in
-  pass 1.
-- A pass-2 match scores its `identity` field as `misrecognised` (or `unsupported`, §5.3) and every other field normally.
+- A pair is eligible by the first applicable test: (i) the system provides locators, and the predicted event's identity
+  locator overlaps the gold event's identity locator (IoU ≥ 0.5, or ≥ 0.5 s for audio); or (ii) otherwise, they agree on
+  **at least 2** of `strength` (all ingredients), `formulation`, `dose_quantity`, `frequency`, `duration`, `food_timing`,
+  `route`. Test (ii) is value-assisted and is counted in `value_assisted_matches`.
+- **Nested ingredient sets are never eligible.** If the predicted ingredient set is a proper subset or superset of the gold
+  set (a combination split into singles, or singles merged into a combination), the pair is not a misread identity and is
+  left unmatched (`split_combination`, `merged_combination`). Without this exclusion a single ingredient with the same
+  frequency and dose would be paired with a combination and be scored as an identity error.
+- In test (ii), `strength` agreement compares the sorted list of (normalised value, unit class) of the two events, **ignoring
+  generic ids**, because the identities differ by hypothesis. Elsewhere strengths are compared per ingredient.
+- Eligible pairs are assigned in the claim order of §4.3 (rule 2), each taking the eligible gold event with the greatest
+  locator overlap, then the largest number of agreeing fields, then the generator's order.
+- A pass-2 match scores its `identity` field as `misrecognised` (or `unsupported`, §5.3).
+- **Identity dominance (E15).** For an event whose identity outcome is `misrecognised` or `unsupported`, every field of
+  the event that is auto-accepted is counted as an *incorrect accepted field*, whatever its own outcome. Reason: a correct
+  dose attached to the wrong drug is a wrong fact in the record. As a consequence pass 2 changes how errors are labelled
+  and which opportunities count as accepted, but it cannot lower the incorrect-acceptance count of a system.
 
-The value 2 is a proposal. A higher value makes identity misreads count more as surplus-plus-missed events; a lower value
-risks pairing unrelated events. The effect of the choice is reported as a sensitivity analysis (§9.3), not hidden.
+The value 2 is a proposal. The effect of switching pass 2 off, of raising the threshold to 3, and of locator-only matching
+is reported as a sensitivity analysis (§9.3), not hidden.
 
 ### 4.5 Duplicate handling
 
-Gold has one event for a duplicated order. If a system outputs the same event twice, pass 1 matches one copy (the higher
-assignment score) and the other is a **surplus event** (§4.6). Surplus duplicates are counted by the diagnostic
-`duplicate_unmerged`. A system that merges them correctly has no surplus.
+Gold has one event for a duplicated order. If a system outputs the same event twice, the two compete in the assignment of
+§4.3: the one with the higher claim order is matched and the other is a **surplus event** (§4.6). Surplus duplicates are
+counted by the diagnostic `duplicate_unmerged`. A system that merges them correctly has no surplus.
 
 ### 4.6 Unmatched events
 
@@ -283,6 +386,38 @@ Numeric strings are compared as decimals (`.5` = `0.5` = `0.50`).
 
 ---
 
+### 4.9 Gaming and invariance requirements
+
+The matching and scoring rules must satisfy the following. Each is a test in the fixtures
+(`analysis/scorer_fixtures/`, `docs/stage0/02b-scorer-fixtures.md`) and must hold for every system.
+
+| # | Transformation of a system's output | Required effect at the same τ |
+|---|---|---|
+| G1 | Reorder events, relabel `event_id`, change `mention_ids` | No change at all |
+| G2 | **Split** one medication into several events (fields distributed, or one event per field) | The event with the highest claim order matches; the rest are surplus and their accepted fields count as incorrect. Not better |
+| G3 | **Merge** two distinct gold events into one output event | At most one gold event is matched; the other is missed and its opportunities are routed. Not better |
+| G4 | **Duplicate** an event | Copies are surplus (or, if a different gold event of the same ingredient set is still unclaimed, match it and are scored on their values). Not better |
+| G5 | **Hedge**: add alternative-valued variants of an event with any scores | Only the best-claim event is matched. Variants above τ are surplus accepted fields (incorrect) or claim a different gold event and are scored on their values; variants below τ are inert |
+| G6 | Add events for medications absent from gold | All fields are surplus, `unsupported`. Not better |
+| G7 | Drop low-score fields entirely instead of leaving them below τ | Same result as leaving them below τ (both are routed) |
+| G8 | Apply one monotone recalibration to every score of the system, and transform τ with it | Same matches, same accepted set, same counts (§3.1) |
+| G9 | Move a field value from one event to another event of the same ingredient set | Only the moved fields' outcomes may change |
+
+**"Not better" is a statement about information-free changes.** An addition whose scores are unrelated to correctness can
+lower the review rate, because accepting more fields covers more opportunities, but only by raising the incorrect-acceptance
+rate. It must never lower both. The deterministic fixtures F04, F05, F07, F13, F14, F18 and the metamorphic tests G1–G9 check
+this on constructed cases. A random search (`analysis/scorer_fixtures/fuzz_gaming.py`, `02b-scorer-fixtures.md` §4) checks it
+in aggregate: over 18,617 random cases with uninformative additions, pooled IAR rose from 5.1% to 56.7% for hedging, 38.7%
+for duplicating and 34.4% for splitting. In 385, 105 and 492 individual cases the transformed output lowered both rates,
+by chance, because some uninformed guesses were right; the property is about expectation, not about every single
+output. Failing a requirement is a defect in the protocol, to be corrected before any system is run.
+G5 has one residual exposure, stated openly: strength agreement (§4.3 rule 3b) is value-assisted, so within a class of
+gold events that share an ingredient set, a system that lists both strengths can be matched correctly by the strength it
+printed. This is counted by `value_assisted_matches`, and a strength-blind variant (locator or order only) is part of the
+sensitivity analysis (§9.3).
+
+---
+
 ## 5. Field scoring (Axis A)
 
 ### 5.1 Scored fields and opportunities
@@ -298,7 +433,7 @@ For a field of a matched event, let *recoverable* mean evidence state `clear` or
 
 | Gold evidence state | System output | Outcome |
 |---|---|---|
-| recoverable | value equal to the intended value, evidence supports it | `correct` |
+| recoverable | value equal to the intended value | `correct` |
 | recoverable | value different from the intended value | `misrecognised` |
 | recoverable | abstain, or no value | `missed_extraction` |
 | `destroyed` | value (equal or not) | `unsupported` |
@@ -306,17 +441,38 @@ For a field of a matched event, let *recoverable* mean evidence state `clear` or
 | `absent` (not stated) | value | `unsupported` |
 | `absent` (not stated) | no value | not scored (no opportunity) |
 
-"Evidence supports it" means: if the system gave a locator, it overlaps the gold locator (S§1.3); if it gave none, the
-value alone decides and the field is reported as "evidence not provided". `unsupported` does not depend on whether a
-guessed value happens to equal the intended value when the evidence is destroyed.
+`correct` does not depend on the locator (§2.2). `unsupported` does not depend on whether a guessed value happens to equal
+the intended value when the evidence is destroyed. The table above applies to fields with a single intended value.
+Disputed fields are scored by §5.3.
 
-### 5.3 Contradicted, unresolved and unmapped fields
+### 5.3 Disputed, unresolved and unmapped fields
 
-A field of an event whose gold scoring label (S§5.4) is `contradiction` or `unresolved`, or whose gold `identity` is
-`UNMAPPED`, is marked **review-required** in the gold. For these fields no auto-acceptance is correct
-(S§10.4.1, **[CONFIRM C8]**): the outcome axes above are still computed, and in addition an auto-accepted review-required
-field counts as an *incorrect accepted field*. A gold event that is entirely unobservable (every defining field
-`destroyed`) is treated the same way.
+Some fields have no single value that may be auto-accepted. The gold stores which, and what the gold value is.
+
+| Gold situation | Which fields | Gold record |
+|---|---|---|
+| Pair labelled `contradiction` (gold scoring label, S§5.4) | Only the fields on which the two mentions' intended values differ | `disputed_values` = the set of intended values (two or more), no single intended value |
+| Pair labelled `unresolved` (`seeded_ambiguity`, or `determinable = false`) | The fields needed to decide the relationship (the fields whose evidence is `destroyed` or `absent` in the mention that must be read, or the fields the ambiguity is about) | `disputed_values` = empty; the value is undetermined |
+| Gold `identity` is `UNMAPPED` | `identity`, and by identity dominance (§4.4) every field of the event | Identity undetermined |
+| Event entirely unobservable (every defining field `destroyed`) | All fields | Values undetermined |
+
+All other fields of the same events are scored normally by §5.2. A field that is a member of more than one situation is
+disputed if any applies.
+
+**Outcomes of a disputed field** (replacing §5.2 for that field):
+
+| System output | Outcome | Counts |
+|---|---|---|
+| Auto-accepted, any value | `accepted_disputed` | An *incorrect accepted field*. Neither a correct nor a "right-looking" accepted value is credited (E14) |
+| Not auto-accepted (below τ, abstain, `flag_review`, or listed in `conflict.fields`) and the value is null or abstained | `routed_disputed` | A necessary review, `R_dispute` (§5.4). Correct behaviour |
+| Not auto-accepted and a value is given | `routed_disputed` | The same. The value is recorded in `reported_disputed_value`: `in_set` if it equals one of `disputed_values`, `outside_set` otherwise. Diagnostic only |
+
+A disputed field is an opportunity. It is never labelled `correct`, `misrecognised`, `missed_extraction` or
+`correct_abstention`, and it is excluded from the value-correctness target of calibration (§7.2); it is reported in its own
+calibration table of acceptance rate by score. A system's cause predictions for the pair are scored separately (§6).
+
+The temporal case is not disputed: for `temporal_change` the gold value of a field is the value of the later event, and
+each event has its own single intended value.
 
 ### 5.4 Opportunity accounting and the patient table
 
@@ -326,11 +482,12 @@ For each system, threshold τ (or threshold vector along the shape of §3.3), st
 |---|---|
 | `N_opp` | Opportunities |
 | `A` | Auto-accepted output fields, all of them (opportunity or not; surplus events included) |
-| `I` | Incorrect accepted fields: accepted and (`misrecognised` or `unsupported`, or review-required) |
+| `I` | Incorrect accepted fields: accepted and (`misrecognised`, `unsupported`, `accepted_disputed`, or a field of an event whose identity is not `correct`, §4.4) |
 | `A_opp` | Accepted opportunities (the accepted field corresponds to an opportunity) |
 | `R` | Opportunities routed to review = `N_opp` − `A_opp` |
 | `R_unavoidable` | Routed opportunities whose evidence is `destroyed` |
-| `R_unnecessary` | Routed opportunities that are recoverable and not review-required |
+| `R_dispute` | Routed opportunities that are disputed or unresolved fields (§5.3): necessary review |
+| `R_unnecessary` | Routed opportunities that are recoverable, not disputed, and for which a correct value would have been accepted |
 | `W-` versions | The same counts weighted by the severity weights of S§10.6 |
 
 This **patient table** (one row per patient × stratum × τ) is the only input to every downstream statistic: IAR,
@@ -389,7 +546,7 @@ S§10.8 (two claims A and B).
 ### 7.2 Calibration
 
 Per scored field type and per stratum, on the fields that have a score: target = `correct` versus not (`misrecognised`,
-`unsupported`, review-required acceptances). Expected calibration error (15 equal-mass bins) and Brier score. Calibration
+`unsupported`, and fields of an event whose identity is not `correct`). Disputed fields (§5.3) have no value-correctness target and are excluded; they have their own table. Expected calibration error (15 equal-mass bins) and Brier score. Calibration
 is computed on every output field with a score, not only accepted ones, and is reported for the system's final
 (post-calibrator) score. Calibration metrics are descriptive and independent of the acceptance decision (§3.1 point 3).
 
@@ -437,17 +594,19 @@ category will usually be "not estimable"; the point estimates and sizes are stil
 
 ### 9.2 Diagnostics
 
-`unparseable_output_rate`, `duplicate_unmerged`, `split_combination`, `merged_combination`, `self_made_conflict`,
+`unparseable_output_rate`, `unstable_event_dropped`, `value_assisted_matches`, `duplicate_unmerged`, `split_combination`, `merged_combination`, `self_made_conflict`,
 `masked_conflict`, evidence-not-provided share, per-corruption-level (L0–L3) breakdown, seen vs unseen templates and
 brands, language mix.
 
 ### 9.3 Sensitivity analyses (required, descriptive)
 
-1. Pass-2 matching off, and threshold 3 instead of 2 (§4.4).
+1. Pass-2 matching off; pass-2 threshold 3 instead of 2; locator-only matching; strength-blind matching (§4.3, §4.4, §4.9).
 2. B1-local secondary score (§3.4).
 3. History-mediated inputs against gold-history inputs (§1.1), to separate the effect of reconciliation from the effect of
    noisy history.
 4. The statistical-design sensitivity over the assumed intrapatient correlation (`01b-statistical-design.md` §8).
+5. The strict evidence variant of §2.2.
+6. Identity dominance off (to show how much it contributes, §4.4).
 
 ---
 
@@ -461,14 +620,17 @@ brands, language mix.
 | E4 | Frequency without slots compatible with any slot pattern of equal count, in both directions | §4.8 | As written |
 | E5 | Duration arithmetic: week ↔ day only | §4.8 | As written; months not converted |
 | E6 | B0 merge rule | §3.3 | Exact canonical key; highest-score value; no conflict flag |
-| E7 | B1-local primary score | §3.4 | Agreement fraction over n = 5 samples |
+| E7 | B1-local primary score | §3.4 | Agreement fraction over n = 5 samples, with the edge-case rules of §3.4 and a token-probability tie-break. E7a: events in fewer than 3 of 5 samples are dropped |
 | E8 | B0 threshold shape learned on train, scalar on validation | §3.3 | As written |
 | E9 | Validation used only for threshold selection; model selection by patient-grouped CV on train | §1.2 | As written |
 | E10 | Oracle O1 supplies recoverable fields only | §3.7 | As written |
 | E11 | Cause metrics "not applicable" for systems that emit no pairs | §6.3 | As written |
 | E12 | Symbolic corruption applied to the output stream is performed only on a stored reference stream, never on a live system's output | S§7.4 | The reference stream is derived from gold text through a fixed degradation model, so that the corrupted evidence is the same for every system |
 | E13 | B1-hosted compared with the proposed system on the S-P test subset only | §3.5 | As written |
-| E14 | Review-required fields (contradiction, unresolved, UNMAPPED, unobservable event) count as incorrect when auto-accepted | §5.3 | As written (extends C8) |
+| E14 | Disputed, unresolved, UNMAPPED and unobservable fields count as incorrect when auto-accepted; only the differing fields of a contradiction are disputed | §5.3 | As written (extends C8) |
+| E15 | Identity dominance: accepted fields of an event with a wrong identity are incorrect | §4.4 | As written |
+| E16 | Evidence locators do not affect `correct`; support is a separate measure with a strict sensitivity variant | §2.2 | As written |
+| E17 | Matching uses ingredient set, then locators, then strength agreement only; claim order from the system's own scores; no gold-optimal assignment | §4.3 | As written |
 
 Deliberately **not** decided here: any clinical equivalence beyond the four closed sources of the introduction, severity
 weights beyond S§10.6, and the statistical bounds (see `01b-statistical-design.md`).
