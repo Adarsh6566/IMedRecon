@@ -37,63 +37,96 @@ def gen_patients(rng, n_reps, n_patients, p, rho, model="bb", mean_accepted=40.0
     return m, x
 
 
+def certified(ub, target=0.02):
+    """Certification rule: an undefined bound (NaN) never certifies. Use this, not a bare `ub <= target`."""
+    return np.where(np.isnan(ub), False, ub <= target)
+
+
+def _ok_cluster(m):
+    """Datasets for which a cluster-based bound is defined: at least one accepted field and at least two patients."""
+    A = m.sum(1)
+    return (A > 0) & (m.shape[1] >= 2)
+
+
 def ucb_cp(m, x):
-    """One-sided Clopper-Pearson upper limit on pooled counts (treats fields as independent)."""
+    """One-sided Clopper-Pearson upper limit on pooled counts (treats fields as independent). NaN if no accepted field."""
     A, X = m.sum(1), x.sum(1)
     ub = stats.beta.ppf(1 - ALPHA, X + 1, np.maximum(A - X, 1e-9))
     return np.where(A > 0, np.where(X >= A, 1.0, ub), np.nan)
 
 
 def _deff_est(m, x):
+    """DEFF_hat of specification 10.4.2 step 2: max(1, V_cl / V_bin) if X > 0 else 1. NaN where undefined (A = 0 or P < 2)."""
     A, X = m.sum(1), x.sum(1)
     P = m.shape[1]
+    if P < 2:
+        return np.full(len(A), np.nan)
     ph = np.divide(X, A, out=np.zeros(len(A)), where=A > 0)
     e = x - ph[:, None] * m
     v_cl = P / (P - 1) * (e ** 2).sum(1) / np.maximum(A, 1) ** 2
     v_bi = np.maximum(ph * (1 - ph) / np.maximum(A, 1), 1e-18)
-    return np.where(X > 0, np.maximum(1.0, v_cl / v_bi), 1.0)
+    d = np.where(X > 0, np.maximum(1.0, v_cl / v_bi), 1.0)
+    return np.where(A > 0, d, np.nan)
+
+
+def _beta_ucb(x_eff, n_eff):
+    """Beta-quantile upper limit Beta^-1(1 - alpha; x_eff + 1, n_eff - x_eff) with possibly fractional effective counts.
+    It has the form of the Clopper-Pearson limit but is a continuous approximation: it does NOT inherit the exact coverage
+    guarantee of the ordinary binomial limit. 1 if n_eff <= x_eff."""
+    return np.where(n_eff - x_eff <= 0, 1.0, stats.beta.ppf(1 - ALPHA, x_eff + 1, np.maximum(n_eff - x_eff, 1e-9)))
 
 
 def ucb_cp_deff_est(m, x):
-    """Clopper-Pearson on effective counts, with the design effect estimated from the data (ratio linearisation).
-    Falls back to deff = 1 when there are no observed errors (the cluster variance is then unestimable)."""
+    """Beta-quantile limit on effective counts, design effect estimated from the data (DEFF_hat). NaN where undefined.
+    DEFF_hat = 1 when no error is observed."""
     A, X = m.sum(1), x.sum(1)
     d = _deff_est(m, x)
-    n_eff, x_eff = A / d, X / d
-    return stats.beta.ppf(1 - ALPHA, x_eff + 1, np.maximum(n_eff - x_eff, 1e-9))
+    return np.where(_ok_cluster(m), _beta_ucb(X / d, A / d), np.nan)
 
 
 def ucb_cp_deff_assumed(m, x, rho_max):
-    """As above, but the design effect is at least 1 + (m_eff - 1) * rho_max, where m_eff = sum(m^2)/sum(m).
-    Valid only if the true intrapatient correlation is <= rho_max (an ASSUMPTION, not something the data certify)."""
+    """Beta-quantile limit on effective counts with DEFF = max(DEFF_hat, 1 + (m_eff - 1) * rho_max), m_eff = sum(m^2)/sum(m).
+    Valid only if the true intrapatient correlation is <= rho_max (an ASSUMPTION, not something the data certify), and, per
+    the T2 audit (v0.3.3), not in general when accepted counts are informative about error propensity. NaN where undefined."""
     A, X = m.sum(1), x.sum(1)
     m_eff = (m.astype(float) ** 2).sum(1) / np.maximum(A, 1)
     d = np.maximum(_deff_est(m, x), 1 + (m_eff - 1) * rho_max)
-    n_eff, x_eff = A / d, X / d
-    return stats.beta.ppf(1 - ALPHA, x_eff + 1, np.maximum(n_eff - x_eff, 1e-9))
+    return np.where(_ok_cluster(m), _beta_ucb(X / d, A / d), np.nan)
 
 
 def ucb_boot(m, x, rng, n_boot=2000):
-    """97.5th percentile of the pooled ratio over patient-level bootstrap resamples."""
+    """97.5th percentile of the pooled ratio over patient-level bootstrap resamples.
+    NaN when undefined: no accepted field, fewer than two patients, or NO observed incorrect field (every resample then has
+    ratio 0, and a bound of 0 is not a valid upper bound: it must never certify)."""
     n_reps, P = m.shape
-    out = np.empty(n_reps)
+    out = np.full(n_reps, np.nan)
+    if P < 2:
+        return out
     for r in range(n_reps):
+        if m[r].sum() == 0 or x[r].sum() == 0:
+            continue
         idx = rng.integers(0, P, size=(n_boot, P))
         A = m[r][idx].sum(1)
         X = x[r][idx].sum(1)
         ok = A > 0
-        out[r] = np.quantile(X[ok] / A[ok], 1 - ALPHA) if ok.any() else np.nan
+        if ok.any():
+            out[r] = np.quantile(X[ok] / A[ok], 1 - ALPHA)
     return out
 
 
 def ucb_wald_t(m, x):
-    """Cluster-robust (linearised) Wald bound with t(P-1) critical value. SE is 0 when there are no errors."""
+    """Cluster-robust (linearised) Wald bound with t(P-1) critical value.
+    NaN when undefined: no accepted field, fewer than two patients, or no observed incorrect field (the standard error is then
+    0 and the 'bound' 0 is not valid; it must never certify)."""
     A, X = m.sum(1), x.sum(1)
     P = m.shape[1]
+    if P < 2:
+        return np.full(len(A), np.nan)
     ph = np.divide(X, A, out=np.zeros(len(A)), where=A > 0)
     e = x - ph[:, None] * m
     se = np.sqrt(P / (P - 1) * (e ** 2).sum(1)) / np.maximum(A, 1)
-    return ph + stats.t.ppf(1 - ALPHA, P - 1) * se
+    ub = ph + stats.t.ppf(1 - ALPHA, P - 1) * se
+    return np.where((A > 0) & (X > 0), ub, np.nan)
 
 
 _MU = np.exp(np.linspace(np.log(1e-4), np.log(0.30), 90))
@@ -125,4 +158,4 @@ def ucb_bayes_bb(m, x, chunk=40):
         cdf /= cdf[:, -1:]
         for k in range(C):
             out[c0 + k] = np.interp(1 - ALPHA, cdf[k], _MU)
-    return out
+    return np.where(m.sum(1) > 0, out, np.nan)

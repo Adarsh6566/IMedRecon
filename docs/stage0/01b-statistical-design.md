@@ -1,6 +1,6 @@
 # Statistical Design for the Primary Endpoint
 
-**Status:** Draft v0.1, accompanies benchmark specification Draft v0.3. Nothing is frozen. Amended in v0.3.1 by `01c-statistical-addendum.md` (fixed versus random source factors, ratio-of-totals assumptions, the paired review-rate interval, and a correction to the M6 definition).
+**Status:** Draft v0.1, accompanies benchmark specification Draft v0.3. Nothing is frozen. Tables regenerated in v0.3.3 (undefined bounds no longer count as bounds of 0). Amended in v0.3.1 and v0.3.3 by `01c-statistical-addendum.md` (fixed versus random source factors, ratio-of-totals assumptions, the paired review-rate interval, and a correction to the M6 definition).
 **Date:** 2026-11-02
 **Supports:** specification sections 10.4 (primary endpoint), 10.7 (statistics) and 10.8 (decision rules), and the points C1/C2/C3.
 
@@ -68,9 +68,9 @@ whose **true** IAR is exactly 2% would be certified (bound ≤ 2%) at most 2.5% 
 | Method | rho = 0.00 | rho = 0.02 | rho = 0.05 | rho = 0.10 | rho = 0.20 | rho = 0.40 | contaminated |
 |---|---|---|---|---|---|---|---|
 | CP, independent | 2.1% | 7.1% | 14.0% | 22.1% | 32.2% | 41.5% | 19.9% |
-| Patient bootstrap, percentile | 5.0% | 6.2% | 8.8% | 11.8% | 17.0% | 25.4% | 14.9% |
-| **max(CP, bootstrap) (v0.2 rule)** | 2.1% | 5.6% | 8.8% | 11.8% | 17.0% | 25.4% | 14.1% |
-| Cluster-robust Wald, t | 4.5% | 6.6% | 9.8% | 13.1% | 18.5% | 27.1% | 16.0% |
+| Patient bootstrap, percentile | 5.0% | 6.2% | 8.8% | 11.8% | 17.0% | 24.8% | 14.9% |
+| **max(CP, bootstrap) (v0.2 rule)** | 2.1% | 5.6% | 8.8% | 11.8% | 17.0% | 25.3% | 14.1% |
+| Cluster-robust Wald, t | 4.5% | 6.6% | 9.8% | 13.1% | 18.5% | 26.6% | 16.0% |
 | CP, estimated design effect | 1.7% | 3.6% | 5.1% | 8.1% | 11.5% | 17.8% | 12.8% |
 | CP, design effect assumed rho_max = 0.10 | 0.0% | 0.0% | 0.1% | 0.2% | 2.4% | 11.7% | 0.0% |
 | CP, design effect assumed rho_max = 0.20 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.1% | 0.0% |
@@ -113,28 +113,28 @@ ignores it, so the bound is far too small when ρ > 0. Found: type-I error 2.1% 
 
 **M2. Patient-level percentile bootstrap.**
 Target: the sampling distribution of the pooled ratio when whole patients are resampled. Assumes patients are independent
-and the sample resembles the population. Zero errors: every resample has zero errors, so the bound is exactly 0, i.e.
-"certain". Sparse errors: with few errors concentrated in a few patients the resampling distribution is lumpy and its upper
+and the sample resembles the population. Zero errors: every resample has zero errors, so the percentile is exactly 0. From v0.3.3 this is
+**undefined** (not a bound), never "certain", and never certifies. Sparse errors: with few errors concentrated in a few patients the resampling distribution is lumpy and its upper
 tail is too short. Correlation: it does respond to clustering, but not enough at 45–75 patients. Found: type-I error
 5.0% at ρ = 0 (a bootstrap under-coverage of about 2× in small samples), 11.8% at ρ = 0.10. Limitation: known small-cluster
-and rare-event failures of the percentile bootstrap; a zero-error result is meaningless.
+and rare-event failures of the percentile bootstrap; a zero-error result is undefined.
 
 **M3. max(M1, M2): the v0.2 rule.**
 Inherits both defects. It repairs only the zero-error case, where M1 supplies a positive bound. Found: see the bold rows above.
 
 **M4. Cluster-robust Wald bound, linearised ratio estimator with t(P − 1).**
 Target: θ. Assumes the sampling distribution of the ratio is close to normal, which is poor for rare events. Zero errors:
-standard error is 0, so the bound is 0, as for M2. Sparse errors: skewed, small-count distribution; Wald intervals are
+standard error is 0; from v0.3.3 the bound is undefined, as for M2. Sparse errors: skewed, small-count distribution; Wald intervals are
 known to be anti-conservative. Correlation: accounted for through the patient-level residuals. Found: 4.5% type-I at
 ρ = 0, 13.1% at ρ = 0.10 (45 patients). Limitation: unusable for sparse errors.
 
-**M5. Clopper–Pearson on effective counts, design effect estimated from the data.**
+**M5. Beta-quantile limit on effective counts (Clopper–Pearson form), design effect estimated from the data.**
 Target: θ. Assumes the estimated design effect is accurate. Zero errors: the cluster variance cannot be estimated, DEFF is
 set to 1, and the bound equals M1's. Sparse errors: the design effect is estimated from a handful of errors, so it is noisy
 and biased low. Correlation: adjusts for it on average. Found: better than M1–M4 (3.6% at ρ = 0.02, 8.1% at ρ = 0.10, 45
 patients) but still above 2.5% whenever ρ ≥ 0.02. Limitation: cannot be calibrated without a prior statement about ρ.
 
-**M6. Clopper–Pearson on effective counts, design effect from an assumed ρ_max.**
+**M6. Beta-quantile limit on effective counts (Clopper–Pearson form), design effect from an assumed ρ_max.** *(v0.3.3: with fractional effective counts the limit is a continuous approximation of the Clopper–Pearson limit. It has no exact coverage guarantee. Its validity was shown only by simulation, and `01c` §2 shows it fails when accepted counts are positively associated with error propensity; S11 is open.)*
 Design effect used: DEFF = max(DEFF_hat, 1 + (m_eff − 1) ρ_max), with DEFF_hat = max(1, V_cl / V_bin) when errors are observed and 1 otherwise; the exact formulas, inputs and edge cases are in specification 10.4.2 step 2 and `01c` §2.6, and the reference code is `analysis/stats_audit/deff_reference.py`. *(Corrected in v0.3.1 and made exact in v0.3.2: this is what the simulations computed; the v0.3 text gave only the assumed term.)* Target: θ, *conditional on the true ρ being no larger than ρ_max*. Zero errors: positive, and large (1.2% at ρ_max = 0.10
 and 2.2% at ρ_max = 0.20 for 45 patients and 1,600 accepted fields). Sparse errors: behaves like a binomial bound at the
 reduced effective sample size, so it is as valid as that approximation. Correlation: valid when ρ ≤ ρ_max, anti-conservative
@@ -167,21 +167,23 @@ rare-event, few-cluster, zero-error combination without an assumption about ρ.
 
 ### 3.1 Zero observed errors
 
-| Method | 45 patients (A = 1603) | 75 patients (A = 2744) |
+| Method | 45 patients (A = 1603) | 75 patients (A = 2778) |
 |---|---|---|
 | CP, independent | 0.23% | 0.13% |
-| Patient bootstrap, percentile | 0.00% | 0.00% |
-| Cluster-robust Wald, t | 0.00% | 0.00% |
+| Patient bootstrap, percentile | undefined (never certifies) | undefined (never certifies) |
+| Cluster-robust Wald, t | undefined (never certifies) | undefined (never certifies) |
 | CP, estimated design effect | 0.23% | 0.13% |
-| CP, design effect assumed rho_max = 0.10 | 1.22% | 0.74% |
-| CP, design effect assumed rho_max = 0.20 | 2.19% | 1.35% |
+| CP, design effect assumed rho_max = 0.10 | 1.22% | 0.73% |
+| CP, design effect assumed rho_max = 0.20 | 2.19% | 1.32% |
 | Hierarchical beta-binomial (Bayes) | 1.42% | 0.86% |
 
 *Upper 97.5% bound when no incorrect accepted field is observed, for sample sizes typical of validation and test.*
 
-A bound of exactly 0 from the bootstrap and the Wald method says "certainly no errors", which is not a defensible
-conclusion from 1,600 fields in 45 clusters. These two methods must not be used where zero errors are a realistic outcome,
-which they are for a strong system.
+A bound of exactly 0 from the bootstrap and the Wald method would say "certainly no errors", which is not a defensible
+conclusion from 1,600 fields in 45 clusters. Since v0.3.3 these two methods return **undefined** when no error is observed and an
+undefined bound never certifies (`common.certified`). Earlier tables (v0.3.2 and before) counted the 0 as a bound; the affected
+tables were regenerated and the old ones are in `analysis/stats_audit/results/superseded/v0.3.2/`. The methods must still not be
+used where zero errors are a realistic outcome, which they are for a strong system.
 
 ---
 
@@ -578,7 +580,7 @@ design.** It needs sign-off from a statistician (§10) and a pilot estimate of �
    with a safety margin (1.5% against 2% in the simulations). Using the confirming bound makes the locked threshold one the
    confirmation can certify (§6.3, finding 6). This is a heuristic for choosing a candidate; no claim rests on it.
 3. **Lock.** Write τ\* and its hash to the lock file before test labels are opened.
-4. **Confirmation, once, on test.** Compute the design-effect Clopper–Pearson bound with a **pre-declared ρ_max** (M6). The
+4. **Confirmation, once, on test.** Compute the design-effect beta-quantile bound (Clopper–Pearson form, M6) with a **pre-declared ρ_max** for the pooled patient-level correlation across the benchmark's own voices (`01c` §1). The
    IAR category of the specification (section 10.8) is assigned from this bound.
 5. **Sensitivity.** Report the category for ρ_max ∈ {0.02, 0.05, 0.10, 0.20}, the estimated design effect (M5), the
    hierarchical beta-binomial bound (M7) and the cluster-robust point estimate with its Wald interval (M4, descriptive only).
@@ -684,9 +686,9 @@ This document does not settle the following. Items S1–S5, S7 and S11–S13 nee
 | S5 | **Heavy-tailed heterogeneity.** In the contaminated scenario (a few very poor patients) even the beta-binomial bound failed (7–9%) and only the most conservative design-effect bound held | Real handwriting or audio outliers could behave like this |
 | S6 | **Estimand.** Field-weighted ratio, with the number of accepted fields depending on the system and on τ | A severity-weighted or patient-weighted target would need its own analysis |
 | S7 | **Confidence level.** One-sided 97.5% is a convention carried from v0.2; it was not derived from a stated loss | Option O5 is a choice about it |
-| S11 | Ratio-of-totals bound when accepted counts depend on error propensity | See `01c` §2: the design effect from m_eff did not hold the level in the adverse case. Needs a statistician |
+| S11 | Ratio-of-totals bound when accepted counts depend on error propensity | **Unresolved** (`01c` §2): the size-weighted heterogeneity is not captured by m_eff and ρ; no alternative method held across cluster-size relationships. Claim restricted. Needs a statistician |
 | S12 | Paired review-rate interval that reflects threshold-selection variability | See `01c` §3. Needs a statistician |
-| S13 | Defensibility of the maximum of the estimated and assumed design effects | See `01c` §2.4. Needs a statistician |
+| S13 | Defensibility of the maximum of the estimated and assumed design effects | See `01c` §2.6 and §5. Needs a statistician |
 | S8 | **Monte-Carlo error.** 2,000 replicates give ±0.3 percentage points near 2.5%; 1,000 give ±0.5; the sizing grid uses 2,000. Differences smaller than this are not meaningful | Do not read small differences between rows |
 | S9 | **Multiplicity across systems and strata.** Feasibility is reported per system; the superiority claim is a conjunction of two comparisons; stratum results are descriptive | A different decision structure could need an adjustment |
 | S10 | **Repeated use of the test split.** One confirmation per system is assumed. Re-running after changes consumes the guarantee | Governance rule, enforced by the lock file |

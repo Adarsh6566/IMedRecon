@@ -1,0 +1,125 @@
+{
+ "rows": [
+  {
+   "encounter": "distinct",
+   "locators": true,
+   "matching": "anchor",
+   "N_opp": 8,
+   "A": 8,
+   "I": 0,
+   "R": 0,
+   "IAR": 0.0,
+   "review_rate": 0.0,
+   "unanchored": 0,
+   "value_assisted": 0
+  },
+  {
+   "encounter": "distinct",
+   "locators": true,
+   "matching": "value_assisted",
+   "N_opp": 8,
+   "A": 8,
+   "I": 0,
+   "R": 0,
+   "IAR": 0.0,
+   "review_rate": 0.0,
+   "unanchored": 0,
+   "value_assisted": 0
+  },
+  {
+   "encounter": "distinct",
+   "locators": false,
+   "matching": "anchor",
+   "N_opp": 8,
+   "A": 8,
+   "I": 0,
+   "R": 0,
+   "IAR": 0.0,
+   "review_rate": 0.0,
+   "unanchored": 0,
+   "value_assisted": 0
+  },
+  {
+   "encounter": "distinct",
+   "locators": false,
+   "matching": "value_assisted",
+   "N_opp": 8,
+   "A": 8,
+   "I": 0,
+   "R": 0,
+   "IAR": 0.0,
+   "review_rate": 0.0,
+   "unanchored": 0,
+   "value_assisted": 0
+  },
+  {
+   "encounter": "ambiguous",
+   "locators": true,
+   "matching": "anchor",
+   "N_opp": 8,
+   "A": 8,
+   "I": 0,
+   "R": 0,
+   "IAR": 0.0,
+   "review_rate": 0.0,
+   "unanchored": 0,
+   "value_assisted": 0
+  },
+  {
+   "encounter": "ambiguous",
+   "locators": true,
+   "matching": "value_assisted",
+   "N_opp": 8,
+   "A": 8,
+   "I": 0,
+   "R": 0,
+   "IAR": 0.0,
+   "review_rate": 0.0,
+   "unanchored": 0,
+   "value_assisted": 0
+  },
+  {
+   "encounter": "ambiguous",
+   "locators": false,
+   "matching": "anchor",
+   "N_opp": 8,
+   "A": 8,
+   "I": 8,
+   "R": 8,
+   "IAR": 1.0,
+   "review_rate": 1.0,
+   "unanchored": 2,
+   "value_assisted": 0
+  },
+  {
+   "encounter": "ambiguous",
+   "locators": false,
+   "matching": "value_assisted",
+   "N_opp": 8,
+   "A": 8,
+   "I": 0,
+   "R": 0,
+   "IAR": 0.0,
+   "review_rate": 0.0,
+   "unanchored": 0,
+   "value_assisted": 2
+  }
+ ],
+ "mix_no_locators_anchor_matching": [
+  {
+   "share_ambiguous": 0.05,
+   "IAR": 0.05,
+   "review_rate": 0.05
+  },
+  {
+   "share_ambiguous": 0.1,
+   "IAR": 0.1,
+   "review_rate": 0.1
+  },
+  {
+   "share_ambiguous": 0.25,
+   "IAR": 0.25,
+   "review_rate": 0.25
+  }
+ ]
+}

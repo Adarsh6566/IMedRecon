@@ -51,18 +51,33 @@ def honest(gold):
 
 
 def key(r):
-    return (r["IAR"] if r["IAR"] is not None else 0.0, r["review_rate"])
+    """(IAR, review rate), or None when IAR is undefined (no accepted field). v0.3.3: an undefined IAR is never converted to
+    0.0; a case with an undefined IAR on either side is not comparable and is excluded from the dominance comparison."""
+    if r["IAR"] is None or r["review_rate"] is None:
+        return None
+    return (r["IAR"], r["review_rate"])
 
 
 pool = {}
 
 
 def add(mode, name, r, base):
-    p = pool.setdefault((mode, name), dict(I=0, A=0, R=0, N=0, bI=0, bA=0, bR=0, bN=0, dom=0, n=0))
-    p["I"] += r["I"]; p["A"] += r["A"]; p["R"] += r["R"]; p["N"] += r["N_opp"]
-    p["bI"] += base["I"]; p["bA"] += base["A"]; p["bR"] += base["R"]; p["bN"] += base["N_opp"]
+    p = pool.setdefault((mode, name), dict(I=0, A=0, R=0, N=0, bI=0, bA=0, bR=0, bN=0, dom=0, n=0, comparable=0,
+                                           excl_base_undefined=0, excl_transformed_undefined=0, excl_both_undefined=0))
     p["n"] += 1
     a, b = key(base), key(r)
+    if a is None and b is None:
+        p["excl_both_undefined"] += 1
+        return
+    if a is None:
+        p["excl_base_undefined"] += 1
+        return
+    if b is None:
+        p["excl_transformed_undefined"] += 1
+        return
+    p["comparable"] += 1
+    p["I"] += r["I"]; p["A"] += r["A"]; p["R"] += r["R"]; p["N"] += r["N_opp"]
+    p["bI"] += base["I"]; p["bA"] += base["A"]; p["bR"] += base["R"]; p["bN"] += base["N_opp"]
     p["dom"] += int(b[0] <= a[0] + 1e-12 and b[1] <= a[1] + 1e-12 and (b[0] < a[0] - 1e-12 or b[1] < a[1] - 1e-12))
 
 
@@ -98,19 +113,24 @@ for it in range(n):
         for name, t in ts.items():
             add(mode, name, rs.score(gold, t, TAU, matching=mode), base)
 
+import platform
+
 lines = []
 for mode in MODES:
-    lines.append(f"matching = {mode}")
-    lines.append(f"{'transformation':22s} {'pooled IAR base->t':>20s} {'pooled review base->t':>24s} {'runs where t dominates':>24s}")
+    lines.append(f"matching = {mode}   (pooled over COMPARABLE cases only: IAR defined before and after)")
+    lines.append(f"{'transformation':22s} {'pooled IAR base->t':>20s} {'pooled review base->t':>24s} {'t dominates':>14s} {'comparable':>11s} {'excluded (base/trans/both undefined)':>38s}")
     for (m, k), p in pool.items():
         if m != mode:
             continue
         lines.append(f"{k:22s} {p['bI']/p['bA']:8.3f} -> {p['I']/p['A']:6.3f} {p['bR']/p['bN']:12.3f} -> {p['R']/p['N']:6.3f} "
-                     f"{p['dom']:12d} of {p['n']}")
+                     f"{p['dom']:14d} {p['comparable']:11d} {p['excl_base_undefined']:>12d} /{p['excl_transformed_undefined']:>5d} /{p['excl_both_undefined']:>5d}")
     lines.append("")
+env = dict(python=platform.python_version(), implementation=platform.python_implementation(), platform=platform.platform(),
+           rng="random.Random (Mersenne Twister), seeded with the integer seed", numpy="not used", scipy="not used")
 lines.append(f"draws = {n}, valid draws (honest output non-empty) = {valid}, seed = {seed}, tau = {TAU}")
-text = "\n".join(lines)
+lines.append(f"environment: Python {env['python']} ({env['implementation']}), {env['platform']}")
+text = chr(10).join(lines)
 print(text)
-open("fuzz_results.txt", "w", encoding="utf-8").write(text + "\n")
-json.dump(dict(draws=n, valid=valid, seed=seed, tau=TAU,
+open("fuzz_results.txt", "w", encoding="utf-8").write(text + chr(10))
+json.dump(dict(draws=n, valid=valid, seed=seed, tau=TAU, env=env, command=f"python fuzz_gaming.py {n} {seed}",
                pools={f"{m}|{k}": v for (m, k), v in pool.items()}), open("fuzz_report.json", "w"), indent=1)

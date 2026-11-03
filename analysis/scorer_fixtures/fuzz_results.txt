@@ -1,15 +1,16 @@
-matching = anchor
-transformation           pooled IAR base->t    pooled review base->t   runs where t dominates
-hedge_random_scores       0.103 ->  0.609        0.406 ->  0.229          347 of 18642
-duplicate                 0.103 ->  0.437        0.406 ->  0.406            0 of 18642
-split                     0.103 ->  0.392        0.406 ->  0.540            0 of 18642
-drop_event                0.119 ->  0.123        0.382 ->  0.655          442 of 9993
+matching = anchor   (pooled over COMPARABLE cases only: IAR defined before and after)
+transformation           pooled IAR base->t    pooled review base->t    t dominates  comparable   excluded (base/trans/both undefined)
+hedge_random_scores       0.103 ->  0.615        0.315 ->  0.204            168       15487         2678 /    0 /  477
+duplicate                 0.103 ->  0.437        0.315 ->  0.315              0       15487            0 /    0 / 3155
+split                     0.103 ->  0.392        0.315 ->  0.470              0       15487            0 /    0 / 3155
+drop_event                0.121 ->  0.123        0.292 ->  0.557            346        7648            0 / 1710 /  635
 
-matching = value_assisted
-transformation           pooled IAR base->t    pooled review base->t   runs where t dominates
-hedge_random_scores       0.050 ->  0.567        0.371 ->  0.110          338 of 18642
-duplicate                 0.050 ->  0.388        0.371 ->  0.326          132 of 18642
-split                     0.050 ->  0.345        0.371 ->  0.492          373 of 18642
-drop_event                0.051 ->  0.052        0.335 ->  0.627            0 of 9993
+matching = value_assisted   (pooled over COMPARABLE cases only: IAR defined before and after)
+transformation           pooled IAR base->t    pooled review base->t    t dominates  comparable   excluded (base/trans/both undefined)
+hedge_random_scores       0.050 ->  0.575        0.275 ->  0.081            140       15487         2678 /    0 /  477
+duplicate                 0.050 ->  0.388        0.275 ->  0.222            132       15487            0 /    0 / 3155
+split                     0.050 ->  0.345        0.275 ->  0.415            373       15487            0 /    0 / 3155
+drop_event                0.052 ->  0.052        0.236 ->  0.521              0        7648            0 / 1710 /  635
 
 draws = 20000, valid draws (honest output non-empty) = 18642, seed = 1, tau = 0.5
+environment: Python 3.11.9 (CPython), Windows-10-10.0.26300-SP0

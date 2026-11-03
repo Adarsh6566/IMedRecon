@@ -1,13 +1,13 @@
 # Deliverable 1 — IMedRecon-Bench Specification
 
-**Status:** Draft v0.3.2. Nothing is frozen. Every section must reach **Frozen** before reconciliation-engine development
+**Status:** Draft v0.3.3. Nothing is frozen. Every section must reach **Frozen** before reconciliation-engine development
 starts (see §13).
 **Date:** 2026-11-03
-**Supersedes:** Draft v0.3.1 (git commit `5bfa8a8`), Draft v0.3 (`b0d4378`), Draft v0.2 (`a0ff0e6`) and Draft v0.1 (`4d127c5`), all kept in history unchanged. §15 lists
+**Supersedes:** Draft v0.3.2 (git commit `d958123`), Draft v0.3.1 (`5bfa8a8`), Draft v0.3 (`b0d4378`), Draft v0.2 (`a0ff0e6`) and Draft v0.1 (`4d127c5`), all kept in history unchanged. §15 lists
 what changed and why.
 **Companion documents:** `01b-statistical-design.md` (confidence bounds, threshold selection, sample size),
 `01c-statistical-addendum.md` (source factors, ratio-of-totals assumptions, paired interval), `02-evaluation-protocol.md`
-(event matching, acceptance scores, scoring) and `02b-scorer-fixtures.md` (adversarial test cases for the scorer).
+(event matching, acceptance scores, scoring) `02b-scorer-fixtures.md` (adversarial test cases for the scorer) and `02c-e17-decision-note.md` (options for evidence locators and matching, undecided).
 
 Each section gives the decision, the alternatives considered and why they were rejected. Items marked **[DECIDE]**
 need the project owner's call; items marked **[VERIFY]** are facts (licences, access terms, dataset contents) that must
@@ -745,12 +745,12 @@ protocol §3. A field is auto-accepted iff its score ≥ τ (and it is not flagg
    the patient-clustered bound for this fixed-factor estimand and not for a random-factor one when voice effects are strong
    (`01c` §1). Correlation across patients that share a voice, layout or writer is **not modelled** (C14), and nothing is
    claimed about other voices, layouts or writers.
-2. **Primary bound (confirmation).** A design-effect-adjusted one-sided 97.5% Clopper–Pearson upper bound. With `m_i` the
+2. **Primary bound (confirmation).** A design-effect-adjusted one-sided 97.5% beta-quantile upper bound (Clopper–Pearson form; with fractional effective counts it is an approximation without an exact coverage guarantee). With `m_i` the
    accepted fields of patient *i*, `A = Σ m_i`, `X` incorrect accepted fields, `m_eff = Σ m_i² / Σ m_i`:
 
    ```
    DEFF = max( DEFF_hat , 1 + (m_eff − 1) · ρ_max )        n_eff = A / DEFF        x_eff = X / DEFF
-   UCB  = one-sided 97.5% Clopper–Pearson upper limit for x_eff events in n_eff trials
+   UCB  = one-sided 97.5% beta-quantile upper limit for x_eff events in n_eff trials
    ```
 
    `DEFF_hat` is computed from the per-patient counts. With P patients, `m_i` accepted and `x_i` incorrect accepted fields,
@@ -763,21 +763,24 @@ protocol §3. A field is auto-accepted iff its score ≥ τ (and it is not flagg
    DEFF_hat = max(1, V_cl / V_bin)    if X > 0 ;   DEFF_hat = 1   if X = 0
    ```
 
-   The upper limit is the Beta form of the Clopper–Pearson limit, so that non-integer effective counts are allowed:
+   The upper limit is the Beta form of the Clopper–Pearson limit with non-integer effective counts allowed (a continuous approximation; no exact coverage is claimed):
    `UCB = Beta⁻¹(0.975; x_eff + 1, n_eff − x_eff)`, and `UCB = 1` if `n_eff ≤ x_eff`. Behaviour at the edges:
-   **zero accepted fields** (`A = 0`) or **fewer than two patients**: not estimable, no bound (never 0). **Zero errors**
+   **zero accepted fields** (`A = 0`) or **fewer than two patients**: not estimable, an explicit status and no bound (never 0, never certifying). **Zero errors**
    (`X = 0`): `DEFF_hat = 1`, the assumed term alone sets the design effect, and the bound is
-   `1 − 0.025^(1/n_eff)`. **Sparse errors**: `DEFF_hat` is computed as above but is noisy; the assumed floor
+   `1 − 0.025^(1/n_eff)`; the cluster-robust Wald and percentile-bootstrap constructions are **undefined** when no error is observed and never certify. **Sparse errors**: `DEFF_hat` is computed as above but is noisy; the assumed floor
    `1 + (m_eff − 1) ρ_max` usually dominates, and neither term is validated for fewer than a few errors per cluster (S13).
    `p̂ = 1` gives `e_i = 0` and `DEFF_hat = 1`. **Estimability** (step 3) uses the assumed term only, `A / (1 + (m_eff − 1)
    ρ_max) ≥ 183`, so it can be checked from the accepted counts alone; the bound uses the maximum. Reference implementation
    and tests: `analysis/stats_audit/deff_reference.py`, `tests_deff.py` (agrees with the simulation code to 1e-6 on
    thousands of random datasets). The v0.3 text omitted the `DEFF_hat` term although the simulations included it.
 
-   `ρ_max` is declared in advance from a pilot (C12). The bound is valid only if the true intrapatient correlation of the
-   incorrect-acceptance indicators does not exceed `ρ_max` **and** the accepted count of a patient is not strongly and
-   positively associated with the patient's own error propensity (`01c` §2: under an extreme association the coverage fell to
-   90–95% although ρ equalled `ρ_max`). What the simulations show (`01b` §2): a system whose true IAR is
+   `ρ_max` is declared in advance from a pilot (C12). The bound is valid only if (i) the patient-level correlation of the
+   incorrect-acceptance indicators, **pooled across the benchmark's own voices, with the actual allocation** (`01c` §1), does not
+   exceed `ρ_max`, **and** (ii) a patient's accepted count is not positively associated with that patient's error propensity.
+   Condition (ii) is **not testable from sparse errors and not guaranteed**: in simulation M6 held its level when accepted
+   counts were unrelated or negatively related to propensity and failed (up to 16.7% false certification at a true 2%) when error-prone
+   patients contributed more accepted fields, because the relevant heterogeneity is size-weighted (`01c` §2). No alternative method
+   was established. **S11 is unresolved**, so a category "Target demonstrated" is conditional on (ii). What the simulations show (`01b` §2): a system whose true IAR is
    exactly 2% was certified at most 0.8% of the time when the true correlation was at or below `ρ_max`, between 0.1% and 4.2%
    when it was twice `ρ_max`, and 10.5–11.7% when it was four times `ρ_max` (tested for `ρ_max` = 0.10 only). **Not claimed:** exact coverage;
    validity under cross-classified clustering (C14); validity under heavier-tailed heterogeneity than the scenarios tried.
@@ -788,7 +791,7 @@ protocol §3. A field is auto-accepted iff its score ≥ τ (and it is not flagg
    give a bound ≤ 2%; 1 − 0.025^(1/183) = 1.995%). This replaces the v0.2 values 183 accepted fields, 30 patients and 99%
    non-empty resamples, which were not derived for clustered data. Otherwise: not estimable.
 4. **Sensitivity and diagnostics.** `m_eff`, the largest accepted count of any patient and the rank correlation between
-   accepted count and per-patient error rate are reported, with a flag if `m_eff` exceeds twice its pilot value
+   accepted count and per-patient error rate (descriptive; they cannot reliably detect a violation of (ii) when errors are few) are reported, with a flag if `m_eff` exceeds twice its pilot value
    **[CONFIRM C15]**. The IAR, accepted fields and incorrect accepted fields **per voice, per layout and per writer** are
    tabulated, and the category is recomputed leaving out each level once (`01c` §1.3). The category is also reported for `ρ_max` ∈ {0.02, 0.05, 0.10, 0.20}, together with the
    estimated-design-effect bound, the hierarchical beta-binomial bound and the cluster-robust Wald interval as descriptive
@@ -882,13 +885,16 @@ Severity-weighted IAR and review rate are reported as secondary endpoints. They 
 
 - **IAR bounds** follow §10.4.2 and `01b-statistical-design.md`. They do **not** use a bootstrap.
 - **Paired differences in review rate** (ratio of totals: opportunities routed ÷ opportunities, same test patients for
-  both systems). **Primary interval:** the cluster-robust linearised Wald-t interval (patients as clusters, t with P − 1
-  degrees of freedom), two-sided 95%. **Cross-check:** bootstrap-t over patients with ≥ 10,000 resamples; if the two
-  disagree on whether the interval contains zero, the verdict is "Inconclusive". The percentile bootstrap is descriptive
-  only: in simulation it covered 90.6–93.0% at 15 patients (`01c` §3). Intervals for S-H and S-T are descriptive. The
-  intervals are conditional on the locked operating points; threshold-selection variability is not included (S12). The
-  screening-versus-test gap is reported with a patient-level percentile bootstrap, descriptive. The patients needed for a given
-  difference are in `01b` §7.2(d) and depend on a pilot estimate of the per-patient variability.
+  both systems). The estimand is the **superpopulation** difference (patients are independent draws from the generator); it is
+  not a conditional statement about the realised patients, for which patient-level intervals are conservative (`01c` §3).
+  **Primary interval:** the cluster-robust linearised Wald-t interval (patients as clusters, t with P − 1 degrees of freedom), two-sided
+  95%. **Cross-check:** bootstrap-t over patients with ≥ 10,000 resamples, reported with its Monte-Carlo error; if the two disagree on
+  whether the interval contains zero, the verdict is "Inconclusive". The percentile bootstrap is descriptive only (90–93% coverage at 15
+  patients in simulation, ±0.9). Intervals for S-H and S-T are descriptive. Simulated coverage is consistent with nominal for Wald-t and
+  bootstrap-t from 15 patients up, within about two Monte-Carlo standard errors; no exactness is claimed. The intervals are conditional on
+  the locked operating points; threshold-selection variability is not included (S12). The screening-versus-test gap is reported with a
+  patient-level percentile bootstrap, descriptive. The patients needed for a given difference are in `01b` §7.2(d) and depend on a
+  pilot estimate of the per-patient variability.
 - The hypothesis decision (§10.8) is a conjunction of conditions, so each comparison is tested at its own level without
   multiplicity adjustment.
 - Every other breakdown (corruption level L0–L3, source type, seen/unseen templates, language mix, stratum) is descriptive.
@@ -1036,6 +1042,7 @@ The benchmark is frozen when all of the following are true:
 - [ ] Generator implemented and a 20-patient pilot generated and manually inspected.
 - [ ] Recoverability of L1–L3 corruption checked by human reading on a sample (§4.1).
 - [ ] Evaluation protocol (`02-evaluation-protocol.md`) reviewed, and its items E1–E17 resolved or changed in a new version.
+- [ ] **E17 decided** by the owner (`02c-e17-decision-note.md`): evidence locators required of every system, or another matching rule.
 - [ ] **Scorer fixtures** (`02b-scorer-fixtures.md`) pass under an independently written scorer, and the gaming requirements
       G1–G9 of protocol §4.9 hold.
 - [ ] **Statistical design reviewed by a statistician** (`01b` items S1–S5, S7 and `01c` items S1, S11–S13), including the choice of bound,
@@ -1091,8 +1098,8 @@ confirmed, changed or dropped before the benchmark can be frozen. Points C1–C1
 | C11 | Transfer-set author in a solo project | §11 | A recruited person outside the project, ideally a clinician or pharmacist |
 | C12 | Parameters of the bound and the screening step | §10.4.2 | `ρ_max` (from the pilot, with a margin); `c_start` = 25%; margin = 1.5% against 2%; 20-point grid. **Needs a statistician** |
 | C13 | Cohort size for the primary endpoint | §10.4.2, `01b` §8 | Open. Options O1–O7 in `01b` §8.3; recommendation O2 + O4 (enlarge the programmatic cohort and screen on 225 patients). **Not adopted.** Interacts with D3 (number of voices) |
-| C14 | Inference population and cross-classified clustering | §10.4.2, `01b` §1, §10 S1, `01c` §1 | **Sharpened in v0.3.1:** the estimand is conditional on the benchmark's fixed voices, layouts and writers (a fixed-factor estimand). Evidence: valid for it, not for a random-factor estimand when voice effects are strong. Whether to model crossed clustering, or to enlarge the number of levels, is open. **Needs a statistician** |
-| C15 | Reporting flag for the accepted-count structure | §10.4.2 step 4, `01c` §2.4 | Flag if `m_eff` exceeds twice its pilot value. A reporting convention with no statistical derivation |
+| C14 | Inference population and cross-classified clustering | §10.4.2, `01b` §1, §10 S1, `01c` §1 | **Sharpened in v0.3.1 and v0.3.3** (`ρ_max` must be the pooled correlation over the benchmark's own voices; the one-factor analysis does not cover crossed factors): the estimand is conditional on the benchmark's fixed voices, layouts and writers (a fixed-factor estimand). Evidence: valid for it, not for a random-factor estimand when voice effects are strong. Whether to model crossed clustering, or to enlarge the number of levels, is open. **Needs a statistician** |
+| C15 | Reporting flag for the accepted-count structure | §10.4.2 step 4, `01c` §2.5 | Flag if `m_eff` exceeds twice its pilot value. A reporting convention with no statistical derivation |
 
 **Items that need external statistical expertise** (not resolved here): the choice of bound under cross-classified
 clustering, the estimation and transfer of `ρ_max`, the Bayesian prior if M7 is used, heavy-tailed heterogeneity, the
@@ -1110,3 +1117,4 @@ threshold-selection variability, and the maximum-of-two design effect (`01c` §4
 | 0.3 | 2026-11-02 | **Statistical and evaluation audit.** Withdrew the v0.2 IAR bound (the larger of an independent-field Clopper–Pearson limit and a patient-bootstrap percentile): simulation shows it certifies a truly-2% system 5–25% of the time under clustering (`01b-statistical-design.md`). Replaced §10.4.2 with a screening/confirmation structure, a design-effect Clopper–Pearson bound with a pre-declared `ρ_max`, and a derived estimability rule; withdrew the 30-patient and 99%-resample values. Quantified that the planned cohort is probably too small to certify a true IAR near 1% (C13) without choosing a remedy. Replaced the single non-qualifying-baseline rule with Claims A and B and a four-way verdict (§10.8). **Restructured §4:** evidence state (ground truth) separated from output outcome, with `correct_abstention` and `missed_extraction`; `insufficient_evidence` is no longer an output label. **§1.1/§1.4:** `surface_text` replaced by intended, rendered and observed representations, clean media never discarded. **§3.4/§10.4.1:** `UNMAPPED` identities are review-required. Symbolic corruption applies to stored reference streams only (§7.4). Validation is used for threshold screening only (§9). Added `02-evaluation-protocol.md` and `01b-statistical-design.md`. Added C12–C14; revised C1, C3, C7, C8. Nothing is frozen |
 | 0.3.1 | 2026-11-03 | **Targeted correction pass after an external review of v0.3** (no new design, no freeze). **Statistics (`01c-statistical-addendum.md`):** estimand declared fixed-factor with evidence (valid for fixed voices, not for random when voice effects are strong); the ratio-of-totals assumptions of the design-effect bound listed and tested (one adverse case falls to 90–95% coverage); the bound's text corrected to the maximum of the estimated and assumed design effects, as simulated; paired review-rate interval changed to a cluster-robust Wald-t with a bootstrap-t cross-check (the percentile bootstrap under-covers at 15 patients). Added S11–S13 and C15. **Scoring protocol (`02-evaluation-protocol.md` v0.2):** matching no longer maximises agreeing fields (it uses ingredient set, locators, strength agreement only, and a claim order from the system's own scores); identity dominance; disputed values defined (`accepted_disputed`, `routed_disputed`, only differing fields of a contradiction); evidence locators no longer affect `correct` for any system, support is a separate measure with a strict variant; a common `conflict` object replaces B1's private field; the B1 agreement fraction is fully defined; gaming requirements G1–G9. **Schema:** volunteer media now has script, produced content and observed evidence, with the produced content as scoring truth and a `volunteer_deviation` cause; `observed_text` added so that `rendered_text` is never modified by corruption; §1.4 moved after §1.3. **Fixtures:** `02b-scorer-fixtures.md` and `analysis/scorer_fixtures/`. Nothing is frozen |
 | 0.3.2 | 2026-11-03 | **Targeted corrections to v0.3.1; nothing else changed.** (1) **Claim B** is a primary comparison only if both systems qualify and both have the test category "Target demonstrated"; if either has only a point estimate at or below 2%, the comparison is descriptive and does not enter the verdict (§10.8, `01b` §9). (2) **Event matching:** scored-field agreement removed from the primary matching; matching uses the ingredient set and evidence-locator anchors and leaves unanchored ambiguous outputs unmatched; the v0.2 value-assisted rules are a sensitivity variant (protocol 4.3, 4.4, 4.10). (3) **Frequency scoring** is directional: coarser predictions are correct, finer ones are unsupported (protocol 4.8, §4.2). (4) **`DEFF_hat`** has an exact formula, inputs and edge-case behaviour (§10.4.2 step 2), with a reference implementation and tests that agree with the simulation code. (5) **T2 simulation** rerun with every row at a 2.00% population IAR; the v0.3.1 adverse rows (2.24%) are corrected from 90.1% and 95.0% to 88.3% and 94.5% coverage (`01c` §2). (6) **Fixture reporting:** a machine-readable run record; the v0.3.1 suite re-counts at 60 checks (the v0.3.1 hand-over message said 65), the v0.3.2 suite has 101. Nothing is frozen |
+| 0.3.3 | 2026-11-04 | **Focused statistical and scorer audit; nothing frozen.** `01c` rewritten: T1 voice effects verified under clipping, the induced pooled correlation exceeds the base correlation and `ρ_max` must bound it; T2 informative accepted counts investigated: the M6 failure is explained by size-weighted heterogeneity, no alternative method held across cluster-size relationships, the claim is restricted and **S11 stays unresolved**; T3 paired intervals regenerated with a corrected pairing, a superpopulation versus conditional distinction, B = 10,000 and Monte-Carlo errors. Zero accepted fields and fewer than two patients are explicit non-estimable states; zero-error Wald and percentile-bootstrap results are undefined and never certify; the fractional beta-quantile limit is described as an approximation. `01b` tables regenerated. Fuzz audit: an undefined IAR is no longer converted to 0.0. New decision note `02c` on E17 (undecided). Old T1 to T3 results superseded and kept in `results/superseded/v0.3.2/`. Blockers visible: S1, S11, S12, S13, independent scorer, E17 |

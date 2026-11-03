@@ -18,6 +18,14 @@
   "valid": 18642,
   "seed": 1,
   "tau": 0.5,
+  "env": {
+   "python": "3.11.9",
+   "implementation": "CPython",
+   "platform": "Windows-10-10.0.26300-SP0",
+   "rng": "random.Random (Mersenne Twister), seeded with the integer seed",
+   "numpy": "not used",
+   "scipy": "not used"
+  },
   "command": "python fuzz_gaming.py 20000 1"
  }
 }

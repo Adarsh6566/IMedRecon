@@ -35,15 +35,19 @@ def run(task):
     for name, fn in METHODS.items():
         if fn is not None:
             ubs[name] = fn(m, x, rng)
+    # v0.2 rule max(CP, bootstrap): an undefined bootstrap (no observed error) no longer counts as a bound of 0, so the CP limit
+    # alone then decides; np.fmax ignores the NaN. This reproduces the v0.2 rule's zero-error behaviour.
     ubs["max_cp_boot(v0.2)"] = np.fmax(ubs["cp_indep"], ubs["boot_pct"])
     zero = float(np.mean(x.sum(1) == 0))
     rows = []
     for name, ub in ubs.items():
-        ok = ~np.isnan(ub)
-        rows.append(dict(P=P, model=model, rho=rho, p=p, method=name, n_reps=int(ok.sum()),
-                         certify_rate=float(np.mean(ub[ok] <= TARGET)),
-                         cover_rate=float(np.mean(ub[ok] >= p)),
-                         mean_ucb=float(np.mean(ub[ok])), zero_rate=zero))
+        defined = ~np.isnan(ub)
+        # v0.3.3: an undefined bound (NaN) never certifies and stays in the denominator of certify_rate
+        rows.append(dict(P=P, model=model, rho=rho, p=p, method=name, n_reps=len(ub), n_defined=int(defined.sum()),
+                         certify_rate=float(np.mean(c.certified(ub, TARGET))),
+                         cover_rate=float(np.mean(ub[defined] >= p)) if defined.any() else float("nan"),
+                         undefined_rate=float(np.mean(~defined)),
+                         mean_ucb=float(np.mean(ub[defined])) if defined.any() else float("nan"), zero_rate=zero))
     return rows
 
 
@@ -57,7 +61,7 @@ if __name__ == "__main__":
                                ("contam", float("nan"))):
                 tasks.append((i, P, model, rho, p, n_reps))
                 i += 1
-    with Pool(22) as pool:
+    with Pool(int(__import__('os').environ.get('SIM_WORKERS', '8'))) as pool:
         results = pool.map(run, tasks, chunksize=1)
     rows = [r for rs in results for r in rs]
     with open(out, "w", newline="") as f:

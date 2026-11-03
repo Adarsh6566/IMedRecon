@@ -78,14 +78,15 @@ if ft:
 
 ze = "results/zero_error.txt"
 if os.path.exists(ze):
-    rows = [l.strip().split(", ") for l in open(ze, encoding="utf-8").read().splitlines()[1:] if l.strip()]
+    rows = [l.strip().split(", ", 3) for l in open(ze, encoding="utf-8").read().splitlines()[1:] if l.strip()]
     d = {}
     for name, P, A, ub in rows:
-        d.setdefault(name, {})[int(P)] = (int(A), float(ub))
+        d.setdefault(name, {})[int(P)] = (int(A), float("nan") if ub.startswith("undefined") else float(ub))
     lines = ["| Method | 45 patients (A = %d) | 75 patients (A = %d) |" % (d["cp_indep"][45][0], d["cp_indep"][75][0]), "|---|---|---|"]
     for m in ORDER:
         if m in d:
-            lines.append(f"| {METHOD_LABEL[m]} | {pct(d[m][45][1], 2)} | {pct(d[m][75][1], 2)} |")
+            f = lambda v: "undefined (never certifies)" if v != v else pct(v, 2)
+            lines.append(f"| {METHOD_LABEL[m]} | {f(d[m][45][1])} | {f(d[m][75][1])} |")
     OUT["zero_error"] = "\n".join(lines)
 
 sz = load("results/sizing.csv", ["P", "rho", "p", "mean_acc", "certify_rate"])

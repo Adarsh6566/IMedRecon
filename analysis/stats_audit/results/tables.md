@@ -2,9 +2,9 @@
 | Method | rho = 0.00 | rho = 0.02 | rho = 0.05 | rho = 0.10 | rho = 0.20 | rho = 0.40 | contaminated |
 |---|---|---|---|---|---|---|---|
 | CP, independent | 2.1% | 7.1% | 14.0% | 22.1% | 32.2% | 41.5% | 19.9% |
-| Patient bootstrap, percentile | 5.0% | 6.2% | 8.8% | 11.8% | 17.0% | 25.4% | 14.9% |
-| **max(CP, bootstrap) (v0.2 rule)** | 2.1% | 5.6% | 8.8% | 11.8% | 17.0% | 25.4% | 14.1% |
-| Cluster-robust Wald, t | 4.5% | 6.6% | 9.8% | 13.1% | 18.5% | 27.1% | 16.0% |
+| Patient bootstrap, percentile | 5.0% | 6.2% | 8.8% | 11.8% | 17.0% | 24.8% | 14.9% |
+| **max(CP, bootstrap) (v0.2 rule)** | 2.1% | 5.6% | 8.8% | 11.8% | 17.0% | 25.3% | 14.1% |
+| Cluster-robust Wald, t | 4.5% | 6.6% | 9.8% | 13.1% | 18.5% | 26.6% | 16.0% |
 | CP, estimated design effect | 1.7% | 3.6% | 5.1% | 8.1% | 11.5% | 17.8% | 12.8% |
 | CP, design effect assumed rho_max = 0.10 | 0.0% | 0.0% | 0.1% | 0.2% | 2.4% | 11.7% | 0.0% |
 | CP, design effect assumed rho_max = 0.20 | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.1% | 0.0% |
@@ -46,7 +46,7 @@
 | Method | true IAR 1.5% | 1.0% | 0.75% | 0.5% |
 |---|---|---|---|---|
 | CP, independent | 52% | 74% | 84% | 92% |
-| **max(CP, bootstrap) (v0.2 rule)** | 31% | 52% | 64% | 75% |
+| **max(CP, bootstrap) (v0.2 rule)** | 31% | 52% | 64% | 76% |
 | CP, estimated design effect | 22% | 39% | 52% | 64% |
 | CP, design effect assumed rho_max = 0.10 | 8% | 26% | 40% | 57% |
 | CP, design effect assumed rho_max = 0.20 | 0% | 0% | 0% | 0% |
@@ -86,23 +86,23 @@
 | Method | rho = 0.05 | 0.10 | 0.20 | 0.40 | contaminated |
 |---|---|---|---|---|---|
 | CP, independent | 86.2% | 77.5% | 67.2% | 56.4% | 88.1% |
-| Patient bootstrap, percentile | 88.5% | 83.2% | 74.9% | 65.7% | 85.4% |
-| **max(CP, bootstrap) (v0.2 rule)** | 88.9% | 83.5% | 74.9% | 65.7% | 89.0% |
-| Cluster-robust Wald, t | 87.3% | 81.0% | 74.0% | 63.9% | 84.8% |
+| Patient bootstrap, percentile | 88.5% | 83.3% | 76.4% | 72.0% | 85.4% |
+| **max(CP, bootstrap) (v0.2 rule)** | 88.9% | 83.5% | 75.1% | 65.7% | 89.0% |
+| Cluster-robust Wald, t | 87.3% | 81.1% | 75.2% | 70.1% | 84.8% |
 | CP, estimated design effect | 92.9% | 89.2% | 82.7% | 73.2% | 91.2% |
 | CP, design effect assumed rho_max = 0.10 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
 | CP, design effect assumed rho_max = 0.20 | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
 | Hierarchical beta-binomial (Bayes) | 100.0% | 99.9% | 100.0% | 100.0% | 98.8% |
 
 <!-- zero_error -->
-| Method | 45 patients (A = 1603) | 75 patients (A = 2744) |
+| Method | 45 patients (A = 1603) | 75 patients (A = 2778) |
 |---|---|---|
 | CP, independent | 0.23% | 0.13% |
-| Patient bootstrap, percentile | 0.00% | 0.00% |
-| Cluster-robust Wald, t | 0.00% | 0.00% |
+| Patient bootstrap, percentile | undefined (never certifies) | undefined (never certifies) |
+| Cluster-robust Wald, t | undefined (never certifies) | undefined (never certifies) |
 | CP, estimated design effect | 0.23% | 0.13% |
-| CP, design effect assumed rho_max = 0.10 | 1.22% | 0.74% |
-| CP, design effect assumed rho_max = 0.20 | 2.19% | 1.35% |
+| CP, design effect assumed rho_max = 0.10 | 1.22% | 0.73% |
+| CP, design effect assumed rho_max = 0.20 | 2.19% | 1.32% |
 | Hierarchical beta-binomial (Bayes) | 1.42% | 0.86% |
 
 <!-- oracle_typeI_max -->

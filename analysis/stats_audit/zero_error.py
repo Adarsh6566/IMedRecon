@@ -22,4 +22,4 @@ for P in (45, 75):
         "bayes_betabin": c.ucb_bayes_bb(m, x)[0],
     }
     for k, v in out.items():
-        print(f"{k}, {P}, {A}, {v:.5f}")
+        print(f"{k}, {P}, {A}, " + ("undefined (no observed error: not a valid bound, never certifies)" if np.isnan(v) else f"{v:.5f}"))

@@ -1,15 +1,15 @@
 method, P, A, bound at X = 0 (true rho not needed: no errors observed)
 cp_indep, 45, 1603, 0.00230
-boot_pct, 45, 1603, 0.00000
-wald_cluster_t, 45, 1603, 0.00000
+boot_pct, 45, 1603, undefined (no observed error: not a valid bound, never certifies)
+wald_cluster_t, 45, 1603, undefined (no observed error: not a valid bound, never certifies)
 cp_deff_est, 45, 1603, 0.00230
 cp_deff_assumed_rho0.10, 45, 1603, 0.01216
 cp_deff_assumed_rho0.20, 45, 1603, 0.02192
 bayes_betabin, 45, 1603, 0.01423
-cp_indep, 75, 2744, 0.00134
-boot_pct, 75, 2744, 0.00000
-wald_cluster_t, 75, 2744, 0.00000
-cp_deff_est, 75, 2744, 0.00134
-cp_deff_assumed_rho0.10, 75, 2744, 0.00745
-cp_deff_assumed_rho0.20, 75, 2744, 0.01351
-bayes_betabin, 75, 2744, 0.00863
+cp_indep, 75, 2778, 0.00133
+boot_pct, 75, 2778, undefined (no observed error: not a valid bound, never certifies)
+wald_cluster_t, 75, 2778, undefined (no observed error: not a valid bound, never certifies)
+cp_deff_est, 75, 2778, 0.00133
+cp_deff_assumed_rho0.10, 75, 2778, 0.00726
+cp_deff_assumed_rho0.20, 75, 2778, 0.01316
+bayes_betabin, 75, 2778, 0.00857

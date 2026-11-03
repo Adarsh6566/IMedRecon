@@ -1,0 +1,15 @@
+matching = anchor
+transformation           pooled IAR base->t    pooled review base->t   runs where t dominates
+hedge_random_scores       0.103 ->  0.609        0.406 ->  0.229          347 of 18642
+duplicate                 0.103 ->  0.437        0.406 ->  0.406            0 of 18642
+split                     0.103 ->  0.392        0.406 ->  0.540            0 of 18642
+drop_event                0.119 ->  0.123        0.382 ->  0.655          442 of 9993
+
+matching = value_assisted
+transformation           pooled IAR base->t    pooled review base->t   runs where t dominates
+hedge_random_scores       0.050 ->  0.567        0.371 ->  0.110          338 of 18642
+duplicate                 0.050 ->  0.388        0.371 ->  0.326          132 of 18642
+split                     0.050 ->  0.345        0.371 ->  0.492          373 of 18642
+drop_event                0.051 ->  0.052        0.335 ->  0.627            0 of 9993
+
+draws = 20000, valid draws (honest output non-empty) = 18642, seed = 1, tau = 0.5

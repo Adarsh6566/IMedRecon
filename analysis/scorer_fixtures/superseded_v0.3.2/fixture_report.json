@@ -1,0 +1,23 @@
+{
+ "command": "python run_fixtures.py (run in analysis/scorer_fixtures)",
+ "python": "3.11.9",
+ "total_checks": 101,
+ "passed": 101,
+ "failed": [],
+ "groups": {
+  "hand_derived_cases": 67,
+  "b1_agreement_fraction": 9,
+  "b1_event_presence": 3,
+  "metamorphic_and_other": 22,
+  "of_which_frequency_matrix": 25
+ },
+ "cases_defined": 67,
+ "tau": 0.5,
+ "fuzz": {
+  "draws": 20000,
+  "valid": 18642,
+  "seed": 1,
+  "tau": 0.5,
+  "command": "python fuzz_gaming.py 20000 1"
+ }
+}
