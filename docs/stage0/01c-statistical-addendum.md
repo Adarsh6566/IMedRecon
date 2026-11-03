@@ -1,6 +1,6 @@
 # Statistical Design Addendum (v0.3.3)
 
-**Status:** Draft v0.2 of the addendum, accompanies benchmark specification Draft v0.3.3 and `01b-statistical-design.md`.
+**Status:** Draft v0.2 of the addendum, accompanies benchmark specification Draft v0.3.4 and `01b-statistical-design.md`.
 Nothing is frozen. **Not reviewed by a statistician.** Items S1, S11, S12 and S13 remain unresolved blockers (§5).
 **Date:** 2026-11-04
 **Supports:** specification sections 10.4.2 (estimand and bound), 10.7 (paired intervals) and 14.2 (C14).
@@ -351,7 +351,7 @@ Superpopulation estimand: the mean difference over the population of patients (c
 | S13 | Defensibility of the maximum of the estimated and assumed design effects, and of the fractional beta-quantile limit | Open; no coverage argument exists | Yes |
 | S2 | Estimating `ρ_max` (now: pooled over the benchmark's voices, size-weighted) from sparse errors, and transferring it | Open, sharper than before | Yes |
 
-Also still standing from `01b`: S3, S5, S7. The independent-scorer requirement and the E17 decision (`02c-e17-decision-note.md`) are
+Also still standing from `01b`: S3, S5, S7. The open questions, with the evidence and limits, are collected for an external statistician in `01d-statistical-review-package.md`. The independent-scorer requirement and the E17 decision (`02c-e17-decision-note.md`) are
 blockers on the evaluation side.
 
 ## 6. Reproducing

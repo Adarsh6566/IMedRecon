@@ -1,6 +1,6 @@
 # Statistical Design for the Primary Endpoint
 
-**Status:** Draft v0.1, accompanies benchmark specification Draft v0.3. Nothing is frozen. Tables regenerated in v0.3.3 (undefined bounds no longer count as bounds of 0). Amended in v0.3.1 and v0.3.3 by `01c-statistical-addendum.md` (fixed versus random source factors, ratio-of-totals assumptions, the paired review-rate interval, and a correction to the M6 definition).
+**Status:** Draft v0.1, accompanies benchmark specification Draft v0.3.4 (written for v0.3). Nothing is frozen. Tables regenerated in v0.3.3 (undefined bounds no longer count as bounds of 0). Amended in v0.3.1 and v0.3.3 by `01c-statistical-addendum.md` (fixed versus random source factors, ratio-of-totals assumptions, the paired review-rate interval, and a correction to the M6 definition).
 **Date:** 2026-11-02
 **Supports:** specification sections 10.4 (primary endpoint), 10.7 (statistics) and 10.8 (decision rules), and the points C1/C2/C3.
 

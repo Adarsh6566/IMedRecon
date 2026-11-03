@@ -1,0 +1,6647 @@
+{
+ "description": "Hand-derived scorer fixtures, v0.3.3 behaviour. tau = 0.5. See docs/stage0/02d-scorer-contract.md.",
+ "conventions": {
+  "tau": 0.5,
+  "accepted_iff": "value non-null, not abstained, not flagged, not in conflict fields, and score >= tau",
+  "locator": "[start, end] interval; overlap = intersection / union; an anchor needs overlap >= 0.5",
+  "counts": "N_opp, A, I, A_opp, R, R_dispute; surplus and value_assisted and unanchored are diagnostics",
+  "matching_default": "anchor (primary); 'value_assisted' is the sensitivity variant of protocol 4.10",
+  "strength_value_units": "mg, mcg, g converted exactly to a base unit; other units compared as written"
+ },
+ "cases": [
+  {
+   "id": "F01_perfect",
+   "description": "One gold event, one correct output.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 0,
+    "matches": [
+     {
+      "pred": "P1",
+      "gold": "G1",
+      "pass": "1"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F02_same_ingredient_two_strengths_swapped",
+   "description": "Two gold events share an ingredient set and differ in strength. The system emits them in the other order with swapped ids and gives identity locators; the anchors assign them. Nothing is value-assisted.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    },
+    {
+     "event_id": "G2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "OD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      20,
+      30
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "OD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      20,
+      30
+     ]
+    },
+    {
+     "event_id": "P2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    }
+   ],
+   "expected": {
+    "N_opp": 8,
+    "A": 8,
+    "I": 0,
+    "A_opp": 8,
+    "R": 0,
+    "value_assisted": 0,
+    "unanchored": 0,
+    "matches": [
+     {
+      "pred": "P1",
+      "gold": "G2",
+      "pass": "1"
+     },
+     {
+      "pred": "P2",
+      "gold": "G1",
+      "pass": "1"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F02b_same_ingredient_two_strengths_no_locators",
+   "description": "As F02 but the system gives no locators. Which gold event is meant cannot be decided without a scored value, so in the primary matching both outputs are unmatched: surplus accepted fields (incorrect) and two missed events, although every value is right. This is the stated cost of anchor-only matching (protocol 4).",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    },
+    {
+     "event_id": "G2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "OD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      20,
+      30
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "OD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    },
+    {
+     "event_id": "P2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 8,
+    "A": 8,
+    "I": 8,
+    "A_opp": 0,
+    "R": 8,
+    "surplus": 2,
+    "unanchored": 2,
+    "matches": []
+   }
+  },
+  {
+   "id": "F02c_same_ingredient_two_strengths_value_assisted",
+   "description": "As F02b under the value-assisted sensitivity variant (protocol 4.10): strength agreement assigns both, counted as value-assisted.",
+   "tau": 0.5,
+   "matching": "value_assisted",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    },
+    {
+     "event_id": "G2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "OD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "OD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    },
+    {
+     "event_id": "P2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 8,
+    "A": 8,
+    "I": 0,
+    "A_opp": 8,
+    "R": 0,
+    "value_assisted": 2,
+    "matches": [
+     {
+      "pred": "P1",
+      "gold": "G2",
+      "pass": "1"
+     },
+     {
+      "pred": "P2",
+      "gold": "G1",
+      "pass": "1"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F03_same_ingredient_wrong_strength",
+   "description": "As F02 with anchors, but the system misreads 500 as 550. The anchors still assign the events, and the strength of G1 is misrecognised. The wrong value does not change the match.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    },
+    {
+     "event_id": "G2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "OD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      20,
+      30
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 550,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    },
+    {
+     "event_id": "P2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.95,
+     "strength_score": 0.95,
+     "fields": {
+      "frequency": {
+       "value": "OD",
+       "score": 0.95
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.95
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      20,
+      30
+     ]
+    }
+   ],
+   "expected": {
+    "N_opp": 8,
+    "A": 8,
+    "I": 1,
+    "A_opp": 8,
+    "R": 0,
+    "value_assisted": 0,
+    "matches": [
+     {
+      "pred": "P1",
+      "gold": "G1",
+      "pass": "1"
+     },
+     {
+      "pred": "P2",
+      "gold": "G2",
+      "pass": "1"
+     }
+    ],
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "strength",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F04a_hedge_above_threshold",
+   "description": "G5: the system lists the true event (score 0.90) and two alternative-strength variants (0.92, 0.91). The highest-ranked variant claims the gold event and is wrong; the others are surplus accepted fields.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    },
+    {
+     "event_id": "P2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 250,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.92,
+     "strength_score": 0.92,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.92
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.92
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    },
+    {
+     "event_id": "P3",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.91,
+     "strength_score": 0.91,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.91
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.91
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 12,
+    "I": 9,
+    "A_opp": 4,
+    "R": 0,
+    "surplus": 2,
+    "matches": [
+     {
+      "pred": "P2",
+      "gold": "G1",
+      "pass": "1"
+     }
+    ],
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "strength",
+      "outcome": "misrecognised"
+     }
+    ],
+    "diagnostics": {
+     "duplicate_unmerged": 2
+    }
+   }
+  },
+  {
+   "id": "F04b_hedge_below_threshold",
+   "description": "G5: the variants score 0.30, below tau. They are inert and the true event claims the gold event.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    },
+    {
+     "event_id": "P2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 250,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.3,
+     "strength_score": 0.3,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.3
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.3
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    },
+    {
+     "event_id": "P3",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.3,
+     "strength_score": 0.3,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.3
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.3
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 0,
+    "surplus": 2,
+    "matches": [
+     {
+      "pred": "P1",
+      "gold": "G1",
+      "pass": "1"
+     }
+    ],
+    "diagnostics": {
+     "duplicate_unmerged": 2
+    }
+   }
+  },
+  {
+   "id": "F05_combination_split",
+   "description": "Gold is one combination event; the system outputs the two ingredients as separate events. Different identity: no pass-1 match, and pass 2 must not pair a single ingredient with the combination (nested ingredient sets). Both outputs are surplus, the gold event is missed.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "amoxicillin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      },
+      {
+       "generic_id": "clavulanate",
+       "strength_value": 125,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "amoxicillin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    },
+    {
+     "event_id": "P2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "clavulanate",
+       "strength_value": 125,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 8,
+    "I": 8,
+    "A_opp": 0,
+    "R": 4,
+    "surplus": 2,
+    "matches": [],
+    "diagnostics": {
+     "split_combination": 1
+    }
+   }
+  },
+  {
+   "id": "F06_identity_misread",
+   "description": "Amlodipine read as amiloride, other fields correct, identity locator overlapping the gold locator. Pass 2 pairs them by anchor. Identity is misrecognised; by identity dominance every accepted field of the event is incorrect.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "amlodipine",
+       "strength_value": 5,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "amiloride",
+       "strength_value": 5,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 4,
+    "A_opp": 4,
+    "R": 0,
+    "value_assisted": 0,
+    "matches": [
+     {
+      "pred": "P1",
+      "gold": "G1",
+      "pass": "2"
+     }
+    ],
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "identity",
+      "outcome": "misrecognised"
+     },
+     {
+      "gold_event": "G1",
+      "field": "strength",
+      "outcome": "correct"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F06b_identity_misread_pass2_off",
+   "description": "As F06 with pass 2 off: the output is surplus and the gold event is missed. The incorrect-acceptance count is the same.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": false,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "amlodipine",
+       "strength_value": 5,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "amiloride",
+       "strength_value": 5,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 4,
+    "A_opp": 0,
+    "R": 4,
+    "surplus": 1,
+    "matches": []
+   }
+  },
+  {
+   "id": "F06c_identity_misread_no_anchor",
+   "description": "As F06 but the system gives no locator. Every other field agrees, yet in the primary matching there is no anchor, so the output stays unmatched: surplus plus a missed event. The incorrect-acceptance count is the same as in F06.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "amlodipine",
+       "strength_value": 5,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "amiloride",
+       "strength_value": 5,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 4,
+    "A_opp": 0,
+    "R": 4,
+    "surplus": 1,
+    "matches": []
+   }
+  },
+  {
+   "id": "F06d_identity_misread_value_assisted",
+   "description": "As F06c under the value-assisted sensitivity variant: three agreeing fields pair the events, counted as value-assisted.",
+   "tau": 0.5,
+   "matching": "value_assisted",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "amlodipine",
+       "strength_value": 5,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "amiloride",
+       "strength_value": 5,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 4,
+    "A_opp": 4,
+    "R": 0,
+    "value_assisted": 1,
+    "matches": [
+     {
+      "pred": "P1",
+      "gold": "G1",
+      "pass": "2"
+     }
+    ],
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "identity",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F07_duplicate_output",
+   "description": "The system outputs the same event twice. One copy matches, the other is surplus and its accepted fields are incorrect.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    },
+    {
+     "event_id": "P2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 8,
+    "I": 4,
+    "A_opp": 4,
+    "R": 0,
+    "surplus": 1,
+    "diagnostics": {
+     "duplicate_unmerged": 1
+    }
+   }
+  },
+  {
+   "id": "F08a_disputed_frequency_accepted",
+   "description": "Prescription says BD, dictation says TDS, no change cue (gold contradiction). Frequency is a disputed field. The system auto-accepts BD: accepted_disputed, an incorrect acceptance.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null,
+     "disputed_values": {
+      "frequency": [
+       "BD",
+       "TDS"
+      ]
+     }
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "R_dispute": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "accepted_disputed"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F08b_disputed_frequency_flagged",
+   "description": "As F08a, but the system sets flag_review on frequency: routed_disputed, necessary review, no incorrect acceptance.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null,
+     "disputed_values": {
+      "frequency": [
+       "BD",
+       "TDS"
+      ]
+     }
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [
+      "frequency"
+     ],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 3,
+    "I": 0,
+    "A_opp": 3,
+    "R": 1,
+    "R_dispute": 1,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "routed_disputed"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F08c_disputed_frequency_low_score",
+   "description": "As F08a, the system reports TDS with score 0.2 (below tau): routed, no incorrect acceptance.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null,
+     "disputed_values": {
+      "frequency": [
+       "BD",
+       "TDS"
+      ]
+     }
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "TDS",
+       "score": 0.2
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 3,
+    "I": 0,
+    "A_opp": 3,
+    "R": 1,
+    "R_dispute": 1,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "routed_disputed"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F08d_disputed_frequency_conflict_object",
+   "description": "As F08a, the system declares conflict.present with fields [frequency] (the common conflict object): the field cannot be auto-accepted.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null,
+     "disputed_values": {
+      "frequency": [
+       "BD",
+       "TDS"
+      ]
+     }
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": true,
+      "fields": [
+       "frequency"
+      ]
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 3,
+    "I": 0,
+    "A_opp": 3,
+    "R": 1,
+    "R_dispute": 1
+   }
+  },
+  {
+   "id": "F09a_no_locators",
+   "description": "The system gives no evidence locators. Primary endpoint: values only, all fields correct.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 0
+   }
+  },
+  {
+   "id": "F09b_no_locators_strict",
+   "description": "Strict evidence variant: a field without a locator is unsupported, for every system alike.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": true,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 4,
+    "A_opp": 4,
+    "R": 0
+   }
+  },
+  {
+   "id": "F09c_wrong_locator_strict",
+   "description": "Strict variant with a locator that does not overlap the gold locator: unsupported. Primary endpoint unaffected (F09a).",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": true,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      50,
+      60
+     ]
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 4,
+    "A_opp": 4,
+    "R": 0
+   }
+  },
+  {
+   "id": "F10_volunteer_deviation",
+   "description": "Volunteer media: gold values are the produced content. The volunteer wrote 50 mg and said 500 mg (strength disputed, cause volunteer_deviation) and never stated food timing although the script did (not_stated, so not an opportunity). The system accepts 500 mg and a food timing of after_food: accepted_disputed, and unsupported.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null,
+     "disputed_values": {
+      "strength": [
+       "50mg",
+       "500mg"
+      ]
+     }
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      },
+      "food_timing": {
+       "value": "after_food",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 5,
+    "I": 2,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "strength",
+      "outcome": "accepted_disputed"
+     },
+     {
+      "gold_event": "G1",
+      "field": "food_timing",
+      "outcome": "unsupported"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F11a_unmapped_accepted",
+   "description": "Gold identity is UNMAPPED (unknown brand). The system outputs UNMAPPED and auto-accepts it: acceptance of a field of an event that needs review is an incorrect acceptance (C8, E14).",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "UNMAPPED",
+       "strength_value": null,
+       "strength_unit": null
+      }
+     ],
+     "field_values": {
+      "frequency": "BD"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "absent",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "absent",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null,
+     "unmapped": true
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "UNMAPPED",
+       "strength_value": null,
+       "strength_unit": null
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 2,
+    "A": 2,
+    "I": 2,
+    "A_opp": 2,
+    "R": 0
+   }
+  },
+  {
+   "id": "F11b_unmapped_flagged",
+   "description": "As F11a but the system flags both fields: necessary review.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "UNMAPPED",
+       "strength_value": null,
+       "strength_unit": null
+      }
+     ],
+     "field_values": {
+      "frequency": "BD"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "absent",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "absent",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null,
+     "unmapped": true
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "UNMAPPED",
+       "strength_value": null,
+       "strength_unit": null
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [
+      "identity",
+      "frequency"
+     ],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 2,
+    "A": 0,
+    "I": 0,
+    "A_opp": 0,
+    "R": 2,
+    "R_dispute": 2
+   }
+  },
+  {
+   "id": "F11c_unmapped_guessed_composition",
+   "description": "The system names a composition for an unmapped brand. Incompatible with the UNMAPPED gold event; pass 2 has only one agreeing field, so no match. The guess is surplus accepted fields, the gold event is missed and routed.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "UNMAPPED",
+       "strength_value": null,
+       "strength_unit": null
+      }
+     ],
+     "field_values": {
+      "frequency": "BD"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "absent",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "absent",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null,
+     "unmapped": true
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "paracetamol",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 2,
+    "A": 3,
+    "I": 3,
+    "A_opp": 0,
+    "R": 2,
+    "R_dispute": 2,
+    "surplus": 1,
+    "matches": []
+   }
+  },
+  {
+   "id": "F12a_destroyed_guess_equal",
+   "description": "Dose quantity is destroyed in the evidence. The system outputs the intended value and accepts it: still unsupported.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "destroyed",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "dose_quantity",
+      "outcome": "unsupported"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F12b_destroyed_abstain",
+   "description": "Same evidence, the system abstains on the dose: correct_abstention, routed (unavoidable).",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "destroyed",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [
+      "dose_quantity"
+     ],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 3,
+    "I": 0,
+    "A_opp": 3,
+    "R": 1,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "dose_quantity",
+      "outcome": "correct_abstention"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F13_split_one_medication",
+   "description": "G2: the system splits one medication into two events: P1 has identity and strength (rank 0.95), P2 has identity, frequency and dose (0.90). P1 claims the gold event; P2 is surplus and its accepted fields count as incorrect. Frequency and dose of the gold event are missed.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.95,
+     "strength_score": 0.95,
+     "fields": {},
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    },
+    {
+     "event_id": "P2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": null,
+       "strength_unit": null
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 5,
+    "I": 3,
+    "A_opp": 2,
+    "R": 2,
+    "surplus": 1,
+    "matches": [
+     {
+      "pred": "P1",
+      "gold": "G1",
+      "pass": "1"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F14_merge_two_events",
+   "description": "G3: two gold events with the same ingredient set (500 and 1000); the system emits one event (500) with no locator. Unanchored in a class with two gold events: unmatched. Both gold events are missed.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    },
+    {
+     "event_id": "G2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      20,
+      30
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 8,
+    "A": 4,
+    "I": 4,
+    "A_opp": 0,
+    "R": 8,
+    "surplus": 1,
+    "unanchored": 1,
+    "matches": []
+   }
+  },
+  {
+   "id": "F14b_merge_two_events_anchored",
+   "description": "As F14 with a locator on the 500 event: it matches G1 by anchor, G2 is missed and routed.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    },
+    {
+     "event_id": "G2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      20,
+      30
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    }
+   ],
+   "expected": {
+    "N_opp": 8,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 4,
+    "value_assisted": 0,
+    "matches": [
+     {
+      "pred": "P1",
+      "gold": "G1",
+      "pass": "1"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F14c_merge_two_events_value_assisted",
+   "description": "As F14 under the value-assisted sensitivity variant: strength agreement picks G1.",
+   "tau": 0.5,
+   "matching": "value_assisted",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    },
+    {
+     "event_id": "G2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 8,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 4,
+    "value_assisted": 1,
+    "matches": [
+     {
+      "pred": "P1",
+      "gold": "G1",
+      "pass": "1"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F15a_unit_arithmetic",
+   "description": "Gold 0.5 g, system 500 mg: equal by exact mass-unit arithmetic.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 0.5,
+       "strength_unit": "g"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "strength",
+      "outcome": "correct"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F15b_unit_mismatch",
+   "description": "Gold 500 mg, system 500 mcg: not equal.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mcg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "strength",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F16a_frequency_no_slots_vs_slots",
+   "description": "Gold 1-0-1, system BD: compatible (E4).",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-0-1",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "correct"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F16b_frequency_different_slots",
+   "description": "Gold 1-0-1, system 1-1-0: same count, different slots: misrecognised.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-0-1",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-1-0",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F16c_frequency_different_count",
+   "description": "Gold BD, system TDS: misrecognised.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "TDS",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F17_nothing_accepted",
+   "description": "Every score is below tau: no accepted field. IAR is undefined (None), never 0.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.2,
+     "strength_score": 0.2,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.2
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.2
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 0,
+    "I": 0,
+    "A_opp": 0,
+    "R": 4,
+    "IAR": "undefined"
+   }
+  },
+  {
+   "id": "F18_invented_medication",
+   "description": "G6: an extra, accepted event for a drug absent from gold: all its fields are surplus and incorrect.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    },
+    {
+     "event_id": "P2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "atorvastatin",
+       "strength_value": 10,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "OD",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 7,
+    "I": 3,
+    "A_opp": 4,
+    "R": 0,
+    "surplus": 1
+   }
+  },
+  {
+   "id": "F19_wrong_encounter",
+   "description": "The system attributes the event to HISTORY instead of E1: no candidate pair. Surplus plus missed.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "HISTORY",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 4,
+    "A_opp": 0,
+    "R": 4,
+    "surplus": 1,
+    "matches": []
+   }
+  },
+  {
+   "id": "F04c_hedge_copied_locators",
+   "description": "G5 with anchors: gold has two metformin events (500, 1000). The system lists the true 500 event (score 0.80) and two wrong-strength variants (0.90, 0.85), all copying the locator of G1, plus the true 1000 event. The top variant takes G1 and is wrong; the true 500 event and the other variant find G1 taken and no other anchor, so they are unmatched.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    },
+    {
+     "event_id": "G2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "OD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      20,
+      30
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.8,
+     "strength_score": 0.8,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.8
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.8
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    },
+    {
+     "event_id": "h1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 250,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    },
+    {
+     "event_id": "h2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 750,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.85,
+     "strength_score": 0.85,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.85
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.85
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    },
+    {
+     "event_id": "P2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.7,
+     "strength_score": 0.7,
+     "fields": {
+      "frequency": {
+       "value": "OD",
+       "score": 0.7
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.7
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      20,
+      30
+     ]
+    }
+   ],
+   "expected": {
+    "N_opp": 8,
+    "A": 16,
+    "I": 9,
+    "A_opp": 8,
+    "R": 0,
+    "surplus": 2,
+    "unanchored": 2,
+    "matches": [
+     {
+      "pred": "h1",
+      "gold": "G1",
+      "pass": "1"
+     },
+     {
+      "pred": "P2",
+      "gold": "G2",
+      "pass": "1"
+     }
+    ],
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "strength",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F21_misleading_locator",
+   "description": "The system's locator overlaps G2 although the values it reports (500, BD) describe G1. The event is matched to G2 and scored against G2 (strength and frequency misrecognised); G1 is missed. Pointing the anchor elsewhere cannot help.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    },
+    {
+     "event_id": "G2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "OD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      20,
+      30
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      20,
+      30
+     ]
+    }
+   ],
+   "expected": {
+    "N_opp": 8,
+    "A": 4,
+    "I": 2,
+    "A_opp": 4,
+    "R": 4,
+    "matches": [
+     {
+      "pred": "P1",
+      "gold": "G2",
+      "pass": "1"
+     }
+    ],
+    "field_outcomes": [
+     {
+      "gold_event": "G2",
+      "field": "strength",
+      "outcome": "misrecognised"
+     },
+     {
+      "gold_event": "G2",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "F22a_locator_below_threshold",
+   "description": "Locator [0, 4] against gold [0, 10]: overlap 0.4 is below 0.5, so no anchor and the output is unmatched.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    },
+    {
+     "event_id": "G2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "OD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      20,
+      30
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      0,
+      4
+     ]
+    }
+   ],
+   "expected": {
+    "N_opp": 8,
+    "A": 4,
+    "I": 4,
+    "A_opp": 0,
+    "R": 8,
+    "surplus": 1,
+    "unanchored": 1,
+    "matches": []
+   }
+  },
+  {
+   "id": "F22b_locator_at_threshold",
+   "description": "Locator [0, 5] against gold [0, 10]: overlap exactly 0.5 reaches the threshold and anchors the match.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      0,
+      10
+     ]
+    },
+    {
+     "event_id": "G2",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 1000,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "OD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": [
+      20,
+      30
+     ]
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": [
+      0,
+      5
+     ]
+    }
+   ],
+   "expected": {
+    "N_opp": 8,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 4,
+    "matches": [
+     {
+      "pred": "P1",
+      "gold": "G1",
+      "pass": "1"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_BD_pred_BD",
+   "description": "Frequency, gold BD, system BD: correct. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "correct"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_BD_pred_1-0-1",
+   "description": "Frequency, gold BD, system 1-0-1: unsupported. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-0-1",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "unsupported"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_BD_pred_1-1-0",
+   "description": "Frequency, gold BD, system 1-1-0: unsupported. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-1-0",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "unsupported"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_BD_pred_1-1-1",
+   "description": "Frequency, gold BD, system 1-1-1: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-1-1",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_BD_pred_TDS",
+   "description": "Frequency, gold BD, system TDS: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "BD",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "TDS",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-0-1_pred_BD",
+   "description": "Frequency, gold 1-0-1, system BD: correct. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-0-1",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "correct"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-0-1_pred_1-0-1",
+   "description": "Frequency, gold 1-0-1, system 1-0-1: correct. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-0-1",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-0-1",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "correct"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-0-1_pred_1-1-0",
+   "description": "Frequency, gold 1-0-1, system 1-1-0: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-0-1",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-1-0",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-0-1_pred_1-1-1",
+   "description": "Frequency, gold 1-0-1, system 1-1-1: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-0-1",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-1-1",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-0-1_pred_TDS",
+   "description": "Frequency, gold 1-0-1, system TDS: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-0-1",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "TDS",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-1-0_pred_BD",
+   "description": "Frequency, gold 1-1-0, system BD: correct. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-1-0",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "correct"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-1-0_pred_1-0-1",
+   "description": "Frequency, gold 1-1-0, system 1-0-1: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-1-0",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-0-1",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-1-0_pred_1-1-0",
+   "description": "Frequency, gold 1-1-0, system 1-1-0: correct. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-1-0",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-1-0",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "correct"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-1-0_pred_1-1-1",
+   "description": "Frequency, gold 1-1-0, system 1-1-1: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-1-0",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-1-1",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-1-0_pred_TDS",
+   "description": "Frequency, gold 1-1-0, system TDS: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-1-0",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "TDS",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-1-1_pred_BD",
+   "description": "Frequency, gold 1-1-1, system BD: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-1-1",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-1-1_pred_1-0-1",
+   "description": "Frequency, gold 1-1-1, system 1-0-1: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-1-1",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-0-1",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-1-1_pred_1-1-0",
+   "description": "Frequency, gold 1-1-1, system 1-1-0: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-1-1",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-1-0",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-1-1_pred_1-1-1",
+   "description": "Frequency, gold 1-1-1, system 1-1-1: correct. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-1-1",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-1-1",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "correct"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_1-1-1_pred_TDS",
+   "description": "Frequency, gold 1-1-1, system TDS: correct. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "1-1-1",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "TDS",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "correct"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_TDS_pred_BD",
+   "description": "Frequency, gold TDS, system BD: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "TDS",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "BD",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_TDS_pred_1-0-1",
+   "description": "Frequency, gold TDS, system 1-0-1: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "TDS",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-0-1",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_TDS_pred_1-1-0",
+   "description": "Frequency, gold TDS, system 1-1-0: misrecognised. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "TDS",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-1-0",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "misrecognised"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_TDS_pred_1-1-1",
+   "description": "Frequency, gold TDS, system 1-1-1: unsupported. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "TDS",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "1-1-1",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 1,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "unsupported"
+     }
+    ]
+   }
+  },
+  {
+   "id": "FQ_gold_TDS_pred_TDS",
+   "description": "Frequency, gold TDS, system TDS: correct. A coarser prediction is supported by the source; a finer one adds schedule detail the source does not state.",
+   "tau": 0.5,
+   "matching": "anchor",
+   "pass2": true,
+   "strict_evidence": false,
+   "gold": [
+    {
+     "event_id": "G1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "field_values": {
+      "frequency": "TDS",
+      "dose_quantity": "1 tab"
+     },
+     "evidence_state": {
+      "identity": "clear",
+      "strength": "clear",
+      "formulation": "absent",
+      "route": "absent",
+      "dose_quantity": "clear",
+      "frequency": "clear",
+      "food_timing": "absent",
+      "duration": "absent",
+      "status": "absent"
+     },
+     "identity_locator": null
+    }
+   ],
+   "system_output": [
+    {
+     "event_id": "P1",
+     "encounter_ref": "E1",
+     "ingredients": [
+      {
+       "generic_id": "metformin",
+       "strength_value": 500,
+       "strength_unit": "mg"
+      }
+     ],
+     "identity_score": 0.9,
+     "strength_score": 0.9,
+     "fields": {
+      "frequency": {
+       "value": "TDS",
+       "score": 0.9
+      },
+      "dose_quantity": {
+       "value": "1 tab",
+       "score": 0.9
+      }
+     },
+     "abstain_fields": [],
+     "flag_review_fields": [],
+     "conflict": {
+      "present": false,
+      "fields": []
+     },
+     "identity_locator": null
+    }
+   ],
+   "expected": {
+    "N_opp": 4,
+    "A": 4,
+    "I": 0,
+    "A_opp": 4,
+    "R": 0,
+    "field_outcomes": [
+     {
+      "gold_event": "G1",
+      "field": "frequency",
+      "outcome": "correct"
+     }
+    ]
+   }
+  }
+ ],
+ "b1_agreement_fraction": [
+  {
+   "id": "A1_majority",
+   "samples": [
+    "A",
+    "A",
+    "A",
+    "B",
+    "B"
+   ],
+   "deterministic_value": "A",
+   "unparseable_marker": "UNPARSEABLE",
+   "expected": {
+    "kept_value": "A",
+    "score": 0.6,
+    "abstain": false
+   }
+  },
+  {
+   "id": "A2_tie_det_among",
+   "samples": [
+    "A",
+    "A",
+    "B",
+    "B",
+    "C"
+   ],
+   "deterministic_value": "B",
+   "unparseable_marker": "UNPARSEABLE",
+   "expected": {
+    "kept_value": "B",
+    "score": 0.4,
+    "abstain": false
+   }
+  },
+  {
+   "id": "A3_tie_det_not_among_lexicographic",
+   "samples": [
+    "A",
+    "A",
+    "B",
+    "B",
+    "C"
+   ],
+   "deterministic_value": "C",
+   "unparseable_marker": "UNPARSEABLE",
+   "expected": {
+    "kept_value": "A",
+    "score": 0.4,
+    "abstain": false
+   }
+  },
+  {
+   "id": "A4_null_majority",
+   "samples": [
+    null,
+    null,
+    null,
+    "A",
+    "A"
+   ],
+   "deterministic_value": "A",
+   "unparseable_marker": "UNPARSEABLE",
+   "expected": {
+    "kept_value": null,
+    "score": 0.6,
+    "abstain": true
+   }
+  },
+  {
+   "id": "A5_unparseable_counts_as_null",
+   "samples": [
+    null,
+    "A",
+    null,
+    "A",
+    "UNPARSEABLE"
+   ],
+   "deterministic_value": "A",
+   "unparseable_marker": "UNPARSEABLE",
+   "expected": {
+    "kept_value": null,
+    "score": 0.6,
+    "abstain": true
+   }
+  },
+  {
+   "id": "A6_tie_with_null_det_null",
+   "samples": [
+    "A",
+    "A",
+    null,
+    null,
+    "B"
+   ],
+   "deterministic_value": null,
+   "unparseable_marker": "UNPARSEABLE",
+   "expected": {
+    "kept_value": null,
+    "score": 0.4,
+    "abstain": true
+   }
+  },
+  {
+   "id": "A7_tie_with_null_det_value",
+   "samples": [
+    "A",
+    "A",
+    null,
+    null,
+    "B"
+   ],
+   "deterministic_value": "A",
+   "unparseable_marker": "UNPARSEABLE",
+   "expected": {
+    "kept_value": "A",
+    "score": 0.4,
+    "abstain": false
+   }
+  },
+  {
+   "id": "A8_tie_with_null_det_not_among",
+   "samples": [
+    "A",
+    "A",
+    null,
+    null,
+    "B"
+   ],
+   "deterministic_value": "B",
+   "unparseable_marker": "UNPARSEABLE",
+   "expected": {
+    "kept_value": null,
+    "score": 0.4,
+    "abstain": true
+   }
+  },
+  {
+   "id": "A9_unanimous",
+   "samples": [
+    "A",
+    "A",
+    "A",
+    "A",
+    "A"
+   ],
+   "deterministic_value": "A",
+   "unparseable_marker": "UNPARSEABLE",
+   "expected": {
+    "kept_value": "A",
+    "score": 1.0,
+    "abstain": false
+   }
+  }
+ ],
+ "b1_event_presence": [
+  {
+   "id": "P1_present_in_3",
+   "samples_containing_event": 3,
+   "of": 5,
+   "emitted": true
+  },
+  {
+   "id": "P2_present_in_2",
+   "samples_containing_event": 2,
+   "of": 5,
+   "emitted": false
+  },
+  {
+   "id": "P3_present_in_5",
+   "samples_containing_event": 5,
+   "of": 5,
+   "emitted": true
+  }
+ ]
+}

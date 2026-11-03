@@ -88,12 +88,15 @@ against that, and a model's own extraction error never changes the benchmark lab
 
 | # | Deliverable | Document | Status |
 |---|---|---|---|
-| 1 | IMedRecon-Bench Specification | [docs/stage0/01-benchmark-specification.md](docs/stage0/01-benchmark-specification.md) | Draft v0.3.3 |
+| 1 | IMedRecon-Bench Specification | [docs/stage0/01-benchmark-specification.md](docs/stage0/01-benchmark-specification.md) | Draft v0.3.4 |
 | 1b | Statistical design for the primary endpoint (supports Deliverable 1) | [docs/stage0/01b-statistical-design.md](docs/stage0/01b-statistical-design.md) | Draft v0.1 (amended by 1d) |
 | 1c | Evaluation protocol (supports Deliverable 1) | [docs/stage0/02-evaluation-protocol.md](docs/stage0/02-evaluation-protocol.md) | Draft v0.2 |
 | 1d | Statistical design addendum (source factors, ratio assumptions, paired interval) | [docs/stage0/01c-statistical-addendum.md](docs/stage0/01c-statistical-addendum.md) | Draft v0.2 |
 | 1e | Adversarial scorer fixtures | [docs/stage0/02b-scorer-fixtures.md](docs/stage0/02b-scorer-fixtures.md) | Draft v0.2 |
 | 1f | E17 decision note (evidence locators and matching; undecided) | [docs/stage0/02c-e17-decision-note.md](docs/stage0/02c-e17-decision-note.md) | Draft v0.1 |
+| 1g | Statistical review package (S1, S2, S11, S12, S13; for external review) | [docs/stage0/01d-statistical-review-package.md](docs/stage0/01d-statistical-review-package.md) | Draft v0.1 |
+| 1h | Scorer contract for independent implementation | [docs/stage0/02d-scorer-contract.md](docs/stage0/02d-scorer-contract.md) | Draft v0.1 |
+| 1i | Owner decision register | [docs/stage0/02e-owner-decision-register.md](docs/stage0/02e-owner-decision-register.md) | Draft v0.1 |
 | 2 | Literature and Baseline Audit | `docs/stage0/03-literature-baseline-audit.md` | Not started |
 | 3 | Technical Architecture and Experimental Blueprint | `docs/stage0/04-architecture-blueprint.md` | Not started |
 

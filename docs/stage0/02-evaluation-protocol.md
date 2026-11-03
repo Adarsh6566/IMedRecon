@@ -1,6 +1,6 @@
 # Evaluation Protocol — IMedRecon-Bench
 
-**Status:** Draft v0.2 of the protocol (accompanies benchmark specification Draft v0.3.1). Nothing is frozen.
+**Status:** Draft v0.2 of the protocol (accompanies benchmark specification Draft v0.3.4). Nothing is frozen.
 **Date:** 2026-11-03
 **Resolves:** specification point C7 (event matching and acceptance-score definitions).
 
