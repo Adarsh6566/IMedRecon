@@ -135,7 +135,7 @@ and biased low. Correlation: adjusts for it on average. Found: better than M1–
 patients) but still above 2.5% whenever ρ ≥ 0.02. Limitation: cannot be calibrated without a prior statement about ρ.
 
 **M6. Clopper–Pearson on effective counts, design effect from an assumed ρ_max.**
-Design effect used: DEFF = max(DEFF_hat, 1 + (m_eff − 1) ρ_max), where DEFF_hat is the linearised ratio-estimator design effect from the data (1 if no errors are observed). *(Corrected in v0.3.1: this is what the simulations computed; the v0.3 text gave only the assumed term.)* Target: θ, *conditional on the true ρ being no larger than ρ_max*. Zero errors: positive, and large (1.2% at ρ_max = 0.10
+Design effect used: DEFF = max(DEFF_hat, 1 + (m_eff − 1) ρ_max), with DEFF_hat = max(1, V_cl / V_bin) when errors are observed and 1 otherwise; the exact formulas, inputs and edge cases are in specification 10.4.2 step 2 and `01c` §2.6, and the reference code is `analysis/stats_audit/deff_reference.py`. *(Corrected in v0.3.1 and made exact in v0.3.2: this is what the simulations computed; the v0.3 text gave only the assumed term.)* Target: θ, *conditional on the true ρ being no larger than ρ_max*. Zero errors: positive, and large (1.2% at ρ_max = 0.10
 and 2.2% at ρ_max = 0.20 for 45 patients and 1,600 accepted fields). Sparse errors: behaves like a binomial bound at the
 reduced effective sample size, so it is as valid as that approximation. Correlation: valid when ρ ≤ ρ_max, anti-conservative
 when ρ exceeds it. Found: type-I error 0.0–0.2% for ρ ≤ 0.10 with ρ_max = 0.10, 2.4% at ρ = 0.20 and 11.7% at ρ = 0.40
@@ -640,7 +640,8 @@ different risk, and subtracting the two says nothing about equal-risk effort.
 
 | Situation | Claim A | Claim B for that comparator | What is reported |
 |---|---|---|---|
-| Both qualify on validation; the comparator's test category is "Target demonstrated" or "Point estimate meets target, uncertainty remains" | yes for both (the comparator at lower confidence in the second case) | **Defined**: paired difference in review rate with its interval | Interval and verdict by the rules below |
+| Both qualify on validation; **both** test categories are "Target demonstrated" | yes for both | **Primary**: paired difference in review rate with its interval | Interval and verdict by the rules below |
+| Both qualify on validation; either test category is "Point estimate meets target, uncertainty remains" | yes for the system that demonstrated it; the other has a point estimate only | **Descriptive only** (v0.3.2): equal risk is not demonstrated for both | Difference and interval shown, labelled "descriptive: not both systems demonstrated the target"; not used for the verdict in either direction |
 | Both qualify on validation; the comparator's test category is "Target missed" or "Not estimable" | proposed yes; comparator no | **Undefined at equal risk** | Comparator marked "did not hold the target on test"; any review-rate difference is shown but labelled as obtained at different risk, and is not used for the verdict |
 | Comparator has **no qualifying operating point**, estimable on validation (all bounds above 2%) | proposed yes; comparator "infeasible on validation" | **Undefined**: no equal-risk review rate exists | A feasibility contrast is reported, **not** a superiority result |
 | Comparator has no qualifying point because the evidence is insufficient (not estimable) | proposed yes; comparator "not estimable" | **Undefined** | Reported as insufficient evidence, **not** as evidence that the comparator is worse |
@@ -660,10 +661,10 @@ Hypothesis verdicts:
 
 | Verdict | Condition |
 |---|---|
-| **Supported (feasibility and superiority)** | The proposed system qualifies and its test category is "Target demonstrated"; **and** for B0 and for B1-local, Claim B is defined and the paired interval for the review-rate difference lies entirely below zero |
-| **Partially supported: feasibility only** | The proposed system qualifies and is "Target demonstrated"; for at least one comparator Claim B is undefined because it does not qualify; and for every comparator for which it is defined, the paired interval lies entirely below zero. The report states which comparators were not comparable |
+| **Supported (feasibility and superiority)** | The proposed system qualifies and its test category is "Target demonstrated"; **and** for B0 and for B1-local, Claim B is a primary comparison and the paired interval for the review-rate difference lies entirely below zero |
+| **Partially supported: feasibility only** | The proposed system qualifies and is "Target demonstrated"; for at least one comparator Claim B is not a primary comparison (undefined, or descriptive only); and for every comparator for which it is a primary comparison, the paired interval lies entirely below zero. The report states which comparators were not comparable |
 | **Inconclusive** | Proposed system's category is "Point estimate meets target, uncertainty remains" or "Not estimable"; or a paired interval includes zero |
-| **Not supported** | Proposed system has no qualifying point; or its test category is "Target missed"; or a comparator that meets the target has a significantly lower review rate |
+| **Not supported** | Proposed system has no qualifying point; or its test category is "Target missed"; or a comparator for which Claim B is a primary comparison has a significantly lower review rate |
 
 "Supported" and "Partially supported" are both statements about the primary hypothesis, but only the first claims that the
 proposed system needs less review than both baselines at equal risk. Losing to B1-local remains a valid result.

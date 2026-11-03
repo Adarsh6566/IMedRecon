@@ -258,13 +258,21 @@ the instruction to leave unstated fields null, and the accounting of §6.
 
 Matching is done by the scorer, not by the systems. It is deterministic, one-to-one, and identical for every system.
 
-**Design principle (changed in v0.2 of the protocol).** The matching must not reward a system for being right. v0.1
-chose the assignment that maximised the number of agreeing scored fields, which makes the matching a function of the very
-outcomes being scored: a system could output several variants of one event and be credited with the one closest to gold.
-The rules below use, in order of preference, (1) the ingredient set, (2) evidence locators (independent of any value), and
-(3) a single declared value-assisted comparison, only where nothing else separates the candidates. The order in which a
-system's events claim gold events is fixed by the system's own scores, never by gold. Every value-assisted match is counted
-and reported (§9.2).
+**Design principle (v0.2, tightened in v0.3.2).** The matching must not reward a system for being right. v0.1 chose the
+assignment that maximised the number of agreeing scored fields; v0.2 kept strength agreement and a two-agreeing-fields test
+as fallbacks. Both make the matching a function of the outcomes being scored. From v0.3.2 the **primary** matching uses
+only (1) the ingredient set, which defines which medication an event is about, and (2) **independent evidence anchors**:
+the evidence locators of S§1.3 (image boxes, audio spans, history `record_id` and column), which say where in the source
+a system read an event and do not depend on whether the value it read is right. If neither settles which gold event an
+output belongs to, **the output is left unmatched**: it is surplus, and the gold event it might have matched is missed. No
+scored field other than the ingredient set is consulted. The earlier value-assisted rules survive only as a sensitivity
+analysis (§4.10). The order in which a system's events claim gold events is fixed by the system's own scores, never by gold.
+
+The cost is stated openly: a system that provides no locators (`provides_evidence = false`) cannot be matched when an
+encounter holds two or more gold events with the same ingredient set (for example the same drug at two strengths), and
+cannot have an identity misread registered as `misrecognised`. Those events appear as `unanchored_unmatched` (§9.2), and the
+value-assisted sensitivity analysis shows how much the headline depends on them. Registering locators is therefore
+expected of every system (E17).
 
 ### 4.1 Gold events
 
@@ -298,58 +306,52 @@ required for compatibility. They are scored as fields.
   side. A predicted event that names a composition for an unmapped brand is incompatible, and its identity is
   `unsupported` if matched in pass 2.
 
-**Assignment inside a class of compatible events.** Let C be the set of predicted events and G the set of gold events of
-one (patient, `encounter_ref`, ingredient set).
+**Assignment inside a class of compatible events.** Let C be the predicted events and G the gold events of one
+(patient, `encounter_ref`, ingredient set). Predicted events claim gold events one at a time in **claim order**: descending
+*event rank score* (the **minimum** `score` over the event's non-null fields, from the system's own output; a minimum rather
+than a mean so that the order is unchanged by any monotone recalibration applied to every score of the system, §4.9 G8),
+ties broken by the SHA-256 of the event's canonical serialisation with `event_id` and `mention_ids` removed (`event_id` is
+never used, because the system chooses it).
 
-1. If |C| = 1 and |G| = 1, they are matched. No field value is used.
-2. Otherwise predicted events claim gold events one at a time, in **claim order**: descending *event rank score* (the **minimum**
-   `score` over the event's non-null fields, computed from the system's own output; a minimum rather than a mean so that
-   the order is unchanged by any monotone recalibration applied to every score of the system, §4.9 G8), ties broken by the SHA-256
-   of the event's canonical serialisation with `event_id` and `mention_ids` removed. `event_id` is never used, because
-   the system chooses it.
-3. Each claiming event takes the still-unclaimed gold event that is best by the following key, compared lexicographically:
-   (a) evidence-locator overlap: the largest IoU or temporal overlap between any locator of the predicted event and the
-   gold locators of the gold event, if the system provides locators; (b) **strength agreement**, a boolean: every
-   ingredient strength equal after §4.8 normalisation (this is the only field value used, and it is used only here and
-   only to separate gold events that share an ingredient set); (c) gold event order (the generator's canonical order).
-4. Predicted events left without a gold event in the class are unmatched (surplus, §4.6). Gold events left unclaimed are
-   missed.
-5. If strength agreement (b) decided at least one claim in a class (the free gold events differed in strength agreement and
-   not in locator overlap), **every match in that class** is **value-assisted**, including the last one, which is forced by
-   elimination. The count is reported per system in `value_assisted_matches`. Matches decided by rule 1, by (a), or by (c)
-   alone are not.
+1. **|G| = 1.** Only one gold event can be meant, so no anchor is needed: the first claimer in claim order takes it, and
+   every other event of C is surplus. No field value is used.
+2. **|G| > 1.** Which gold event is meant must be decided by an anchor. A claiming event takes the still-unclaimed gold
+   event with the greatest **anchor overlap**, provided that overlap reaches the threshold of S§1.3 (IoU ≥ 0.5 for boxes,
+   ≥ 0.5 s for audio, equal `record_id` and column for history). Overlap is measured between the locators of the
+   predicted event and the gold locators of the gold event, taking the largest over the fields the two share. Exact ties
+   between gold events are broken by the generator's canonical order. **If no gold event is anchored, the claiming event is
+   unmatched** (counted in `unanchored_unmatched`); the next claimer proceeds.
+3. Predicted events left without a gold event are unmatched (surplus, §4.6). Gold events left unclaimed are missed.
 
 Consequences, which §4.9 turns into tests: a system cannot raise its score by listing several variants of an event (only
-the highest-ranked claims, the rest are surplus); the field outcomes other than `strength` play no role in the choice;
-and output order and `event_id` play no role.
+the top claimer matches when |G| = 1; when |G| > 1 each variant needs its own anchor and the best-ranked anchored one wins
+a gold event); no scored field value other than the ingredient set influences any match; and output order and `event_id`
+play no role.
+
+A locator can be wrong or deliberately misleading. A locator that overlaps a different gold event than the one the values
+describe matches the output to that other event, which is then scored on its values. This cannot help the system: the fields
+it reports are compared with the wrong event (fixtures F21 and F22).
 
 ### 4.4 Pass 2: near-identity match **[CONFIRM E1]**
 
 Pass 1 cannot register an identity error: a misread drug makes the event incompatible with its gold counterpart, so the
 identity could only be counted as a surplus event. Identity misrecognition (look-alike and sound-alike brands) is a core
-case, so a second pass pairs leftovers:
+case, so a second pass pairs leftovers **by anchor only**:
 
 - Within the same (patient, `encounter_ref`) group, take the predicted and gold events that remain unmatched after pass 1.
-- A pair is eligible by the first applicable test: (i) the system provides locators, and the predicted event's identity
-  locator overlaps the gold event's identity locator (IoU ≥ 0.5, or ≥ 0.5 s for audio); or (ii) otherwise, they agree on
-  **at least 2** of `strength` (all ingredients), `formulation`, `dose_quantity`, `frequency`, `duration`, `food_timing`,
-  `route`. Test (ii) is value-assisted and is counted in `value_assisted_matches`.
+- A pair is eligible iff the predicted event's **identity locator** overlaps the gold event's identity locator at the
+  threshold of S§1.3. A system without locators has no eligible pair: its misread events stay surplus and the gold events
+  missed. No field value is used.
 - **Nested ingredient sets are never eligible.** If the predicted ingredient set is a proper subset or superset of the gold
   set (a combination split into singles, or singles merged into a combination), the pair is not a misread identity and is
-  left unmatched (`split_combination`, `merged_combination`). Without this exclusion a single ingredient with the same
-  frequency and dose would be paired with a combination and be scored as an identity error.
-- In test (ii), `strength` agreement compares the sorted list of (normalised value, unit class) of the two events, **ignoring
-  generic ids**, because the identities differ by hypothesis. Elsewhere strengths are compared per ingredient.
-- Eligible pairs are assigned in the claim order of §4.3 (rule 2), each taking the eligible gold event with the greatest
-  locator overlap, then the largest number of agreeing fields, then the generator's order.
+  left unmatched (`split_combination`, `merged_combination`).
+- Eligible pairs are assigned in the claim order of §4.3, each taking the eligible gold event with the greatest overlap,
+  then the generator's order.
 - A pass-2 match scores its `identity` field as `misrecognised` (or `unsupported`, §5.3).
 - **Identity dominance (E15).** For an event whose identity outcome is `misrecognised` or `unsupported`, every field of
   the event that is auto-accepted is counted as an *incorrect accepted field*, whatever its own outcome. Reason: a correct
-  dose attached to the wrong drug is a wrong fact in the record. As a consequence pass 2 changes how errors are labelled
-  and which opportunities count as accepted, but it cannot lower the incorrect-acceptance count of a system.
-
-The value 2 is a proposal. The effect of switching pass 2 off, of raising the threshold to 3, and of locator-only matching
-is reported as a sensitivity analysis (§9.3), not hidden.
+  dose attached to the wrong drug is a wrong fact in the record. Pass 2 therefore changes how errors are labelled and
+  which opportunities count as accepted, but it cannot lower the incorrect-acceptance count of a system.
 
 ### 4.5 Duplicate handling
 
@@ -379,10 +381,27 @@ fields of the events. It is not used for matching in §4.3–§4.4, which is per
 | `strength` | Per ingredient, numeric value and unit equal after conversion to a base unit by exact mass-unit arithmetic ((c) above). `IU` and `%` are compared only within the same unit. Concentrations `mg/ml` and `mg/5ml` are compared only within the same unit. No conversion between mass, volume and concentration units |
 | `formulation`, `route`, `food_timing`, `status` | Enum equality |
 | `dose_quantity` | Numeric value and unit equal. No conversion between `tab`, `ml`, `drop` |
-| `frequency` | Equal normalised structure per S§1.2. Equivalences only from that table. A frequency stated without slots (e.g. `BD`) is compatible with any slot pattern having the same count **in both directions** **[CONFIRM E4]** |
+| `frequency` | **Directional** (v0.3.2), see the rule below. Equivalences only from the S§1.2 table |
 | `duration` | Numeric value and unit equal; `week` ↔ `day` by arithmetic; `month` is compared only with `month` **[CONFIRM E5]** |
 
 Numeric strings are compared as decimals (`.5` = `0.5` = `0.50`).
+
+**Frequency granularity is directional** **[CONFIRM E4]**. Let *G* be the intended (gold) frequency and *P* the predicted
+one. The *count* is the number of doses per day implied by the notation (`BD` = 2, `TDS` = 3, `1-0-1` = 2, `1-1-1` = 3); the
+*details* are the slots, `interval_hours`, `prn`, `stat` and `days_of_week` that a notation states (S§1.2).
+
+| Relation | Condition | Outcome |
+|---|---|---|
+| exact | Same count and same details | `correct` |
+| coarser | Same count; *P* states fewer details than *G* and every detail it states agrees (`BD` for gold `1-0-1`) | `correct`, counted in the diagnostic `frequency_coarser`: everything *P* asserts is supported |
+| finer | Same count; *P* states a detail that *G* does not state (`1-0-1` for gold `BD`) | `unsupported`: it adds schedule detail the source does not support, so it is an incorrect acceptance if accepted, even though the count is right |
+| mismatch | Different count, or both state the same kind of detail and the details differ (`1-1-0` against `1-0-1`) | `misrecognised` |
+
+When the mentions of one reconciled event state the same frequency at different granularity (a prescription `1-0-1` and a
+dictation `BD`), the intended value of the event is the **finest** consistent one, `1-0-1`, because the source supports that
+detail. A coarser prediction is then `correct`; a prediction finer than the finest stated is `unsupported`. The matrix of
+fixtures `FQ_*` covers `BD`, `1-0-1`, `1-1-0`, `1-1-1` and `TDS` in both directions (25 cases). Only counts and slot patterns are
+implemented in the reference scorer; the rule for `interval_hours`, `prn`, `stat` and `days_of_week` is stated but not tested.
 
 ---
 
@@ -406,15 +425,27 @@ The matching and scoring rules must satisfy the following. Each is a test in the
 **"Not better" is a statement about information-free changes.** An addition whose scores are unrelated to correctness can
 lower the review rate, because accepting more fields covers more opportunities, but only by raising the incorrect-acceptance
 rate. It must never lower both. The deterministic fixtures F04, F05, F07, F13, F14, F18 and the metamorphic tests G1–G9 check
-this on constructed cases. A random search (`analysis/scorer_fixtures/fuzz_gaming.py`, `02b-scorer-fixtures.md` §4) checks it
-in aggregate: over 18,617 random cases with uninformative additions, pooled IAR rose from 5.1% to 56.7% for hedging, 38.7%
-for duplicating and 34.4% for splitting. In 385, 105 and 492 individual cases the transformed output lowered both rates,
-by chance, because some uninformed guesses were right; the property is about expectation, not about every single
-output. Failing a requirement is a defect in the protocol, to be corrected before any system is run.
-G5 has one residual exposure, stated openly: strength agreement (§4.3 rule 3b) is value-assisted, so within a class of
-gold events that share an ingredient set, a system that lists both strengths can be matched correctly by the strength it
-printed. This is counted by `value_assisted_matches`, and a strength-blind variant (locator or order only) is part of the
-sensitivity analysis (§9.3).
+this on constructed cases, including hedges that copy a locator. A random search (`analysis/scorer_fixtures/fuzz_gaming.py`, `02b-scorer-fixtures.md` §4) checks it
+in aggregate: over 18642 valid random cases with uninformative additions (20,000 draws, seed 1), pooled IAR rose from 10.3% to 60.9% for hedging, 43.7% for duplicating and 39.2% for splitting, and the transformed output lowered both rates in 347, 0 and 0 cases respectively (by chance, for hedging). The property is about expectation, not about every single output. Failing a requirement is a defect in the protocol, to be corrected before any system is run.
+
+G5 has no residual value-assisted exposure in the primary matching. The exposure sits in the sensitivity variant of §4.10,
+where strength agreement lets a system that lists several strengths be matched correctly by the strength it printed; that
+is why the variant is never used for decisions.
+
+### 4.10 Value-assisted matching: sensitivity analysis only
+
+The v0.2 rules are kept as a named variant, **value-assisted matching**, reported next to the primary result and never
+used for a threshold, a category or the verdict:
+
+- inside a class with |G| > 1, a claiming event with no anchor takes the free gold event by (a) anchor overlap if any, then
+  (b) agreement of every ingredient strength after §4.8 normalisation, then (c) the generator's order;
+- in pass 2, an unanchored pair is eligible if it agrees on at least 2 of `strength` (sorted value and unit class, ignoring
+  generic ids), `formulation`, `dose_quantity`, `frequency` (exact, coarser or finer in the sense of §4.8), `duration`,
+  `food_timing`, `route`; assignment by agreeing fields, then the generator's order. Nested ingredient sets stay excluded.
+
+Every match made by (b) or by the two-field test is counted in `value_assisted_matches`. This variant uses scored values to
+choose pairs, so a system can profit from it by listing several strengths or variants; it is shown only so that a reader
+can see how much of a result depends on unanchored events.
 
 ---
 
@@ -435,6 +466,7 @@ For a field of a matched event, let *recoverable* mean evidence state `clear` or
 |---|---|---|
 | recoverable | value equal to the intended value | `correct` |
 | recoverable | value different from the intended value | `misrecognised` |
+| recoverable | `frequency` only: same count as the intended value but with schedule details the source does not state (§4.8) | `unsupported` |
 | recoverable | abstain, or no value | `missed_extraction` |
 | `destroyed` | value (equal or not) | `unsupported` |
 | `destroyed` | abstain, or no value | `correct_abstention` |
@@ -586,7 +618,7 @@ category will usually be "not estimable"; the point estimates and sizes are stil
 | Operating points | Each system | Registered score, threshold grid size, qualification result on validation (qualifying / infeasible on validation / not estimable on validation), locked τ\*, lock hash |
 | Primary endpoint, main test | Each system × (pooled, S-P, S-H) | Patients, encounters, `N_opp`, `A`, `I`, `A_opp`, coverage, review rate, IAR, bound, category, severity-weighted IAR and review rate, `R_unavoidable`, `R_unnecessary` |
 | Transfer | Each system × S-T | The same columns |
-| Paired comparisons | Proposed vs B0, proposed vs B1-local | Defined / undefined (S§10.8), difference in review rate and its interval |
+| Paired comparisons | Proposed vs B0, proposed vs B1-local | Primary / descriptive only / undefined (S§10.8), difference in review rate and its interval |
 | Relationship | Each system that emits pairs × (pooled, S-P, S-H, S-T) | Macro-F1, suppressed-conflict, false-conflict, false-certainty, deferral |
 | Calibration | Each system | ECE, Brier by field type and stratum |
 | Hosted reference | B1-hosted and the proposed system on the S-P test subset | The primary-endpoint columns |
@@ -594,13 +626,13 @@ category will usually be "not estimable"; the point estimates and sizes are stil
 
 ### 9.2 Diagnostics
 
-`unparseable_output_rate`, `unstable_event_dropped`, `value_assisted_matches`, `duplicate_unmerged`, `split_combination`, `merged_combination`, `self_made_conflict`,
+`unparseable_output_rate`, `unstable_event_dropped`, `value_assisted_matches` (sensitivity variant), `unanchored_unmatched`, `duplicate_unmerged`, `split_combination`, `merged_combination`, `self_made_conflict`,
 `masked_conflict`, evidence-not-provided share, per-corruption-level (L0–L3) breakdown, seen vs unseen templates and
 brands, language mix.
 
 ### 9.3 Sensitivity analyses (required, descriptive)
 
-1. Pass-2 matching off; pass-2 threshold 3 instead of 2; locator-only matching; strength-blind matching (§4.3, §4.4, §4.9).
+1. Pass-2 matching off; value-assisted matching (§4.10) in place of the primary rules.
 2. B1-local secondary score (§3.4).
 3. History-mediated inputs against gold-history inputs (§1.1), to separate the effect of reconciliation from the effect of
    noisy history.
@@ -614,10 +646,10 @@ brands, language mix.
 
 | # | Item | Where | Proposed value |
 |---|---|---|---|
-| E1 | Pass-2 near-identity matching | §4.4 | On, with ≥ 2 agreeing fields. Without it identity misrecognition cannot be scored as `misrecognised` |
+| E1 | Pass-2 near-identity matching | §4.4 | On, by identity-locator anchor only (v0.3.2). Without it, or without locators, identity misrecognition cannot be scored as `misrecognised` |
 | E2 | Cross-encounter information only through the history record; evaluation pairs restricted accordingly | §1.1, §6.1 | As written |
 | E3 | Outputs on unstated fields are `unsupported`; no default values | §2 | As written; identical instruction for all prompt-based systems |
-| E4 | Frequency without slots compatible with any slot pattern of equal count, in both directions | §4.8 | As written |
+| E4 | Frequency granularity is directional: a coarser prediction is `correct`, a finer one is `unsupported` | §4.8 | As written (v0.3.2); replaces the two-way compatibility of v0.1 |
 | E5 | Duration arithmetic: week ↔ day only | §4.8 | As written; months not converted |
 | E6 | B0 merge rule | §3.3 | Exact canonical key; highest-score value; no conflict flag |
 | E7 | B1-local primary score | §3.4 | Agreement fraction over n = 5 samples, with the edge-case rules of §3.4 and a token-probability tie-break. E7a: events in fewer than 3 of 5 samples are dropped |
@@ -630,7 +662,7 @@ brands, language mix.
 | E14 | Disputed, unresolved, UNMAPPED and unobservable fields count as incorrect when auto-accepted; only the differing fields of a contradiction are disputed | §5.3 | As written (extends C8) |
 | E15 | Identity dominance: accepted fields of an event with a wrong identity are incorrect | §4.4 | As written |
 | E16 | Evidence locators do not affect `correct`; support is a separate measure with a strict sensitivity variant | §2.2 | As written |
-| E17 | Matching uses ingredient set, then locators, then strength agreement only; claim order from the system's own scores; no gold-optimal assignment | §4.3 | As written |
+| E17 | Primary matching uses the ingredient set and evidence-locator anchors only; unanchored ambiguous events stay unmatched; value-assisted matching is a sensitivity analysis; every system is expected to register locators | §4.3, §4.10 | As written (v0.3.2). The consequence for systems without locators is stated in §4 |
 
 Deliberately **not** decided here: any clinical equivalence beyond the four closed sources of the introduction, severity
 weights beyond S§10.6, and the statistical bounds (see `01b-statistical-design.md`).

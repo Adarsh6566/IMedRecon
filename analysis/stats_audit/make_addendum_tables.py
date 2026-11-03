@@ -22,7 +22,7 @@ for r in rows:
 out.append("")
 # ---- ratio ----
 rows = list(csv.DictReader(open(R + "addendum_ratio.csv")))
-out.append("### T2. Coverage of the design-effect bound when accepted counts depend on error propensity (population IAR about 2%, 2,000 runs)\n")
+out.append("### T2. Coverage of the design-effect bound when accepted counts depend on error propensity (population IAR 2.00% in every row, 2,000 runs)\n")
 out.append("gamma > 0: error-prone patients have fewer accepted fields (what confidence thresholding usually does); gamma < 0: more. "
            "`m_eff` is the mean realised sum(m^2)/sum(m). Coverage = P(bound >= true IAR); nominal 97.5%.\n")
 out.append("| Patients | patient rho | gamma | true IAR | m_eff | rho_max = rho or next above | independent-field CP |")
@@ -33,6 +33,7 @@ for r in rows:
 for (P, rho, g), d in by.items():
     rmax = next(k for k in ("0.05", "0.1", "0.2") if float(k) >= float(rho))
     a = d[rmax]
+    assert a["at_2pct"] == "True", f"row not at 2%: {P} {rho} {g} {a['true_theta']}"  # v0.3.2: only nominal-2% rows are tabulated
     out.append(f"| {P} | {rho} | {g} | {float(a['true_theta']) * 100:.2f}% | {a['m_eff']} | {pct(a['coverage'])} (rho_max {rmax}) | {pct(d['indep']['coverage'])} |")
 out.append("")
 # ---- paired ----

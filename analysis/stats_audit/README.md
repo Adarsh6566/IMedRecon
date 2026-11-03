@@ -16,7 +16,8 @@ arguments reproduces the numbers. Run from this folder.
 | `sim_sizing.py` | How many patients are needed for a given power, with an oracle design effect | `results/sizing.csv` | `python sim_sizing.py 2000` |
 | `zero_error.py` | Bounds produced when no error is observed | `results/zero_error.txt` | seconds |
 | `make_tables.py` | Builds `results/tables.md` (the tables quoted in the design document) | `results/tables.md` | seconds |
-| `sim_addendum.py` | v0.3.1: `source` (fixed vs random voice effect), `ratio` (accepted count tied to error propensity), `paired` (coverage of paired review-rate intervals) | `results/addendum_{source,ratio,paired}.csv` | `python sim_addendum.py source 4000 results/addendum_source.csv` (seconds); `ratio 2000` (about 1 min); `paired 500` (several minutes) |
+| `sim_addendum.py` | v0.3.1: `source` (fixed vs random voice effect), `ratio` (accepted count tied to error propensity), `paired` (coverage of paired review-rate intervals) | `results/addendum_{source,ratio,paired}.csv` | `python sim_addendum.py source 4000 results/addendum_source.csv` (seconds); `ratio 2000` (about 1 min; v0.3.2 recalibrated every row to a 2.00% population IAR); `paired 500` (several minutes) |
+| `deff_reference.py`, `tests_deff.py` | v0.3.2: exact one-dataset implementation of the IAR bound (spec 10.4.2 step 2) and 8 checks, including agreement with `common.ucb_cp_deff_assumed` on 10,800 random datasets | stdout | `python tests_deff.py` (seconds) |
 | `make_addendum_tables.py` | Builds `results/addendum_tables.md` (the tables quoted in `01c-statistical-addendum.md`) | `results/addendum_tables.md` | seconds |
 
 Notes

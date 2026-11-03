@@ -43,14 +43,31 @@ def freq_parts(f):
     return (table[f], None) if f in table else (f, None)
 
 
+def freq_relation(gold, pred):
+    """Directional comparison of a predicted frequency with the gold (intended) frequency (protocol 4.8).
+    'exact'   same count and same slots (or neither has slots)
+    'coarser' same count, the prediction omits slots the gold states: everything it says is supported
+    'finer'   same count, the prediction adds slots the gold does not state: unsupported detail
+    'mismatch' different count, or different slots when both state slots
+    """
+    pg, pp = freq_parts(gold), freq_parts(pred)
+    if pg[0] != pp[0]:
+        return "mismatch"
+    if pg[1] == pp[1]:
+        return "exact"
+    if pg[1] is not None and pp[1] is None:
+        return "coarser"
+    if pg[1] is None and pp[1] is not None:
+        return "finer"
+    return "mismatch"
+
+
 def values_equal(field, a, b):
+    """Symmetric compatibility, used only by the value-assisted sensitivity variant. a = system, b = gold."""
     if a is None or b is None:
         return a is b
     if field == "frequency":
-        pa, pb = freq_parts(a), freq_parts(b)
-        if pa[0] != pb[0]:
-            return False
-        return pa[1] is None or pb[1] is None or pa[1] == pb[1]
+        return freq_relation(b, a) in ("exact", "coarser", "finer")
     return a == b
 
 
@@ -137,8 +154,9 @@ def agree_fields(ev, g, fields):
     return n
 
 
-def match(gold, pred, use_pass2=True, strength_blind=False):
-    """Return (pairs [(pred_idx, gold_idx, kind)], value_assisted_count)."""
+def match_va(gold, pred, use_pass2=True, strength_blind=False):
+    """VALUE-ASSISTED matching (the v0.2 rules, protocol 4.10): sensitivity analysis only.
+    Return (pairs [(pred_idx, gold_idx, kind)], value_assisted_count)."""
     pairs, used_g, used_p, va = [], set(), set(), 0
     groups = defaultdict(lambda: ([], []))
     for i, g in enumerate(gold):
@@ -198,11 +216,69 @@ def match(gold, pred, use_pass2=True, strength_blind=False):
     return pairs, va
 
 
-def score(gold, pred, tau=0.5, use_pass2=True, strict_evidence=False, strength_blind=False):
-    pairs, va = match(gold, pred, use_pass2, strength_blind)
+ANCHOR = 0.5
+
+
+def claim_order(pred, idxs):
+    return sorted(idxs, key=lambda j: (-rank_score(pred[j]), canon_hash(pred[j])))
+
+
+def match(gold, pred, use_pass2=True):
+    """PRIMARY matching (protocol 4.3, 4.4, v0.3.2): ingredient set and evidence-locator anchors only.
+    Returns (pairs, value_assisted_count (always 0), unanchored_count)."""
+    pairs, used_g, used_p, unanchored = [], set(), set(), 0
+    groups = defaultdict(lambda: ([], []))
+    for i, g in enumerate(gold):
+        groups[(g["enc"], ing_set(g["ing"]))][1].append(i)
+    for j, p in enumerate(pred):
+        groups[(p["enc"], ing_set(p["ing"]))][0].append(j)
+    for (enc, key), (ps, gs) in groups.items():
+        if not gs or not ps:
+            continue
+        for j in claim_order(pred, ps):
+            free = [i for i in gs if i not in used_g]
+            if not free:
+                break
+            if len(gs) == 1:  # only one gold event can be meant: no anchor needed
+                best = free[0]
+            else:
+                ov = {i: iou(pred[j].get("loc"), gold[i].get("loc")) for i in free}
+                ok = [i for i in free if ov[i] >= ANCHOR]
+                if not ok:
+                    unanchored += 1
+                    continue
+                best = max(ok, key=lambda i: (ov[i], -i))
+            pairs.append((j, best, "pass1"))
+            used_p.add(j); used_g.add(best)
+    if use_pass2:
+        left_p = [j for j in range(len(pred)) if j not in used_p]
+        for j in claim_order(pred, left_p):
+            cands = []
+            for i in range(len(gold)):
+                if i in used_g or gold[i]["enc"] != pred[j]["enc"]:
+                    continue
+                a_set, b_set = ing_set(pred[j]["ing"]), ing_set(gold[i]["ing"])
+                if a_set < b_set or b_set < a_set:
+                    continue
+                lo = iou(pred[j].get("loc"), gold[i].get("loc"))
+                if lo >= ANCHOR:
+                    cands.append((lo, -i, i))
+            if cands:
+                i = max(cands)[2]
+                pairs.append((j, i, "pass2"))
+                used_p.add(j); used_g.add(i)
+    return pairs, 0, unanchored
+
+
+def score(gold, pred, tau=0.5, use_pass2=True, strict_evidence=False, strength_blind=False, matching="anchor"):
+    if matching == "anchor":
+        pairs, va, unanchored = match(gold, pred, use_pass2)
+    else:
+        pairs, va = match_va(gold, pred, use_pass2, strength_blind)
+        unanchored = 0
     pm = {j: (i, kind) for j, i, kind in pairs}
     gm = {i: j for j, i, kind in pairs}
-    res = dict(N_opp=0, A=0, I=0, A_opp=0, R=0, R_dispute=0, value_assisted=va, surplus=0, missed=0,
+    res = dict(N_opp=0, A=0, I=0, A_opp=0, R=0, R_dispute=0, value_assisted=va, unanchored=unanchored, surplus=0, missed=0,
                outcomes={}, matches=sorted((pred[j]["id"], gold[i]["id"], kind) for j, i, kind in pairs),
                diag=defaultdict(int))
     # surplus predicted events
@@ -276,9 +352,16 @@ def score(gold, pred, tau=0.5, use_pass2=True, strict_evidence=False, strength_b
                     ok = (sys_value(p, f) == gold_value(g, f)) if same_id else (strength_vals(p["ing"]) == strength_vals(g["ing"]))
                 elif f == "identity":
                     ok = sys_value(p, f) == gold_value(g, f)
+                elif f == "frequency":
+                    rel = freq_relation(gold_value(g, f), sys_value(p, f))
+                    ok = rel in ("exact", "coarser")
+                    if rel == "coarser":
+                        res["diag"]["frequency_coarser"] += 1
                 else:
                     ok = values_equal(f, sys_value(p, f), gold_value(g, f))
                 out = "correct" if ok else "misrecognised"
+                if f == "frequency" and rel == "finer":
+                    out = "unsupported"  # adds schedule detail the source does not state
                 if ok and strict_evidence and not (p.get("loc") and g.get("loc") and iou(p["loc"], g["loc"]) >= 0.5):
                     out = "unsupported"  # strict variant: a correct but unlocated or unsupported field
             res["outcomes"][(g["id"], f)] = out

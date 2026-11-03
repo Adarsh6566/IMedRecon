@@ -19,7 +19,7 @@
 | 0.05 | 0.05 | 0.5 | 97.4% | 92.0% |
 | 0.05 | 0.05 | 1.0 | 97.5% | 81.7% |
 
-### T2. Coverage of the design-effect bound when accepted counts depend on error propensity (population IAR about 2%, 2,000 runs)
+### T2. Coverage of the design-effect bound when accepted counts depend on error propensity (population IAR 2.00% in every row, 2,000 runs)
 
 gamma > 0: error-prone patients have fewer accepted fields (what confidence thresholding usually does); gamma < 0: more. `m_eff` is the mean realised sum(m^2)/sum(m). Coverage = P(bound >= true IAR); nominal 97.5%.
 
@@ -30,8 +30,8 @@ gamma > 0: error-prone patients have fewer accepted fields (what confidence thre
 | 45 | 0.02 | 1.0 | 2.00% | 66.0 | 100.0% (rho_max 0.05) | 95.2% |
 | 45 | 0.05 | -1.0 | 2.00% | 188.9 | 97.9% (rho_max 0.05) | 63.3% |
 | 45 | 0.05 | 0.0 | 2.00% | 41.0 | 98.9% (rho_max 0.05) | 87.5% |
-| 45 | 0.05 | 1.0 | 2.00% | 66.4 | 100.0% (rho_max 0.05) | 94.7% |
-| 45 | 0.1 | -1.0 | 2.24% | 236.9 | 90.1% (rho_max 0.1) | 44.7% |
+| 45 | 0.05 | 1.0 | 2.00% | 66.4 | 100.0% (rho_max 0.05) | 94.3% |
+| 45 | 0.1 | -1.0 | 2.00% | 239.6 | 88.3% (rho_max 0.1) | 41.9% |
 | 45 | 0.1 | 0.0 | 2.00% | 41.0 | 99.5% (rho_max 0.1) | 79.5% |
 | 45 | 0.1 | 1.0 | 2.00% | 63.9 | 100.0% (rho_max 0.1) | 93.3% |
 | 75 | 0.02 | -1.0 | 2.00% | 112.8 | 99.8% (rho_max 0.05) | 85.4% |
@@ -39,8 +39,8 @@ gamma > 0: error-prone patients have fewer accepted fields (what confidence thre
 | 75 | 0.02 | 1.0 | 2.00% | 66.1 | 100.0% (rho_max 0.05) | 94.8% |
 | 75 | 0.05 | -1.0 | 2.00% | 187.7 | 99.0% (rho_max 0.05) | 64.5% |
 | 75 | 0.05 | 0.0 | 2.00% | 41.0 | 98.8% (rho_max 0.05) | 87.9% |
-| 75 | 0.05 | 1.0 | 2.00% | 66.5 | 99.9% (rho_max 0.05) | 93.9% |
-| 75 | 0.1 | -1.0 | 2.24% | 235.8 | 95.0% (rho_max 0.1) | 47.9% |
+| 75 | 0.05 | 1.0 | 2.00% | 66.5 | 100.0% (rho_max 0.05) | 93.5% |
+| 75 | 0.1 | -1.0 | 2.00% | 239.8 | 94.5% (rho_max 0.1) | 46.9% |
 | 75 | 0.1 | 0.0 | 2.00% | 41.0 | 99.0% (rho_max 0.1) | 80.2% |
 | 75 | 0.1 | 1.0 | 2.00% | 64.1 | 100.0% (rho_max 0.1) | 92.2% |
 

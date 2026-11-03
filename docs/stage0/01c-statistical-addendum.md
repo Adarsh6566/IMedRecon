@@ -121,7 +121,7 @@ effect DEFF = 1 + (m_eff − 1) ρ, m_eff = Σm_i² / Σm_i, to a Clopper–Pear
 
 ### 2.3 Evidence
 
-### T2.Coverage of the design-effect bound when accepted counts depend on error propensity (population IAR about 2%, 2,000 runs)
+### T2.Coverage of the design-effect bound when accepted counts depend on error propensity (population IAR 2.00% in every row, 2,000 runs)
 
 gamma > 0: error-prone patients have fewer accepted fields (what confidence thresholding usually does); gamma < 0: more. `m_eff` is the mean realised sum(m^2)/sum(m). Coverage = P(bound >= true IAR); nominal 97.5%.
 
@@ -132,8 +132,8 @@ gamma > 0: error-prone patients have fewer accepted fields (what confidence thre
 | 45 | 0.02 | 1.0 | 2.00% | 66.0 | 100.0% (rho_max 0.05) | 95.2% |
 | 45 | 0.05 | -1.0 | 2.00% | 188.9 | 97.9% (rho_max 0.05) | 63.3% |
 | 45 | 0.05 | 0.0 | 2.00% | 41.0 | 98.9% (rho_max 0.05) | 87.5% |
-| 45 | 0.05 | 1.0 | 2.00% | 66.4 | 100.0% (rho_max 0.05) | 94.7% |
-| 45 | 0.1 | -1.0 | 2.24% | 236.9 | 90.1% (rho_max 0.1) | 44.7% |
+| 45 | 0.05 | 1.0 | 2.00% | 66.4 | 100.0% (rho_max 0.05) | 94.3% |
+| 45 | 0.1 | -1.0 | 2.00% | 239.6 | 88.3% (rho_max 0.1) | 41.9% |
 | 45 | 0.1 | 0.0 | 2.00% | 41.0 | 99.5% (rho_max 0.1) | 79.5% |
 | 45 | 0.1 | 1.0 | 2.00% | 63.9 | 100.0% (rho_max 0.1) | 93.3% |
 | 75 | 0.02 | -1.0 | 2.00% | 112.8 | 99.8% (rho_max 0.05) | 85.4% |
@@ -141,8 +141,8 @@ gamma > 0: error-prone patients have fewer accepted fields (what confidence thre
 | 75 | 0.02 | 1.0 | 2.00% | 66.1 | 100.0% (rho_max 0.05) | 94.8% |
 | 75 | 0.05 | -1.0 | 2.00% | 187.7 | 99.0% (rho_max 0.05) | 64.5% |
 | 75 | 0.05 | 0.0 | 2.00% | 41.0 | 98.8% (rho_max 0.05) | 87.9% |
-| 75 | 0.05 | 1.0 | 2.00% | 66.5 | 99.9% (rho_max 0.05) | 93.9% |
-| 75 | 0.1 | -1.0 | 2.24% | 235.8 | 95.0% (rho_max 0.1) | 47.9% |
+| 75 | 0.05 | 1.0 | 2.00% | 66.5 | 100.0% (rho_max 0.05) | 93.5% |
+| 75 | 0.1 | -1.0 | 2.00% | 239.8 | 94.5% (rho_max 0.1) | 46.9% |
 | 75 | 0.1 | 0.0 | 2.00% | 41.0 | 99.0% (rho_max 0.1) | 80.2% |
 | 75 | 0.1 | 1.0 | 2.00% | 64.1 | 100.0% (rho_max 0.1) | 92.2% |
 
@@ -151,11 +151,14 @@ the propensity, within a factor of 0.2 to 5 of the average):
 
 - **gamma = 0** (accepted count unrelated to propensity) and **gamma = 1** (error-prone patients have fewer accepted fields):
   coverage was 98.8–100.0% in every row where ρ ≤ ρ_max. The independent-field bound falls to 79.5–95.2%.
-- **gamma = −1** (error-prone patients have **more** accepted fields; m_eff 112–237 against 41 when unrelated): coverage was
-  97.9–99.8% at ρ = 0.02–0.05, but **90.1% (45 patients) and 95.0% (75 patients) at ρ = 0.10 with ρ_max = 0.10**, below the
+- **gamma = −1** (error-prone patients have **more** accepted fields; m_eff 112–240 against 41 when unrelated): coverage was
+  97.9–99.8% at ρ = 0.02–0.05, but **88.3% (45 patients) and 94.5% (75 patients) at ρ = 0.10 with ρ_max = 0.10**, below the
   nominal 97.5%, although ρ was not above ρ_max. The design effect from m_eff alone does not capture a strong positive
-  association between accepted count and error propensity. (For this row the population IAR is 2.24%, not 2.00%, because
-  the calibration of the propensity scale reached its clip.)
+  association between accepted count and error propensity. With ρ_max = 0.20 the 75-patient row covers 96.9%.
+  **Correction (v0.3.2):** v0.3.1 reported 90.1% and 95.0% for these two rows, but their population IAR was 2.24%, not 2%,
+  because the propensity-scale search could not reach 2% (its lower limit was too high). The rows were recalibrated and rerun
+  with the lower limit lowered; every tabulated row now has a population IAR of 2.00% (the table builder refuses a row that
+  does not).
 
 The adverse case is extreme (a fivefold range of accepted counts tied to propensity) and runs against what confidence
 thresholding normally does, but it cannot be excluded for a system whose score is poorly related to correctness.
@@ -177,6 +180,33 @@ thresholding normally does, but it cannot be excluded for a system whose score i
 S11: a bound for a ratio of totals with cluster-size-dependent propensity and a rare numerator. Candidates a statistician
 may know: a Fieller-type or likelihood-ratio interval for the ratio, a score interval for clustered binary data with
 varying cluster size, or a design-based argument that gives a coverage statement.
+
+### 2.6 Exact definition of DEFF_hat (v0.3.2)
+
+Inputs: per patient the accepted count `m_i` and the incorrect accepted count `x_i`; `ρ_max`. With P patients, `A = Σ m_i`,
+`X = Σ x_i`, `p̂ = X/A`, `m_eff = Σ m_i² / A`:
+
+```
+e_i = x_i − p̂ m_i      V_cl = P/(P−1) · Σ e_i² / A²      V_bin = p̂(1 − p̂)/A
+DEFF_hat = max(1, V_cl / V_bin)   if X > 0,   else 1
+DEFF     = max(DEFF_hat, 1 + (m_eff − 1) ρ_max)       n_eff = A/DEFF     x_eff = X/DEFF
+UCB      = Beta⁻¹(0.975; x_eff + 1, n_eff − x_eff)    (= 1 if n_eff ≤ x_eff)
+```
+
+| Situation | Behaviour |
+|---|---|
+| `A = 0` | Not estimable; no bound; IAR is undefined, never 0 |
+| `P < 2` | Not estimable (V_cl needs P − 1 > 0) |
+| `X = 0` | `DEFF_hat = 1`; the assumed term alone sets DEFF; UCB = 1 − 0.025^(1/n_eff) |
+| Sparse errors (`X` small) | `DEFF_hat` is computed but noisy; the floor usually dominates. Neither term is validated for very few errors (S13) |
+| `p̂ = 1` | `e_i = 0`, `DEFF_hat = 1`, UCB = 1 |
+| Design-time estimability | `A / (1 + (m_eff − 1) ρ_max) ≥ 183`, the assumed term only, so it needs no error counts |
+
+Agreement between documents and code: specification 10.4.2 step 2, `01b` §3 (M6) and this section state the same formulas.
+`analysis/stats_audit/deff_reference.py` implements them for one dataset; `tests_deff.py` (7 hand-computed or edge-case
+checks and one comparison) shows that the vectorised code behind every simulation (`common.ucb_cp_deff_assumed`) agrees
+with it to within 1e-6 on 10,800 random datasets (maximum difference 0). One difference of convention: for `A = 0` the
+simulation code returns a number, the specification declares the dataset not estimable; the simulations never evaluate it.
 
 ---
 
@@ -238,7 +268,7 @@ systems; the quantity is the difference of ratios of totals):
 
 The scenarios have a single clustering level, a common patient routing effect and a simple pairing structure. They do not
 cover cross-classified clustering (S1), or the case in which the two systems' operating points correspond to different
-risks (which Claim B already excludes by requiring both to meet the target). S12: an inferential statement that also
+risks (which Claim B already excludes by requiring both to demonstrate the target, v0.3.2). S12: an inferential statement that also
 reflects threshold-selection variability.
 
 ---

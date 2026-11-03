@@ -1,9 +1,9 @@
 # Deliverable 1 — IMedRecon-Bench Specification
 
-**Status:** Draft v0.3.1. Nothing is frozen. Every section must reach **Frozen** before reconciliation-engine development
+**Status:** Draft v0.3.2. Nothing is frozen. Every section must reach **Frozen** before reconciliation-engine development
 starts (see §13).
 **Date:** 2026-11-03
-**Supersedes:** Draft v0.3 (git commit `b0d4378`), Draft v0.2 (`a0ff0e6`) and Draft v0.1 (`4d127c5`), all kept in history unchanged. §15 lists
+**Supersedes:** Draft v0.3.1 (git commit `5bfa8a8`), Draft v0.3 (`b0d4378`), Draft v0.2 (`a0ff0e6`) and Draft v0.1 (`4d127c5`), all kept in history unchanged. §15 lists
 what changed and why.
 **Companion documents:** `01b-statistical-design.md` (confidence bounds, threshold selection, sample size),
 `01c-statistical-addendum.md` (source factors, ratio-of-totals assumptions, paired interval), `02-evaluation-protocol.md`
@@ -96,7 +96,8 @@ Indian prescriptions use several notations for the same schedule. All are normal
 
 Equivalences the generator uses and the scorer accepts: `OD` = once daily; `BD`/`BID` = 2/day; `TDS`/`TID` = 3/day;
 `QID` = 4/day; `HS` = night slot; `1-0-1` = morning + night; `1-1-1` = three slots; spoken Hindi "subah-shaam" =
-morning + evening; "raat ko" = night. A `BD` with no slot information matches any two-slot schedule.
+morning + evening; "raat ko" = night. Frequency granularity is **directional** in scoring (evaluation protocol §4.8): a prediction without slots (`BD`) for a
+source that states slots (`1-0-1`) is supported; a prediction that adds slots the source does not state is `unsupported`.
 
 **[VERIFY]** Hindi and Telugu frequency and food-timing phrases are reviewed by native speakers before freeze.
 
@@ -290,6 +291,9 @@ Notes:
   (`misrecognised`).
 - `unsupported` does not depend on whether a value is plausible or even equal to the intended value: if the surviving
   evidence cannot support it, it is a guess.
+- A frequency with the right count that adds schedule details the source does not state (a prediction `1-0-1` for a source that
+  says `BD`) is `unsupported` although the evidence is recoverable; a coarser prediction (`BD` for `1-0-1`) is `correct`
+  (evaluation protocol §4.8, **[CONFIRM E4]**).
 - `missed_extraction` is not an error in the incorrect-acceptance sense: it sends the field to review, so it appears in the
   review rate and in the missed-extraction rate, not in IAR. `correct_abstention` is correct behaviour and is also routed to
   review, as an unavoidable review (S§10.4.3).
@@ -698,7 +702,8 @@ Computed per §5.4 against the construction ground truth, and reported with pati
   unmerged duplicate of an event already matched) have all their fields counted as `unsupported`. Unmatched ground-truth
   events yield opportunities that are routed to review. The matching algorithm and the definition of each system's
   per-field acceptance score are specified in the evaluation protocol (`02-evaluation-protocol.md` §4–§5 and §3). Its open
-  items are E1–E17 (§14.2, C7). The matching does not use the correctness of scored fields (protocol §4); the scorer's
+  items are E1–E17 (§14.2, C7). The primary matching uses only the ingredient set and independent evidence-locator anchors, never the correctness of scored
+  fields, and leaves an output unmatched when no anchor settles it (protocol §4, **[CONFIRM E17]**); the scorer's
   behaviour under splitting, merging, duplicating and hedging is tested by fixtures (`02b-scorer-fixtures.md`).
 - **Field opportunity.** A (ground-truth event, scored field) whose `field_state` is `stated` in at least one mention of
   that event. Fields never stated are **not** opportunities, and neither are unscored schema items. Opportunities
@@ -748,8 +753,26 @@ protocol §3. A field is auto-accepted iff its score ≥ τ (and it is not flagg
    UCB  = one-sided 97.5% Clopper–Pearson upper limit for x_eff events in n_eff trials
    ```
 
-   `DEFF_hat` is the linearised ratio-estimator design effect from the data (1 when no incorrect accepted field is
-   observed). The v0.3 text omitted this term although the simulations included it; the assumed term is the floor.
+   `DEFF_hat` is computed from the per-patient counts. With P patients, `m_i` accepted and `x_i` incorrect accepted fields,
+   `A = Σ m_i`, `X = Σ x_i`, `p̂ = X / A`:
+
+   ```
+   e_i      = x_i − p̂ · m_i                                  (residual of the ratio estimator)
+   V_cl     = P/(P − 1) · Σ e_i² / A²                         (cluster-robust variance of p̂)
+   V_bin    = p̂ (1 − p̂) / A                                   (variance if fields were independent)
+   DEFF_hat = max(1, V_cl / V_bin)    if X > 0 ;   DEFF_hat = 1   if X = 0
+   ```
+
+   The upper limit is the Beta form of the Clopper–Pearson limit, so that non-integer effective counts are allowed:
+   `UCB = Beta⁻¹(0.975; x_eff + 1, n_eff − x_eff)`, and `UCB = 1` if `n_eff ≤ x_eff`. Behaviour at the edges:
+   **zero accepted fields** (`A = 0`) or **fewer than two patients**: not estimable, no bound (never 0). **Zero errors**
+   (`X = 0`): `DEFF_hat = 1`, the assumed term alone sets the design effect, and the bound is
+   `1 − 0.025^(1/n_eff)`. **Sparse errors**: `DEFF_hat` is computed as above but is noisy; the assumed floor
+   `1 + (m_eff − 1) ρ_max` usually dominates, and neither term is validated for fewer than a few errors per cluster (S13).
+   `p̂ = 1` gives `e_i = 0` and `DEFF_hat = 1`. **Estimability** (step 3) uses the assumed term only, `A / (1 + (m_eff − 1)
+   ρ_max) ≥ 183`, so it can be checked from the accepted counts alone; the bound uses the maximum. Reference implementation
+   and tests: `analysis/stats_audit/deff_reference.py`, `tests_deff.py` (agrees with the simulation code to 1e-6 on
+   thousands of random datasets). The v0.3 text omitted the `DEFF_hat` term although the simulations included it.
 
    `ρ_max` is declared in advance from a pilot (C12). The bound is valid only if the true intrapatient correlation of the
    incorrect-acceptance indicators does not exceed `ρ_max` **and** the accepted count of a patient is not strongly and
@@ -895,22 +918,25 @@ reported descriptively.
 
 - **Claim A, operating-point feasibility.** A system has a qualifying operating point on validation and, at the locked
   threshold, a test category. It is evaluated for every system separately.
-- **Claim B, review-burden superiority.** The proposed system needs less review than a comparator that **also** meets the
-  target. It is defined only for a comparator that qualifies on validation and whose test category is "Target
-  demonstrated" or "Point estimate meets target, uncertainty remains". For such a comparator it is a paired
-  patient-level difference in review rate with its 95% interval. For a comparator that does not qualify (infeasible or not
-  estimable) it is **undefined**: no paired review-rate comparison is computed, no review rate is invented for it (for
+- **Claim B, review-burden superiority.** The proposed system needs less review than a comparator that **also**
+  demonstrably meets the target. It is a **primary** comparison only if **both** systems qualify on validation **and both**
+  have the test category "Target demonstrated". The statistic is the paired patient-level difference in review rate with
+  its 95% interval (§10.7). If either system's category is "Point estimate meets target, uncertainty remains" (point
+  estimate at or below 2% but upper bound above 2%), the comparison is **descriptive only**: the difference and interval
+  are reported, labelled "descriptive: not both systems demonstrated the target", and play no part in the verdict. For a
+  comparator that does not qualify (infeasible or not estimable), or whose category is "Target missed" or "Not estimable",
+  Claim B is **undefined**: no paired review-rate comparison enters the verdict, no review rate is invented for it (for
   example by accepting nothing), and an unavailable comparison is never reported as measured superiority. The report states
-  the reason it is undefined.
+  which of the three situations (primary, descriptive only, undefined) applies to each comparator and why.
 
 **Hypothesis verdict.**
 
 | Verdict | Condition |
 |---|---|
-| **Supported (feasibility and superiority)** | The proposed system qualifies and its main-test category (S-P and S-H pooled, strata shown per §10.9) is "Target demonstrated" **[CONFIRM C2]**; and for B0 and for B1-local, Claim B is defined and the paired interval (§10.7) for the review-rate difference lies entirely below zero |
-| **Partially supported: feasibility only** | As above for the proposed system; for at least one of B0 and B1-local Claim B is undefined because that comparator does not qualify; and for each comparator for which it is defined, the interval lies entirely below zero. The report names the comparators that could not be compared and gives the validation and test numbers of both systems |
+| **Supported (feasibility and superiority)** | The proposed system qualifies and its main-test category (S-P and S-H pooled, strata shown per §10.9) is "Target demonstrated" **[CONFIRM C2]**; and for B0 and for B1-local, Claim B is a primary comparison and the paired interval (§10.7) for the review-rate difference lies entirely below zero |
+| **Partially supported: feasibility only** | As above for the proposed system; for at least one of B0 and B1-local Claim B is not a primary comparison (undefined, or descriptive only); and for each comparator for which it is a primary comparison, the interval lies entirely below zero. The report names the comparators that were not compared at primary level, says why, and gives the validation and test numbers of both systems |
 | **Inconclusive** | The proposed system's category is "Point estimate meets target, uncertainty remains" or "Not estimable"; or a paired interval includes zero |
-| **Not supported** | The proposed system has no qualifying operating point; or its test category is "Target missed"; or a comparator that meets the target has a significantly lower review rate |
+| **Not supported** | The proposed system has no qualifying operating point; or its test category is "Target missed"; or a comparator for which Claim B is a primary comparison has a significantly lower review rate. A descriptive-only comparison never decides this row, in either direction |
 
 The result "the proposed system has a qualifying operating point and B0 (or B1-local) does not" is always reportable as a
 feasibility finding in its own right. It is **not** a claim that the proposed system needs less review than that comparator.
@@ -1048,7 +1074,7 @@ regenerated.
 ### 14.2 Specification points to confirm before freeze
 
 These are choices made to make the approved decisions testable. They are not owner decisions yet and each must be
-confirmed, changed or dropped before the benchmark can be frozen. Points C1–C11 were raised in v0.2; C12–C14 in v0.3; C15 in v0.3.1.
+confirmed, changed or dropped before the benchmark can be frozen. Points C1–C11 were raised in v0.2; C12–C14 in v0.3; C15 in v0.3.1; E4 and E17 of the protocol were changed in v0.3.2.
 
 | # | Point | Where | Status and proposed value |
 |---|---|---|---|
@@ -1083,3 +1109,4 @@ threshold-selection variability, and the maximum-of-two design effect (`01c` §4
 | 0.2 | 2026-11-02 | Recorded D1, D4, D5 as decided (§14.1). **Split benchmark construction cause from system-predicted cause** (§5.2–§5.6): `recognition_error` is no longer a construction label (renamed `injected_corruption`; kept only as a predicted label); added gold scoring label, `determinable` flag, intended-consistent equivalence, and named error rates (§5.4–§5.5). **Rewrote the primary endpoint** (§10.4): review-rate denominator is required field opportunities, UCB-based threshold selection on validation, lock before test, full reporting set, explicit edge cases (zero accepted, insufficient samples). **Replaced the CI-overlap rule** with four reporting categories and a three-clause hypothesis decision (§10.8). **Made the data composition explicit** (§7.6–§7.7, §10.9): about 940 programmatic and 60 human-rendered encounters, mandatory per-stratum reporting, writer/speaker caveat. **Clarified the transfer set** (§11): independent semi-synthetic, post-lock, no real-world claim. Renamed B1 to B1-local and added B1-hosted (§10.5). Bootstrap resamples raised from 1,000 to ≥ 10,000 (§10.7). Added `formulation` to the severity table and to scored fields. Added §14.2 and new freeze-checklist items. Nothing is frozen |
 | 0.3 | 2026-11-02 | **Statistical and evaluation audit.** Withdrew the v0.2 IAR bound (the larger of an independent-field Clopper–Pearson limit and a patient-bootstrap percentile): simulation shows it certifies a truly-2% system 5–25% of the time under clustering (`01b-statistical-design.md`). Replaced §10.4.2 with a screening/confirmation structure, a design-effect Clopper–Pearson bound with a pre-declared `ρ_max`, and a derived estimability rule; withdrew the 30-patient and 99%-resample values. Quantified that the planned cohort is probably too small to certify a true IAR near 1% (C13) without choosing a remedy. Replaced the single non-qualifying-baseline rule with Claims A and B and a four-way verdict (§10.8). **Restructured §4:** evidence state (ground truth) separated from output outcome, with `correct_abstention` and `missed_extraction`; `insufficient_evidence` is no longer an output label. **§1.1/§1.4:** `surface_text` replaced by intended, rendered and observed representations, clean media never discarded. **§3.4/§10.4.1:** `UNMAPPED` identities are review-required. Symbolic corruption applies to stored reference streams only (§7.4). Validation is used for threshold screening only (§9). Added `02-evaluation-protocol.md` and `01b-statistical-design.md`. Added C12–C14; revised C1, C3, C7, C8. Nothing is frozen |
 | 0.3.1 | 2026-11-03 | **Targeted correction pass after an external review of v0.3** (no new design, no freeze). **Statistics (`01c-statistical-addendum.md`):** estimand declared fixed-factor with evidence (valid for fixed voices, not for random when voice effects are strong); the ratio-of-totals assumptions of the design-effect bound listed and tested (one adverse case falls to 90–95% coverage); the bound's text corrected to the maximum of the estimated and assumed design effects, as simulated; paired review-rate interval changed to a cluster-robust Wald-t with a bootstrap-t cross-check (the percentile bootstrap under-covers at 15 patients). Added S11–S13 and C15. **Scoring protocol (`02-evaluation-protocol.md` v0.2):** matching no longer maximises agreeing fields (it uses ingredient set, locators, strength agreement only, and a claim order from the system's own scores); identity dominance; disputed values defined (`accepted_disputed`, `routed_disputed`, only differing fields of a contradiction); evidence locators no longer affect `correct` for any system, support is a separate measure with a strict variant; a common `conflict` object replaces B1's private field; the B1 agreement fraction is fully defined; gaming requirements G1–G9. **Schema:** volunteer media now has script, produced content and observed evidence, with the produced content as scoring truth and a `volunteer_deviation` cause; `observed_text` added so that `rendered_text` is never modified by corruption; §1.4 moved after §1.3. **Fixtures:** `02b-scorer-fixtures.md` and `analysis/scorer_fixtures/`. Nothing is frozen |
+| 0.3.2 | 2026-11-03 | **Targeted corrections to v0.3.1; nothing else changed.** (1) **Claim B** is a primary comparison only if both systems qualify and both have the test category "Target demonstrated"; if either has only a point estimate at or below 2%, the comparison is descriptive and does not enter the verdict (§10.8, `01b` §9). (2) **Event matching:** scored-field agreement removed from the primary matching; matching uses the ingredient set and evidence-locator anchors and leaves unanchored ambiguous outputs unmatched; the v0.2 value-assisted rules are a sensitivity variant (protocol 4.3, 4.4, 4.10). (3) **Frequency scoring** is directional: coarser predictions are correct, finer ones are unsupported (protocol 4.8, §4.2). (4) **`DEFF_hat`** has an exact formula, inputs and edge-case behaviour (§10.4.2 step 2), with a reference implementation and tests that agree with the simulation code. (5) **T2 simulation** rerun with every row at a 2.00% population IAR; the v0.3.1 adverse rows (2.24%) are corrected from 90.1% and 95.0% to 88.3% and 94.5% coverage (`01c` §2). (6) **Fixture reporting:** a machine-readable run record; the v0.3.1 suite re-counts at 60 checks (the v0.3.1 hand-over message said 65), the v0.3.2 suite has 101. Nothing is frozen |

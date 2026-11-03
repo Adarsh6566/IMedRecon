@@ -44,12 +44,13 @@ def run_ratio(reps, out):
     for P in (45, 75):
         for rho in (0.02, 0.05, 0.10):
             for gamma in (-1.0, 0.0, 1.0):  # <0: error-prone patients get MORE accepted fields; >0: FEWER
-                lo, hi = 0.002, 0.2
+                lo, hi = 1e-5, 0.2  # v0.3.2: the v0.3.1 lower limit 0.002 could not reach 2% when gamma = -1, rho = 0.10
                 for _ in range(30):  # calibrate the propensity scale so that the population IAR is 2%
                     mid = (lo + hi) / 2
                     lo, hi = (lo, mid) if true_theta(mid, rho, gamma) > 0.02 else (mid, hi)
                 p = (lo + hi) / 2
                 th = true_theta(p, rho, gamma)
+                at_target = abs(th - 0.02) < 0.0005
                 norm = _norm(p, rho, gamma)
                 rng = np.random.default_rng(np.random.SeedSequence([P, int(rho * 1000), int((gamma + 2) * 10)]))
                 s = (1 - rho) / rho
@@ -59,9 +60,9 @@ def run_ratio(reps, out):
                 m_eff = float((m.astype(float) ** 2).sum(1).mean() / m.sum(1).mean())
                 for rho_max in (0.05, 0.10, 0.20):
                     ub = ucb_cp_deff_assumed(m, x, rho_max)
-                    rows.append(dict(P=P, rho=rho, gamma=gamma, true_theta=round(th, 4), rho_max=rho_max,
+                    rows.append(dict(P=P, rho=rho, gamma=gamma, true_theta=round(th, 4), at_2pct=at_target, rho_max=rho_max,
                                      coverage=round(float(np.mean(ub >= th)), 4), m_eff=round(m_eff, 1)))
-                rows.append(dict(P=P, rho=rho, gamma=gamma, true_theta=round(th, 4), rho_max="indep",
+                rows.append(dict(P=P, rho=rho, gamma=gamma, true_theta=round(th, 4), at_2pct=at_target, rho_max="indep",
                                  coverage=round(float(np.mean(ucb_cp(m, x) >= th)), 4), m_eff=round(m_eff, 1)))
     write(rows, out)
 
