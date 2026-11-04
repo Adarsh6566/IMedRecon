@@ -1,4 +1,4 @@
-# imedrecon — E1: typed event model and text-level pilot generator
+# imedrecon — E1: typed event model and pilot generator; E2: longitudinal timeline builder
 
 Status: **pilot code, not frozen.** Synthetic text only. It contains no clinical knowledge, makes no clinical-validity or real-world claim, resolves no
 owner decision (E17, TR-P2, TR-P3 and the rest stay open), and does not touch `ref_scorer.py`, the fixtures, scoring, the statistics or any result.
@@ -17,6 +17,8 @@ owner decision (E17, TR-P2, TR-P3 and the rest stay open), and does not touch `r
 | `compare.py` | Shared value and status comparison (status phases, the approved transition table). |
 | `pilot/labels.py` | Pair labels: relation, construction cause, determinability, gold scoring label, evaluation-pair flag. |
 | `pilot/generate.py`, `pilot/__main__.py` | `generate_pilot(seed, n_patients)`, summary, hash, writer, command line. |
+| `timeline/model.py` | E2: typed timeline (`PatientTimeline`, `TimelinePoint`, `TimelineEntry`, `FieldView`, `LineageTrack`, `Transition`, `SubstitutionLink`, `TimelineIssue`). |
+| `timeline/build.py` | E2: `build_timeline(patient)`, JSON and hash helpers, `standing_at`. |
 
 ## Data flow
 
@@ -47,6 +49,83 @@ PYTHONPATH=src python -m imedrecon.pilot --seed 0 --patients 20 --out artifacts/
 
 PowerShell: `$env:PYTHONPATH="src"; python -m imedrecon.pilot ...`. The reference hash for seed 0 / 20 patients is in
 `tests/golden/pilot_seed0_n20.sha256`; changing the generator changes it on purpose and the test says so.
+
+## Timeline (E2)
+
+`imedrecon.timeline` re-organises the typed E1 data of **one patient** into a chronological medication timeline that keeps status, event identity, source
+references and evidence provenance, and that never resolves a conflict or fills a gap. Standard library only; no OCR, ASR, entity resolution,
+cross-modal verification, clinical advice or FHIR.
+
+```python
+from imedrecon.timeline import build_timeline, build_timelines, timeline_to_json, timeline_from_json, timeline_hash, standing_at
+tl = build_timeline(patient)            # PatientRecord -> PatientTimeline (patient is not modified)
+tls = build_timelines(dataset)          # one per patient of a PilotDataset
+text = timeline_to_json(tl)             # canonical JSON: sorted keys, fixed separators; lossless with timeline_from_json
+standing_at(tl, lineage_id, encounter_id)   # what that encounter's sources record about the lineage, or None (no carry-forward)
+```
+
+**Input.** The encounters, sources, mentions and events of a `PatientRecord`. The pair labels are not read, so the E1 gold-label semantics are untouched;
+the tests only use them as an independent oracle.
+
+**Structure.**
+
+| Object | Content |
+|---|---|
+| `PatientTimeline` | `order_basis` (`date` or `index`), `points`, `lineages`, `substitutions`, `issues`, `unplaced` |
+| `TimelinePoint` | one encounter in chronological order; its `entries`; the entry ids by `Standing` (`current`, `held`, `stopped`, `historical`, `unknown`) |
+| `TimelineEntry` | one E1 event: ids, `status`, `standing`, `origin` (`own_sources`, or `history_only` for a medication known only through the run's history record), per-field `FieldView`s, `mention_ids`, `history_rows`, `previous_event_id`, `previous_values`, `substitution_of` / `substituted_by`, flags |
+| `FieldView` | `resolution` `agreed` (one `value`), `disputed` (mentions disagree, `value = None`) or `withheld` (evidence destroyed or not stated, `value = None`); all `candidates` with their mention ids; best `evidence_state`; one `EvidenceRef` (mention id + the E1 `Evidence` with locator and span) per stating mention |
+| `LineageTrack` | the entries of one lineage in order, their `transitions`, `silent_encounters`, undated rows that may concern it, substitution links |
+| `Transition` | `kind`, `supported`, earlier and later event and status, `via` (`previous_event_id` or `history_row`), `previous_values`, fields disputed in either entry |
+
+**Rules.**
+
+1. *Ordering.* Encounters are ordered by date (specification 6 rule 1), ties by declared index. If any date is missing or invalid the order falls back to the declared
+   index for every encounter, so a date is never guessed and dated and undated encounters are never interleaved. Inside an encounter: own-source entries, then
+   history-only entries, each by the E1 `canonical_order` and the event id. The result does not depend on the order of the input lists.
+2. *Standing is what the encounter's sources record* (started, active, changed -> `current`; held; stopped; historical; unknown). Nothing is carried forward: a medication with
+   no evidence at an encounter is simply absent there, and a lineage still current or held that has no entry at a later encounter is listed in `silent_encounters`
+   (with a `history_record_missing` issue when the history record itself is absent).
+3. *No value is chosen.* Mentions of one entry that disagree (a coarser frequency agrees with a finer one) make the field `disputed`; destroyed evidence makes it
+   `withheld`; a destroyed field in one mention is covered by a readable one (best-of rule, specification 4.1). History rows are compared with the current mentions
+   (`HistoryComparison`): a difference carried by a later prescription line or a `changed` cue is `evidenced_change`, otherwise `unevidenced` (specification 6 rule 8,
+   same predicate as the E1 labeller).
+4. *Links are explicit.* Chains use `previous_event_id`; history-only entries use the history row's `represents_event_id`; substitutions use `substitution_of`. Nothing is matched
+   by drug name, ingredient or class. A dangling or backwards reference is an issue and produces no transition.
+5. *Transitions* (`TransitionKind`): `status_transition` (a listed transition with a status cue or an own prescription line, specification 6 rule 7), `value_change`
+   (status `changed`, `previous_values` kept), `continuation`; `omission` (on the list, not restated: status unknown, **never** read as a stop); `history_restatement`
+   (stopped, restated as historical); `unevidenced_transition`, `unsupported` (for example `held -> stopped`), `undetermined`: preserved with `supported = false` and an issue,
+   not interpreted. The transition set is the E1 one (`compare.TRANSITIONS`).
+6. *Substitution.* One `SubstitutionLink` per `substitution_of`; `supported` only if a stopped event and a started event belong to one encounter (specification 2 rule 5).
+7. *Undated, conflicting history rows* stay separate entries (`underdetermined`) and are attached to the lineage named by the E1 lineage naming convention (`<lineage>-X`), else flagged `orphan_undated_row`.
+
+**Issue codes** (all sorted, none abort the build): `missing_date`, `invalid_date`, `date_index_disagree`, `tied_dates`, `duplicate_encounter_id`, `duplicate_event_id`,
+`duplicate_mention_id`, `missing_mention`, `unknown_encounter`, `broken_chain`, `missing_previous_event`, `changed_without_previous_values`, `unsupported_transition`,
+`unevidenced_transition`, `undetermined_transition`, `history_row_without_event`, `unresolved_substitution_reference`, `unsupported_substitution`, `orphan_undated_row`,
+`history_record_missing`. Clean E1 data produces none.
+
+**Determinism.** Same input, same canonical JSON; no randomness, clock or hash-order dependence (tested under two `PYTHONHASHSEED` values). The reference hash of the
+seed-0, 20-patient timelines is in `tests/golden/timeline_seed0_n20.sha256`. To regenerate it after an intended change:
+
+```
+python -c "import sys,hashlib; sys.path[:0]=['src','tests']; import e1_common as C; from imedrecon.timeline import build_timelines, timeline_to_json; print(hashlib.sha256(''.join(timeline_to_json(t) for t in build_timelines(C.dataset())).encode()).hexdigest())"
+```
+
+Tests: `python -m unittest discover -s tests -p "test_e2_*.py" -v` (structure, provenance, conflicts, transitions, determinism; and mutated copies for dates, chains, unsupported and
+unevidenced transitions, missing history, malformed input).
+
+**Limitations.**
+
+- It is built from the E1 **gold** events and uses the gold `lineage_id` and `previous_event_id`. It does not group or link by itself: a system whose events are fragmented or merged
+  would produce a fragmented or merged timeline. Matching across ids (entity resolution) and building from system output are later steps.
+- Only encounter dates order the timeline. History-row start and stop dates are reported verbatim, not validated against encounter dates, and not used for ordering. No intra-day order, no time zones.
+- Only the approved transition set is recognised, only between consecutive own events of a lineage or from a history row to the event it renders; anything else is `unsupported` or `undetermined`.
+- A history-only event is rebuilt by E1 at every later run, so a silently omitted medication appears once per later encounter (each as `unknown`), not once.
+- `silent_encounters` is computed only for lineages whose latest recorded standing is current or held; stopped, historical and unknown lineages are not reported as silent.
+- `standing` is what an encounter's sources record, not a claim that the patient takes or does not take a medication. The timeline gives no clinical interpretation or recommendation.
+- The undated-row attachment depends on the E1 `-X` lineage naming convention (an explicit E1 convention, not drug-name matching); a different producer would need an explicit link field.
+- Evidence references copy the E1 `Evidence`, whose locators are the text-level stand-ins of `pilot/render.py`; there is no media.
+- Whole-patient in-memory construction only; no streaming or incremental update.
 
 ## Policy decisions and open specification points
 
