@@ -28,6 +28,12 @@ and legitimate changes over time, and uses calibrated uncertainty to decide what
 | `docs/stage0/03-literature-baseline-audit.md` | *Not started.* 25–35 verified publications and implementations |
 | `docs/stage0/04-architecture-blueprint.md` | *Not started.* Services, models, GPU scheduling, APIs, schema, milestones |
 
+## Code (pilot, not frozen)
+
+| Path | Contents |
+|---|---|
+| [src/imedrecon/](src/imedrecon/README.md) | E1: typed `Mention` / `Event` / `Evidence` model, deterministic text-level pilot generator for 20 synthetic patients, symbolic corruption, pair labels; tests in `tests/` (`python -m unittest discover -s tests`) |
+
 ## Scope
 
 Extracts, reconciles, tracks and flags medication information. Does not diagnose, recommend treatment, prescribe or

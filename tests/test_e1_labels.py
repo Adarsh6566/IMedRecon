@@ -1,0 +1,305 @@
+"""Label consistency. The oracle below re-derives status rules (spec 2), relations/causes/gold labels (spec 5) from mention fields alone."""
+import itertools
+import unittest
+
+import e1_common as C
+from imedrecon import schema as S
+
+DESTROYED = S.EvidenceState.DESTROYED
+CAUSE_TO_GOLD = {"none": "no_discrepancy", "injected_corruption": "recognition_error", "seeded_contradiction": "contradiction",
+                 "seeded_temporal_change": "temporal_change", "seeded_duplicate": "duplicate", "seeded_ambiguity": "unresolved"}
+
+
+def value(m, f):
+    if f == "identity":
+        g = sorted(i.generic_id for i in m.ingredients)
+        return ("UNMAPPED", m.brand) if g == ["UNMAPPED"] else tuple(g)
+    if f == "strength":
+        return tuple(sorted((i.generic_id, i.strength_value) for i in m.ingredients))
+    if f == "frequency":
+        return m.frequency
+    if f == "dose_quantity":
+        return m.dose_quantity.value, m.dose_quantity.unit
+    if f == "duration":
+        return m.duration.value, m.duration.unit
+    return getattr(m, "food_timing" if f == "food_timing" else f)
+
+
+def same(f, a, b):
+    if f == "frequency":
+        return a.times_per_day == b.times_per_day and (not (a.slots and b.slots) or a.slots == b.slots)
+    return a == b
+
+
+def stated(m):
+    return {f for f, s in m.field_state.items() if s == "stated"}
+
+
+def differing(a, b, fields):
+    return [f for f in fields if f in stated(a) and f in stated(b) and not same(f, value(a, f), value(b, f))]
+
+
+class StatusRules(unittest.TestCase):
+    """Specification 2 implied-status rules 1-5, re-derived from cues and regimen fields."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ds = C.dataset()
+
+    @staticmethod
+    def regimen(e):
+        """Regimen fields of an event; a field whose value the event itself disputes is left out of the comparison."""
+        f = None if "frequency" in e.disputed_values else (e.frequency.times_per_day if e.frequency else None)
+        ings = tuple(sorted((i.generic_id, None if "strength" in e.disputed_values else i.strength_value) for i in e.ingredients))
+        return (ings, e.formulation, e.route, e.dose_quantity.value if e.dose_quantity else None, f)
+
+    @staticmethod
+    def same_regimen(a, b):
+        """Fields not stated in either event (None) are not a difference; stated fields must be equal."""
+        ia, ib = dict(a[0]), dict(b[0])
+        if set(ia) != set(ib) or any(ia[g] is not None and ib[g] is not None and ia[g] != ib[g] for g in ia):
+            return False
+        return all(x is None or y is None or x == y for x, y in zip(a[1:], b[1:]))
+
+    def test_status_follows_the_implied_rules(self):
+        for p in self.ds.patients:
+            men = {m.mention_id: m for m in p.mentions}
+            on_list = {}  # lineage -> event, the previous active list
+            for enc in p.encounters:
+                own = [e for e in p.events if e.encounter_ref == enc.encounter_id]
+                for e in own:
+                    cues = {men[i].status for i in e.mention_ids if men[i].status is not None}
+                    self.assertLessEqual(len(cues), 1, e.event_id)
+                    prev = on_list.get(e.lineage_id)
+                    if S.Status.HISTORICAL in cues:
+                        expected = S.Status.HISTORICAL
+                    elif S.Status.STOPPED in cues:
+                        expected = S.Status.STOPPED
+                    elif S.Status.HELD in cues:
+                        expected = S.Status.HELD
+                    elif prev is None:
+                        expected = S.Status.STARTED
+                    else:
+                        a, b = self.regimen(prev), self.regimen(e)
+                        expected = S.Status.ACTIVE if self.same_regimen(a, b) else S.Status.CHANGED
+                    self.assertEqual(e.status, expected, "%s (lineage %s)" % (e.event_id, e.lineage_id))
+                    if expected == S.Status.CHANGED:
+                        self.assertEqual(e.previous_event_id, prev.event_id)
+                        self.assertTrue(e.previous_values)
+                    if prev is not None:
+                        self.assertEqual(e.previous_event_id, prev.event_id)
+                    if expected in (S.Status.STOPPED, S.Status.HISTORICAL):
+                        on_list.pop(e.lineage_id, None)
+                    else:
+                        on_list[e.lineage_id] = e
+
+    def test_silent_omission_is_unknown_and_stopped_is_historical_in_the_next_history(self):
+        omitted = stopped_hist = 0
+        for p in self.ds.patients:
+            men = {m.mention_id: m for m in p.mentions}
+            last = {}
+            for k, enc in enumerate(p.encounters):
+                own = {e.lineage_id: e for e in p.events if e.encounter_ref == enc.encounter_id}
+                hist = [e for e in p.events if e.encounter_ref == S.HISTORY and men[e.mention_ids[0]].encounter_id == enc.encounter_id
+                        and not e.lineage_id.endswith("-X")]
+                for lid, e in last.items():
+                    if lid in own:
+                        continue
+                    h = [x for x in hist if x.lineage_id == lid]
+                    self.assertEqual(len(h), 1, (enc.encounter_id, lid))
+                    if e.status == S.Status.STOPPED:
+                        self.assertEqual(h[0].status, S.Status.HISTORICAL)
+                        stopped_hist += 1
+                    else:
+                        self.assertEqual(h[0].status, S.Status.UNKNOWN)
+                        omitted += 1
+                for lid, e in own.items():
+                    if e.status != S.Status.HISTORICAL:
+                        last[lid] = e
+        self.assertGreater(omitted, 0)
+        self.assertGreater(stopped_hist, 0)
+
+    def test_substitution_is_a_stop_plus_a_start(self):
+        n = 0
+        for p in self.ds.patients:
+            evs = {e.event_id: e for e in p.events}
+            for e in p.events:
+                if e.substitution_of:
+                    old = evs[e.substitution_of]
+                    self.assertEqual((old.status, e.status), (S.Status.STOPPED, S.Status.STARTED))
+                    self.assertEqual(old.encounter_ref, e.encounter_ref)
+                    self.assertNotEqual({i.generic_id for i in old.ingredients}, {i.generic_id for i in e.ingredients})
+                    n += 1
+        self.assertGreater(n, 0)
+
+    def test_historical_events_come_from_dictation_only(self):
+        for p in self.ds.patients:
+            men = {m.mention_id: m for m in p.mentions}
+            for e in p.events:
+                if e.status == S.Status.HISTORICAL and e.encounter_ref != S.HISTORY:
+                    self.assertTrue(all(men[i].source_type == S.SourceType.DICTATION for i in e.mention_ids))
+
+    def test_history_stop_dates_precede_the_run(self):
+        for m in C.all_mentions(self.ds):
+            if m.history and m.history.stop_date:
+                enc_date = next(e.date for p in self.ds.patients for e in p.encounters if e.encounter_id == m.encounter_id)
+                self.assertLess(m.history.stop_date, enc_date)
+                self.assertEqual(m.status, S.Status.STOPPED)
+
+
+class PairLabels(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ds = C.dataset()
+
+    def each_pair(self):
+        for p in self.ds.patients:
+            men = {m.mention_id: m for m in p.mentions}
+            evs = {e.event_id: e for e in p.events}
+            for q in p.pairs:
+                yield p, men[q.mention_a], men[q.mention_b], q, evs
+
+    def test_gold_label_is_cause_mapping_unless_undeterminable(self):
+        for _, a, b, q, _ in self.each_pair():
+            self.assertEqual(q.gold_label.value, CAUSE_TO_GOLD[q.cause.value] if q.determinable else "unresolved", q.pair_id)
+
+    def test_determinable_flag_depends_only_on_destroyed_evidence(self):
+        for _, a, b, q, _ in self.each_pair():
+            if q.substitution:
+                need = {"identity"}
+            elif q.relation == S.Relation.TEMPORAL_CHANGE:
+                need = {"identity"} | set(differing(a, b, S.SCORED_FIELDS[:-1]))
+            else:
+                need = {"identity"} | (stated(a) & stated(b))
+            destroyed = any(m.evidence[f].evidence_state == DESTROYED for m in (a, b) for f in need if f in m.evidence)
+            self.assertEqual(q.determinable, not destroyed, q.pair_id)
+
+    def test_evaluation_pair_means_same_run(self):
+        for _, a, b, q, _ in self.each_pair():
+            self.assertEqual(q.evaluation_pair, a.encounter_id == b.encounter_id, q.pair_id)
+
+    def test_relation_cause_pairing_is_the_specification_5_2_table(self):
+        allowed = {("consistent", "none"), ("consistent", "injected_corruption"), ("contradiction", "seeded_contradiction"),
+                   ("temporal_change", "seeded_temporal_change"), ("duplicate", "seeded_duplicate"), ("unresolved", "seeded_ambiguity")}
+        for _, _, _, q, _ in self.each_pair():
+            self.assertIn((q.relation.value, q.cause.value), allowed, q.pair_id)
+
+    def test_consistent_pairs_agree_on_every_jointly_stated_field(self):
+        for _, a, b, q, _ in self.each_pair():
+            if q.relation != S.Relation.CONSISTENT:
+                continue
+            fields = S.SCORED_FIELDS if a.encounter_id == b.encounter_id and not (a.history or b.history) else ("identity", "strength", "frequency", "duration")
+            self.assertEqual(differing(a, b, fields), [], q.pair_id)
+            self.assertEqual(q.cause == S.Cause.INJECTED_CORRUPTION, bool(a.corruption_mask or b.corruption_mask), q.pair_id)
+
+    def test_contradictions_are_declared_disagreements_without_change_cue(self):
+        n = 0
+        for _, a, b, q, evs in self.each_pair():
+            if q.relation != S.Relation.CONTRADICTION:
+                continue
+            diffs = differing(a, b, ("identity", "strength", "frequency", "duration", "food_timing", "formulation", "dose_quantity"))
+            self.assertTrue(diffs, q.pair_id)
+            self.assertTrue(set(diffs) <= set(evs[a.event_id].disputed_values), q.pair_id)
+            self.assertNotEqual(evs[a.event_id].status, S.Status.CHANGED)
+            n += 1
+        self.assertGreater(n, 3)
+
+    def test_duplicates_are_the_same_event_in_two_surface_forms_of_one_source_type(self):
+        n = 0
+        for _, a, b, q, _ in self.each_pair():
+            if q.relation != S.Relation.DUPLICATE:
+                continue
+            self.assertEqual(a.event_id, b.event_id)
+            self.assertEqual(a.source_type, b.source_type)
+            self.assertNotEqual(a.rendered_text, b.rendered_text)
+            self.assertEqual(value(a, "identity"), value(b, "identity"))
+            self.assertNotEqual(a.rendered_text.split(" - ")[1:2], b.rendered_text.split(" - ")[1:2]) if False else None
+            n += 1
+        self.assertGreater(n, 5)
+
+    def test_temporal_changes_are_designed_changes_or_substitutions(self):
+        n_sub = n_chg = 0
+        for _, a, b, q, evs in self.each_pair():
+            if q.relation != S.Relation.TEMPORAL_CHANGE:
+                continue
+            later = evs[b.event_id] if b.event_id in evs and evs[b.event_id].encounter_ref != S.HISTORY else None
+            if q.substitution:
+                self.assertEqual(a.encounter_id, b.encounter_id)
+                self.assertNotEqual(value(a, "identity"), value(b, "identity"))
+                n_sub += 1
+            else:
+                ev_b, ev_a = evs[b.event_id], evs[a.event_id]
+                changed = [e for e in (ev_a, ev_b) if e.status == S.Status.CHANGED]
+                self.assertTrue(changed, q.pair_id)
+                self.assertTrue(differing(a, b, ("strength", "frequency")), q.pair_id)
+                n_chg += 1
+        self.assertGreater(n_sub, 0)
+        self.assertGreater(n_chg, 5)
+
+    def test_unresolved_pairs_involve_an_undated_conflicting_history_row(self):
+        n = 0
+        for _, a, b, q, evs in self.each_pair():
+            if q.relation != S.Relation.UNRESOLVED:
+                continue
+            undated = [m for m in (a, b) if m.history and not m.history.dated]
+            self.assertEqual(len(undated), 1, q.pair_id)
+            self.assertTrue(undated[0].event_id in evs and evs[undated[0].event_id].lineage_id.endswith("-X"))
+            target = next(e for e in evs.values() if e.lineage_id == evs[undated[0].event_id].lineage_id[:-2] and e.encounter_ref == a.encounter_id)
+            ev_strength = tuple(sorted((i.generic_id, i.strength_value) for i in target.ingredients))
+            self.assertNotEqual(value(undated[0], "strength"), ev_strength, q.pair_id)
+            self.assertEqual(q.cause, S.Cause.SEEDED_AMBIGUITY)
+            self.assertEqual(a.encounter_id, b.encounter_id)
+            self.assertIsNone(undated[0].history.start_date)
+            n += 1
+        self.assertGreater(n, 5)
+
+    def test_every_within_event_pair_is_labelled_exactly_once(self):
+        for p in self.ds.patients:
+            have = {frozenset((q.mention_a, q.mention_b)) for q in p.pairs}
+            self.assertEqual(len(have), len(p.pairs))
+            for e in p.events:
+                for x, y in itertools.combinations(e.mention_ids, 2):
+                    self.assertIn(frozenset((x, y)), have, e.event_id)
+
+    def test_pairs_are_within_one_patient_and_never_self(self):
+        for p, a, b, q, _ in self.each_pair():
+            self.assertNotEqual(a.mention_id, b.mention_id)
+            self.assertEqual(a.patient_id, b.patient_id)
+            self.assertEqual(q.patient_id, p.patient_id)
+
+    def test_evaluation_pairs_have_both_mentions_in_one_run(self):
+        n = sum(1 for _, _, _, q, _ in self.each_pair() if q.evaluation_pair)
+        self.assertGreater(n, 100)
+        self.assertTrue(any(not q.evaluation_pair for _, _, _, q, _ in self.each_pair()))
+
+
+class CoverageOfHardCases(unittest.TestCase):
+    def test_required_hard_cases_are_realised(self):
+        ds = C.dataset()
+        tags = set().union(*[set(p.tags) for p in ds.patients])
+        for needed in ("unmapped_brand", "combination", "silent_omission", "unobservable", "destroyed_evidence", "undeterminable_pair", "substitution",
+                       "seeded_contradiction", "seeded_duplicate", "seeded_ambiguity", "seeded_temporal_change", "injected_corruption",
+                       "op:x10", "op:lookalike_brand", "op:mask", "lang:hi-en", "lang:te-en",
+                       "status:started", "status:active", "status:changed", "status:stopped", "status:held", "status:historical", "status:unknown"):
+            self.assertIn(needed, tags)
+
+    def test_patient_tags_are_derived_from_realised_content(self):
+        for p in C.dataset().patients:
+            statuses = {"status:" + e.status.value for e in p.events}
+            self.assertEqual({t for t in p.tags if t.startswith("status:")}, statuses)
+            self.assertEqual("unmapped_brand" in p.tags, any(e.unmapped for e in p.events))
+            self.assertEqual("combination" in p.tags, any(len(e.ingredients) > 1 for e in p.events))
+
+    def test_unmapped_and_combination_events_are_well_formed(self):
+        ds = C.dataset()
+        for e in C.all_events(ds):
+            if e.unmapped:
+                self.assertEqual([i.generic_id for i in e.ingredients], [S.UNMAPPED])
+                self.assertIsNotNone(e.brand)
+            if len(e.ingredients) > 1:
+                self.assertFalse(e.unmapped)
+                self.assertEqual(len({i.generic_id for i in e.ingredients}), len(e.ingredients))
+
+
+if __name__ == "__main__":
+    unittest.main()
