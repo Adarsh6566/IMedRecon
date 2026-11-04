@@ -1,4 +1,4 @@
-# imedrecon — E1: typed event model and pilot generator; E2: longitudinal timeline builder
+# imedrecon — E1: typed event model and pilot generator; E2: longitudinal timeline builder; E3: timeline evaluator
 
 Status: **pilot code, not frozen.** Synthetic text only. It contains no clinical knowledge, makes no clinical-validity or real-world claim, resolves no
 owner decision (E17, TR-P2, TR-P3 and the rest stay open), and does not touch `ref_scorer.py`, the fixtures, scoring, the statistics or any result.
@@ -19,6 +19,8 @@ owner decision (E17, TR-P2, TR-P3 and the rest stay open), and does not touch `r
 | `pilot/generate.py`, `pilot/__main__.py` | `generate_pilot(seed, n_patients)`, summary, hash, writer, command line. |
 | `timeline/model.py` | E2: typed timeline (`PatientTimeline`, `TimelinePoint`, `TimelineEntry`, `FieldView`, `LineageTrack`, `Transition`, `SubstitutionLink`, `TimelineIssue`). |
 | `timeline/build.py` | E2: `build_timeline(patient)`, JSON and hash helpers, `standing_at`. |
+| `evaluation/model.py` | E3: result types (`PatientEvaluation`, `DatasetEvaluation`, `PRF`, `BCubed`, `MentionRegistry`). |
+| `evaluation/evaluate.py` | E3: `evaluate_patient`, `evaluate_dataset`, `registry_from_patient`, JSON and hash helpers. |
 
 ## Data flow
 
@@ -126,6 +128,82 @@ unevidenced transitions, missing history, malformed input).
 - The undated-row attachment depends on the E1 `-X` lineage naming convention (an explicit E1 convention, not drug-name matching); a different producer would need an explicit link field.
 - Evidence references copy the E1 `Evidence`, whose locators are the text-level stand-ins of `pilot/render.py`; there is no media.
 - Whole-patient in-memory construction only; no streaming or incremental update.
+
+## Evaluation (E3)
+
+`imedrecon.evaluation` scores a **system-produced timeline** against the **E1 reference timeline** (both are E2 `PatientTimeline` objects). It is an evaluator
+only: it never builds, repairs or completes a system timeline. Standard library only; no OCR, ASR, entity resolution or model. It does not use or change
+`ref_scorer.py` or any statistical method, and it reports no confidence intervals.
+
+```python
+from imedrecon.timeline import build_timelines
+from imedrecon.evaluation import (evaluate_patient, evaluate_dataset, registry_from_patient, registries_from_dataset, evaluation_to_json, evaluation_hash)
+refs = build_timelines(dataset)                                   # reference timelines (E2, from the gold events)
+regs = registries_from_dataset(dataset)                           # the input mentions: source, evidence, status cue; no event, lineage or pair
+result = evaluate_dataset(refs, systems, regs)                    # systems: {patient_id: PatientTimeline} (or a list)
+one = evaluate_patient(refs[0], systems[refs[0].patient_id], regs[refs[0].patient_id], min_jaccard=0.5)
+evaluation_to_json(result)                                        # canonical JSON; evaluation_hash(result) for reproducibility checks
+```
+
+A system timeline is a `PatientTimeline` whose entries cite input mention ids. A system can produce one by building a `PatientRecord` of its own predicted events and
+calling `build_timeline`. Its event and lineage ids are its own.
+
+**How the two sides are related.** Only through the input mentions both cite. Ids are never compared across sides: renaming every system id, or swapping the ids of two
+lineages, changes no score, and reusing a gold lineage id for a wrong grouping earns nothing (tested). Static tests check that the evaluator package does not
+reference `previous_event_id` or `substitution_of`, the generator, the labeller or `build_timeline`. A system entry *corresponds* to a reference entry when each is the
+other's strictly best match by shared mentions (ties: no match) and the Jaccard overlap of their mention sets is at least `min_jaccard` (default 0.5).
+Relationships, links, field views and standings are scored only between corresponding entries; a system relationship with an end point that corresponds to
+nothing is *unanchored*.
+
+**Metrics** (per patient; `evaluate_dataset` adds micro = counts pooled over patients, and macro = mean over the patients for which the value is defined).
+P/R/F1 are tp/(tp+fp), tp/(tp+fn) and 2tp/(2tp+fp+fn); a ratio with an empty denominator is `None`, never 1.
+
+| Area | Keys / counts | Definition |
+|---|---|---|
+| Event linking (protocol 4.7, spec 10.1) | `prf["event_pairs"]`, `["event_exact"]`, `bcubed["event"]`, `event_fragmented_ref`, `event_fragment_excess`, `event_merged_sys`, `event_merge_excess` | mentions grouped by entry; pairwise P/R/F1 and B-cubed over mentions (an unassigned mention counts as a singleton on that side); exact-group P/R/F1; a reference event spread over k system events is *fragmented* (excess k-1), a system event holding mentions of k reference events is an *incorrect merge* (excess k-1) |
+| Lineage assignment | same with the `lineage_` prefix | mentions grouped by lineage; includes history rows; an undated conflicting row is its own reference lineage, so merging it into a lineage counts as a merge |
+| Relationships | `prf["relationships"]` and `prf["relationship:<kind>"]` for `status_transition`, `value_change`, `continuation`, `history_restatement`, `omission`; `confusion["relationship_kind"]` | a system transition is a true positive if its end points correspond to the end points of an unmatched reference transition of the same kind **and** its provenance is valid; otherwise `rel_false_transition`, `rel_unanchored`, `rel_kind_confusion`, `rel_duplicate` or `rel_invalid_evidence` (false positive); an unmatched reference transition is a false negative (`rel_missing` if the system said nothing between the two events) |
+| Substitution links | `prf["substitution_links"]`, `link_false`, `link_unanchored`, `link_duplicate`, `link_invalid_evidence`, `links_supported_agree` | a link is a true positive if both ends correspond to the ends of an unmatched reference link and its end points have valid evidence |
+| Status (spec 10.1) | `rates["standing_agreement"]`, `status_macro_f1`, `confusion["status"]` | over corresponding entries; macro-F1 over the reference statuses present |
+| Provenance | `prov_relationships`, `prov_valid`, `prov_invalid:<reason>`, `prov_refs`, `prov_refs_invalid`, rates `provenance_valid_rate`, `evidence_ref_valid_rate` | every predicted transition and link is checked against the input mentions (see below) |
+| Conservatism | `unsupported_ref/abstained/overreach/unanchored/agreed/spurious`, `over_deferral`, `comparisons_*`, `fields_ambiguous_*`, `fields_agreed_over_withheld`, `invented_status`, `undated_*`; rates `unsupported_overreach_rate`, `over_deferral_rate`, `unevidenced_overreach_rate`, `evidenced_over_cautious_rate`, `value_choice_rate`, `over_withheld_rate`, `invented_status_rate`, `undated_preserved_rate` | see below |
+
+**Provenance.** The registry holds, for each input mention, its source id, source type, status cue and stated fields with their evidence. A predicted relationship is
+valid only if both end points exist and each end point (i) cites mentions that exist, (ii) has every evidence reference pointing at a mention of that entry that states the
+field with exactly the registered evidence (source, locator, span, state), and (iii) has valid identity evidence; plus per kind: `status_transition` needs a prescription mention or
+a status cue in the later entry (specification 6 rule 7); `value_change` needs `previous_values`, a prescription mention or a `changed` cue, and valid evidence for each
+changed field the entry states; `history_restatement` and `omission` need a later entry made of history rows. An invalid relationship is never a true positive, even when its
+structure is right. Reasons are counted as `prov_invalid:<reason>`.
+
+**Conservative handling.** (a) *Unsupported or unresolved reference relationships* (`unsupported`, `unevidenced_transition`, `undetermined` in the reference): the system
+*abstains* (no supported-kind transition between the corresponding entries) or *overreaches*. (b) *Over-deferral*: the system labels a supported reference relationship with
+one of the unsupported kinds (a false negative that is not a false positive). (c) *Ambiguous history comparisons* (`HistoryComparison`, keyed by the two mention ids): a reference
+`unevidenced` difference that the system reports as `evidenced_change` is overreach; the reverse is over-caution. (d) *Ambiguous fields*: for reference fields that are `disputed` or
+`withheld`, a system `value` is a chosen value (`value_choice_rate`); withholding a reference-agreed field is `over_withheld`. (e) *Invented status*: a corresponding reference entry with
+standing `unknown` that the system gives a status. (f) *Undated conflicting rows* are preserved if the system keeps them `underdetermined` and out of the lineage they may concern.
+
+**Design decisions to confirm** (none is a specification statement; each is one parameter or rule in `evaluate.py`): the correspondence rule and `min_jaccard` = 0.5; strict provenance
+gating of true positives; unassigned mentions as singletons in B-cubed; a mention cited by several system entries is assigned to the first by event id and counted in `mentions_multi_assigned`;
+relationships between non-corresponding entries are unanchored false positives; supported/unsupported flags of a system transition are not scored on their own (kinds are).
+
+**Determinism.** Same inputs, same canonical JSON (tested under two `PYTHONHASHSEED` values, patient order and input order irrelevant). `tests/golden/evaluation_seed0_n20.sha256` is the hash
+of the seed-0 evaluation of a fixed defect set (`perturb` in `tests/test_e3_evaluation.py`); regenerate it after an intended change with
+`python -c "import sys; sys.path[:0]=['src','tests']; import test_e3_evaluation as T; print(T.evaluation_hash(T.perturbed_evaluation(0)))"`.
+Tests: `python -m unittest discover -s tests -p "test_e3_*.py" -v`; `tests/e3_mutate.py` builds synthetic system timelines (incorrect merges, fragmented lineages, missing, false and
+duplicated relationships, forged evidence references, changed kinds, chosen values, invented statuses).
+
+**Limitations.**
+
+- Scores are on the text-level pilot with the E1 gold reference; there is no real system, so no number here says anything about a system's quality. The pilot never contains an unsupported or unevidenced
+  reference relationship, so the conservative-handling rates for those are `None` on generated data and are exercised only by mutated references.
+- The system side is trusted only for what it cites; a system that cites no mention of an event is simply missing that event. A system that refuses to link anything scores recall 0, not an error.
+- Relationships are scored per transition between corresponding entries; there is no partial credit for a right kind between wrongly merged or fragmented events, and the Jaccard threshold is a single global
+  choice. Fragmented events whose parts tie are unmatched.
+- Provenance checks establish that cited evidence exists and says what is claimed. They do not check that the evidence is *sufficient* beyond the per-kind rules above.
+- The reference can contain a `value_change` whose changed field no mention states (E1 changes the strength of an unmapped drug): it is accepted with the prescription line or `changed` cue as evidence. Whether such
+  a change should be a reference relationship at all is an open E1 data decision.
+- Patient-level aggregation reports micro and macro values only; there are no intervals, no weighting by patient size and no hypothesis test (statistical methods are out of scope).
+- Only text-level mentions; no media, no signal-level evidence.
 
 ## Policy decisions and open specification points
 
