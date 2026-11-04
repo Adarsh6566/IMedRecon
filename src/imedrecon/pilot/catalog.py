@@ -54,7 +54,8 @@ LOOKALIKE_BRANDS = {"Glimera": "Glumera", "Glumera": "Glimera", "Telmira": "Telm
 # generic-name neighbours used by the phonetic-neighbour corruption
 NEIGHBOUR_GENERIC = {"glimepiride": "glipizide", "glipizide": "glimepiride", "rabeprazole": "pantoprazole", "pantoprazole": "rabeprazole",
                      "atorvastatin": "rosuvastatin", "rosuvastatin": "atorvastatin", "telmisartan": "losartan", "losartan": "telmisartan"}
-# a drug "switch within a class" (specification 2 rule 5), for the stop-and-start-with-substitution scenario: generator metadata only
+# designed switch partners for the stop-and-start scenario (specification 2 rule 5): generator metadata ONLY. Not a therapeutic-class claim; labels never read it,
+# they use the explicit Event.substitution_of link written when the scenario is built
 SUBSTITUTES = {"atorvastatin": "rosuvastatin", "pantoprazole": "rabeprazole", "telmisartan": "losartan", "glimepiride": "glipizide",
                "rosuvastatin": "atorvastatin", "rabeprazole": "pantoprazole", "losartan": "telmisartan", "glipizide": "glimepiride"}
 HELD_OUT_BRANDS = frozenset({"Metforix", "Losartex", "Azithra"})  # about 15% of brands (specification 3.3)

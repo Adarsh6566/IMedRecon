@@ -151,13 +151,15 @@ class CorruptionInTheDataset(unittest.TestCase):
             men = {m.mention_id: m for m in p.mentions}
             for q in p.pairs:
                 a, b = men[q.mention_a], men[q.mention_b]
+                fields = ("identity", "strength", "frequency", "duration", "status") if (a.history or b.history) else S.SCORED_FIELDS
+                relevant = {"identity"} | {f for f in fields if f in a.evidence and f in b.evidence}
                 if q.cause == S.Cause.INJECTED_CORRUPTION:
-                    self.assertTrue(a.corruption_mask or b.corruption_mask)
+                    self.assertTrue(any(c.field in relevant for m in (a, b) for c in m.corruption_mask))
                     self.assertEqual(q.relation, S.Relation.CONSISTENT)
                     self.assertEqual(q.gold_label, S.GoldLabel.RECOGNITION_ERROR if q.determinable else S.GoldLabel.UNRESOLVED)
                     n += 1
                 if q.cause == S.Cause.NONE:
-                    self.assertFalse(a.corruption_mask or b.corruption_mask)
+                    self.assertFalse(any(c.field in relevant for m in (a, b) for c in m.corruption_mask))
         self.assertGreater(n, 20)
 
     def test_masked_fields_make_pairs_undeterminable_but_keep_the_cause(self):

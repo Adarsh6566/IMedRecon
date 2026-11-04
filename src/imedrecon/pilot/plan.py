@@ -170,7 +170,8 @@ def plan_patient(seed: int, idx: int) -> PatientPlan:
                     action = "omit"
                 elif "held" in forced and "held" not in realised:
                     action = "hold"
-                elif "stopped_substitution" in forced and "stopped_substitution" not in realised:
+                elif ("stopped_substitution" in forced and "stopped_substitution" not in realised
+                      and C.SUBSTITUTES.get(C.BY_KEY[prev.vals.product].generics[0])):  # only a lineage with a designed switch partner
                     action = "stop"
                 elif "changed" in forced and "changed" not in realised:
                     action = "change"
@@ -194,8 +195,6 @@ def plan_patient(seed: int, idx: int) -> PatientPlan:
                 pending_resume.add(lid)
                 realised.add("held")
                 plan.tags.add("held")
-            if action == "stop":
-                realised.add("stopped_substitution")
             if action == "change":
                 realised.add("changed")
             v = prev.vals
@@ -219,6 +218,7 @@ def plan_patient(seed: int, idx: int) -> PatientPlan:
                         items.append(nit)
                         live[nlid] = nit
                         plan.tags.add("substitution")
+                        realised.add("stopped_substitution")
             if action == "stop":
                 del live[lid]
             else:

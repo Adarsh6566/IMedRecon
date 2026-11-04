@@ -31,6 +31,29 @@ def same(f, a, b):
     return a == b
 
 
+PHASE = {"started": "active", "active": "active", "changed": "active", "stopped": "stopped", "held": "held"}
+TRANS = {("active", "stopped"), ("active", "held"), ("held", "active")}
+HIST_VALUES = ("identity", "strength", "frequency", "duration")
+
+
+def transition(earlier, later):
+    """Independent restatement of the approved A6 table (active->stopped, active->held, held->active)."""
+    return (PHASE.get(earlier.value), PHASE.get(later.value)) in TRANS
+
+
+def compared_fields(a, b):
+    return HIST_VALUES + ("status",) if (a.history or b.history) else S.SCORED_FIELDS
+
+
+def relevant_fields(a, b):
+    """A10: identity plus every compared field that both mentions state."""
+    return {"identity"} | {f for f in compared_fields(a, b) if f in stated(a) and f in stated(b)}
+
+
+def evs_lineage(patient, event_id):
+    return next(e.lineage_id for e in patient.events if e.event_id == event_id)
+
+
 def stated(m):
     return {f for f, s in m.field_state.items() if s == "stated"}
 
@@ -163,14 +186,29 @@ class PairLabels(unittest.TestCase):
         for _, a, b, q, _ in self.each_pair():
             self.assertEqual(q.gold_label.value, CAUSE_TO_GOLD[q.cause.value] if q.determinable else "unresolved", q.pair_id)
 
+    def earlier_later(self, a, b, evs):
+        """For a temporal pair of one lineage: (history mention or None, earlier event, later event)."""
+        h = a if a.history else (b if b.history else None)
+        if h is not None:
+            own = b if h is a else a
+            return h, evs[h.history.represents_event_id], evs[own.event_id]
+        ea, eb = evs[a.event_id], evs[b.event_id]
+        return (None, ea, eb) if eb.previous_event_id == ea.event_id else (None, eb, ea)
+
     def test_determinable_flag_depends_only_on_destroyed_evidence(self):
-        for _, a, b, q, _ in self.each_pair():
+        for _, a, b, q, evs in self.each_pair():
             if q.substitution:
                 need = {"identity"}
             elif q.relation == S.Relation.TEMPORAL_CHANGE:
-                need = {"identity"} | set(differing(a, b, S.SCORED_FIELDS[:-1]))
+                h, earlier, later = self.earlier_later(a, b, evs)
+                if transition(earlier.status, later.status):
+                    need = {"identity", "status"} | ({f for f in HIST_VALUES if f in stated(a) and f in stated(b)} if h else set())
+                else:
+                    need = {"identity"} | set(differing(a, b, S.SCORED_FIELDS[:-1]))
+            elif q.relation == S.Relation.UNRESOLVED:
+                need = {"identity"} | {f for f in HIST_VALUES if f in stated(a) and f in stated(b)}
             else:
-                need = {"identity"} | (stated(a) & stated(b))
+                need = {"identity"} | (stated(a) & stated(b) & set(compared_fields(a, b)))
             destroyed = any(m.evidence[f].evidence_state == DESTROYED for m in (a, b) for f in need if f in m.evidence)
             self.assertEqual(q.determinable, not destroyed, q.pair_id)
 
@@ -188,9 +226,24 @@ class PairLabels(unittest.TestCase):
         for _, a, b, q, _ in self.each_pair():
             if q.relation != S.Relation.CONSISTENT:
                 continue
-            fields = S.SCORED_FIELDS if a.encounter_id == b.encounter_id and not (a.history or b.history) else ("identity", "strength", "frequency", "duration")
-            self.assertEqual(differing(a, b, fields), [], q.pair_id)
-            self.assertEqual(q.cause == S.Cause.INJECTED_CORRUPTION, bool(a.corruption_mask or b.corruption_mask), q.pair_id)
+            if a.history or b.history:
+                self.assertEqual(differing(a, b, HIST_VALUES), [], q.pair_id)
+                if "status" in stated(a) and "status" in stated(b):
+                    self.assertEqual(PHASE[a.status.value], PHASE[b.status.value], q.pair_id)
+            else:
+                self.assertEqual(differing(a, b, S.SCORED_FIELDS), [], q.pair_id)
+
+    def test_injected_corruption_only_for_a_corruption_in_a_relevant_field(self):
+        """A10, checked against an independent restatement of the relevance rule."""
+        n_inj = n_unrelated = 0
+        for _, a, b, q, _ in self.each_pair():
+            if q.relation != S.Relation.CONSISTENT:
+                continue
+            hit = any(c.field in relevant_fields(a, b) for m in (a, b) for c in m.corruption_mask)
+            self.assertEqual(q.cause == S.Cause.INJECTED_CORRUPTION, hit, q.pair_id)
+            n_inj += hit
+            n_unrelated += (not hit) and bool(a.corruption_mask or b.corruption_mask)
+        self.assertGreater(n_inj, 20)
 
     def test_contradictions_are_declared_disagreements_without_change_cue(self):
         n = 0
@@ -217,24 +270,58 @@ class PairLabels(unittest.TestCase):
             n += 1
         self.assertGreater(n, 5)
 
-    def test_temporal_changes_are_designed_changes_or_substitutions(self):
-        n_sub = n_chg = 0
-        for _, a, b, q, evs in self.each_pair():
+    def test_temporal_changes_are_substitutions_changed_values_or_listed_transitions(self):
+        from collections import Counter
+        kinds = Counter()
+        for p, a, b, q, evs in self.each_pair():
             if q.relation != S.Relation.TEMPORAL_CHANGE:
                 continue
-            later = evs[b.event_id] if b.event_id in evs and evs[b.event_id].encounter_ref != S.HISTORY else None
+            links = {(evs_lineage(p, e.substitution_of), e.lineage_id) for e in p.events if e.substitution_of}
+            la, lb = evs[a.event_id].lineage_id, evs[b.event_id].lineage_id
             if q.substitution:
-                self.assertEqual(a.encounter_id, b.encounter_id)
+                self.assertTrue((la, lb) in links or (lb, la) in links, q.pair_id)
                 self.assertNotEqual(value(a, "identity"), value(b, "identity"))
-                n_sub += 1
+                self.assertTrue(q.evaluation_pair, q.pair_id)
+                kinds["substitution"] += 1
+                continue
+            self.assertEqual(la, lb, q.pair_id)  # a non-substitution temporal change relates two time points of one lineage
+            h, earlier, later = self.earlier_later(a, b, evs)
+            self.assertEqual(q.evaluation_pair, h is not None, q.pair_id)
+            if transition(earlier.status, later.status):
+                kinds["%s->%s" % (PHASE[earlier.status.value], PHASE[later.status.value])] += 1
+                if "status" in stated(a) and "status" in stated(b):
+                    self.assertNotEqual(PHASE[a.status.value], PHASE[b.status.value])
             else:
-                ev_b, ev_a = evs[b.event_id], evs[a.event_id]
-                changed = [e for e in (ev_a, ev_b) if e.status == S.Status.CHANGED]
-                self.assertTrue(changed, q.pair_id)
+                self.assertEqual(later.status, S.Status.CHANGED, q.pair_id)
                 self.assertTrue(differing(a, b, ("strength", "frequency")), q.pair_id)
-                n_chg += 1
-        self.assertGreater(n_sub, 0)
-        self.assertGreater(n_chg, 5)
+                kinds["changed_value"] += 1
+        for needed in ("substitution", "changed_value", "active->stopped", "active->held", "held->active"):
+            self.assertGreater(kinds[needed], 0, needed)
+        self.assertEqual(set(kinds) - {"substitution", "changed_value"}, {"active->stopped", "active->held", "held->active"})
+
+    def test_silent_omission_is_outside_the_temporal_rule(self):
+        for p in self.ds.patients:
+            men = {m.mention_id: m for m in p.mentions}
+            omitted = {e.event_id for e in p.events if e.encounter_ref == S.HISTORY and e.status == S.Status.UNKNOWN and not e.lineage_id.endswith("-X")}
+            for q in p.pairs:
+                self.assertNotIn(men[q.mention_a].event_id, omitted)
+                self.assertNotIn(men[q.mention_b].event_id, omitted)
+
+    def test_every_listed_transition_is_labelled_against_its_history_row(self):
+        n = 0
+        for p in self.ds.patients:
+            evs = {e.event_id: e for e in p.events}
+            men = {m.mention_id: m for m in p.mentions}
+            lab = {frozenset((q.mention_a, q.mention_b)): q for q in p.pairs}
+            for e in p.events:
+                for hid in e.history_mention_ids:
+                    rep = evs[men[hid].history.represents_event_id]
+                    if transition(rep.status, e.status):
+                        for mid in e.mention_ids:
+                            q = lab[frozenset((hid, mid))]
+                            self.assertIn(q.relation, (S.Relation.TEMPORAL_CHANGE, S.Relation.CONTRADICTION))  # a declared dispute takes precedence
+                            n += 1
+        self.assertGreater(n, 20)
 
     def test_unresolved_pairs_involve_an_undated_conflicting_history_row(self):
         n = 0
