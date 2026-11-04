@@ -181,7 +181,15 @@ Rules for **implied** status:
 4. On the previous active list, absent from the current prescription, no cue anywhere → **not** `stopped`; it is
    `unknown`. Omission is not discontinuation. This rule exists to generate the hard "silent omission" cases.
 5. A drug switch within a class ("change amlodipine to cilnidipine") is two events: `stopped` + `started`, linked by a
-   `substitution` flag.
+   `substitution` flag. The link is explicit: a reference `substitution_of` from the `started` event to the `stopped` event,
+   written when the switch is built (by the generator, or by the annotators of a human-authored case). It is never inferred
+   from drug names, ingredients or drug classes: the lexicon defines no classes while D7 is open, and a pair of different
+   drugs without the link is not a substitution. Substitution pairs (§5.1) are (a) a mention of the `stopped` event and a
+   mention of the `started` event of one encounter; (b) a history-record row of the `stopped` drug and a mention of the
+   `started` drug, in the run of the switch; and (c) the same history row, by then a history-only event, and a mention of the
+   `started` drug in each later run in which that drug is present. Each such pair has relation `temporal_change`,
+   `substitution = true` and construction cause `seeded_temporal_change`; it is an evaluation pair (protocol §6.1), and the
+   field needed to decide it is the identity.
 
 **Rejected:** inferring `stopped` from omission. It is clinically common but unsafe, and a system that learns it would
 silently drop medications.
@@ -342,11 +350,11 @@ The generator labels only what it deliberately built. Every labelled pair carrie
 | Construction cause | What the generator did | Gold axis B (intended values) |
 |---|---|---|
 | `none` | Built a consistent pair and designed no discrepancy (the default for a prescription and dictation of the same order) | `consistent` |
-| `injected_corruption` | Built a consistent pair, then deliberately corrupted the evidence of ≥ 1 field (signal-level or symbolic, §7.4), so that a reader of the corrupted evidence could see different values | `consistent` |
+| `injected_corruption` | Built a consistent pair, then deliberately corrupted the evidence of ≥ 1 field relevant to the pair (rule 3; signal-level or symbolic, §7.4), so that a reader of the corrupted evidence could see different values | `consistent` |
 | `seeded_contradiction` | Wrote different intended values for the same event at the same time, with no change cue | `contradiction` |
 | `seeded_temporal_change` | Wrote a treatment change across encounters, with a change cue or a new prescription line | `temporal_change` |
 | `seeded_duplicate` | Wrote the same event more than once within one encounter's record set, in different surface forms | `duplicate` |
-| `seeded_ambiguity` | Built evidence that does not determine the relationship (§6 rule 4) | `unresolved` |
+| `seeded_ambiguity` | Built evidence that does not determine the relationship (§6 rule 4). This includes a cross-encounter difference that is deliberately underdetermined: a value that differs with no evidence of change (§6 rule 8), or a status pair that the listed transitions and their evidence do not establish (§6 rule 7). Such a pair is `unresolved`, not `temporal_change` and not `contradiction` | `unresolved` |
 | `volunteer_deviation` | **Volunteer media only (§1.4).** Nobody designed the discrepancy: the volunteer's produced content differs from the script, so that mentions of one script order differ | The axis B label of the produced values (normally `contradiction`) |
 
 Rules:
@@ -360,7 +368,11 @@ Rules:
 3. **One cause per pair, corruption recorded separately.** A pair that combines a seeded semantic cause with degraded
    evidence (for example `seeded_temporal_change` with a blurred dose) takes the semantic cause. The corruption itself is
    recorded in the per-field corruption mask and evidence states (§4.1, §7.4). `injected_corruption` labels only pairs
-   whose sole designed discrepancy is the corruption.
+   whose sole designed discrepancy is the corruption, and only when the corruption touches a field **relevant to the pair**:
+   the identity, or a field that both mentions state and that the pair compares (`status` included where it is compared;
+   across time points status is compared by phase, §6 rule 7). A corruption record on any other field, for example a field
+   the other mention does not state, stays in the mask and leaves the construction cause unchanged (`none` for a
+   consistent pair).
 4. **Determinability.** Each pair carries a generator-computed flag `determinable`. It is `false` when a field needed to
    decide the relationship has evidence state `destroyed` or `absent` in the source(s) that must be read to decide it. The
    flag depends only on the corruption mask, never on a system. The construction cause is unchanged when
@@ -1140,7 +1152,8 @@ threshold-selection variability, and the maximum-of-two design effect (`01c` §4
 | 0.3.4 | 2026-11-04 | **Independent-review readiness; no change to scoring behaviour, statistical methods, cohort design or policy.** Added `01d-statistical-review-package.md` (S1, S2, S11, S12, S13: question, method, assumptions, simulation evidence and limits, what the reviewer must decide), `02d-scorer-contract.md` (inputs, outputs, algorithm, edge cases, expected fixture behaviour, silent points; E17 kept as an unresolved policy), `fixtures_export.json` (language-neutral fixtures with a fidelity check) and `02e-owner-decision-register.md`. Added `analysis/check_consistency.py` (54 checks). Fixed header version strings (`02-evaluation-protocol.md` line 3, `02b` generator), the missing README marking `analysis/scorer_fixtures/superseded_v0.3.2/`, and the specification date. Nothing is frozen; S1, S2, S11, S12, S13, E17, C13 and the independent scorer remain open |
 | 0.3.6 | 2026-11-06 | **Statistical corrections and decision preparation after the v0.3.5 audit; no change to methods, results, scoring or policy.** `01d` corrected (S-1 power figures: oracle bound versus M6 as specified, shown from existing CSV files; S-2 unsupported 'floor alone' statement replaced; S-3 generator mean; S-4 random-voice target 1.972% / 1.979%; S-5 `m_eff` of the neutral T2 cell; S-7 oracle ρ values; S-8 'valid' removed) and the figures propagated to `01b` sections 5, 7.2(c), 7.3, 7.4 and 8.3, to this specification (10.4.2, C2, C13), `01c` and `02e`. `02e` completed (E1, E4, E14, E15 confirmations; E17, C13, TR-P2, TR-P3, TR-24 and R1 stated with decision, options and consequences). New `02f` (proposed resolutions for TR-01, TR-04, TR-06, TR-16, TR-24). `ref_scorer.py`, the fixtures and the simulation results are unchanged. Nothing is frozen |
 
-**Unversioned wording amendment (E1 policy decisions, after commit `3f1c64f`).** §5.1 (rows `temporal_change`,
-`contradiction`, `unresolved`, and one sentence on `status` across encounters) and §6 (new rules 7 and 8) were reworded to
-match the labels of the E1 pilot generator, and the evaluation protocol §3.6 (B2) states how B2 reads status. The version
+**Unversioned wording amendments (E1 policy decisions, after commits `3f1c64f` and `d7c649f`).** §2 rule 5 (explicit substitution
+link), §5.1 (rows `temporal_change`, `contradiction`, `unresolved`, and one sentence on `status` across encounters), §5.2 (rows
+`injected_corruption` and `seeded_ambiguity`, rule 3) and §6 (new rules 7 and 8) were reworded to match the labels of the E1 pilot
+generator, and the evaluation protocol §3.6 (B2 reads status) and §5.3 (`unresolved` row) were aligned. The version
 number and section statuses are unchanged; nothing is frozen; no scoring behaviour, statistical method or result changed.

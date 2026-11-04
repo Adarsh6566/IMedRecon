@@ -487,7 +487,7 @@ Some fields have no single value that may be auto-accepted. The gold stores whic
 | Gold situation | Which fields | Gold record |
 |---|---|---|
 | Pair labelled `contradiction` (gold scoring label, S§5.4) | Only the fields on which the two mentions' intended values differ | `disputed_values` = the set of intended values (two or more), no single intended value |
-| Pair labelled `unresolved` (`seeded_ambiguity`, or `determinable = false`) | The fields needed to decide the relationship (the fields whose evidence is `destroyed` or `absent` in the mention that must be read, or the fields the ambiguity is about) | `disputed_values` = empty; the value is undetermined |
+| Pair labelled `unresolved` (`seeded_ambiguity`, including a cross-encounter difference without evidence of change, S§5.2; or `determinable = false`) | The fields needed to decide the relationship (the fields whose evidence is `destroyed` or `absent` in the mention that must be read, or the fields the ambiguity is about) | `disputed_values` = empty; the value is undetermined |
 | Gold `identity` is `UNMAPPED` | `identity`, and by identity dominance (§4.4) every field of the event | Identity undetermined |
 | Event entirely unobservable (every defining field `destroyed`) | All fields | Values undetermined |
 
