@@ -3,23 +3,33 @@
 Everything here is derived from INTENDED values (the fields of a Mention, never its observed text) and from the corruption mask, never from
 any system. Pair set (a subset of the 5.1 population, documented in README):
   W  every two own mentions of one event                          (same run; consistent / duplicate / contradiction)
-  H  every history row against every own mention of its event     (same run; consistent / temporal_change / contradiction)
+  H  every history row against every own mention of its event     (same run; consistent / temporal_change / unresolved)
   U  an undated conflicting history row against the mentions and dated rows of its lineage (same run; unresolved)
   T  for a `changed` event or an explicit status transition: a mention of the earlier event against one of the later event
-     (different runs, so not an evaluation pair; temporal_change)
+     (different runs, so not an evaluation pair; temporal_change, or unresolved)
   S  a designed substitution (Event.substitution_of): the stopped event against the event that replaces it, in the same run (S0), the
      history rows of the stopped drug against the new drug's mentions in that run (S1) and in later runs (S2). temporal_change,
      substitution flag. The link is the explicit `substitution_of` written by the planner; no drug class is inferred here.
 
 Policies (README interpretation table): A5 substitution, A6 status transitions (active->stopped, active->held, held->active; silent omission
-is outside), A10 injected_corruption only for a corruption that touches identity or a field the pair jointly states and compares.
+is outside), A10 injected_corruption only for a corruption that touches identity or a field the pair jointly states and compares,
+A7 cross-encounter value differences, A14 unsupported transitions.
+
+Cross-encounter pairs (families H and T) get the first matching outcome of this list (specification 5.1, 6 rules 7 and 8):
+  1. a status pair that matches no listed transition                      -> unresolved (A14)
+  2. a listed transition without evidence of the later status            -> unresolved (D2)
+  3. a differing value without evidence of change                        -> unresolved (A7)
+  4. a listed transition, or a differing value with evidence of change   -> temporal_change
+  5. otherwise                                                           -> consistent (injected_corruption if a relevant field is corrupted)
+`contradiction` is only assigned within one encounter (family W). The cause of an `unresolved` pair built this way is `seeded_ambiguity`, the
+only construction cause the specification maps to `unresolved`; for the first two rules that path is defensive (the generator never builds them).
 """
 from __future__ import annotations
 
 from itertools import combinations
 
-from ..compare import disagreements, is_transition, joint_fields
-from ..schema import (HISTORY, Cause, EvidenceState, Event, GoldLabel, Mention, PairLabel, Relation, Status)
+from ..compare import agree, disagreements, intended, is_transition, is_unsupported_transition, joint_fields
+from ..schema import (HISTORY, Cause, EvidenceState, Event, GoldLabel, Mention, PairLabel, Relation, SourceType, Status)
 
 WITHIN_FIELDS = ("identity", "strength", "formulation", "route", "dose_quantity", "frequency", "food_timing", "duration", "status")
 VALUE_FIELDS = WITHIN_FIELDS[:-1]
@@ -58,6 +68,27 @@ def consistent_cause(a: Mention, b: Mention, fields) -> Cause:
     return Cause.INJECTED_CORRUPTION if hit else Cause.NONE
 
 
+def _is_prescription(m: Mention) -> bool:
+    return m.source_type in (SourceType.RX_PRINTED, SourceType.RX_HANDWRITTEN)
+
+
+def change_evidence(own: list, m: Mention, fields: list) -> bool:
+    """A7: is a value difference carried by a later prescription line or an explicit change cue?
+    True if some own mention of the later event is a prescription mention or states status `changed`, and states every differing field
+    with a value that agrees with `m` (so a dictation that repeats a prescribed change is evidenced, one that contradicts the prescription is not)."""
+    for n in own:
+        if not (_is_prescription(n) or n.status == Status.CHANGED):
+            continue
+        if all(f in n.evidence and agree(f, intended(n, f), intended(m, f)) for f in fields):
+            return True
+    return False
+
+
+def status_evidence(own: list) -> bool:
+    """D2: the later status is evidenced by a status cue in a later mention or by the medication's presence on the encounter's own prescription."""
+    return any(_is_prescription(n) or n.status is not None for n in own)
+
+
 def label_patient(patient_id: str, events: list[Event], mentions: list[Mention]) -> list:
     men = {m.mention_id: m for m in mentions}
     order = {m.mention_id: i for i, m in enumerate(mentions)}
@@ -92,30 +123,30 @@ def label_patient(patient_id: str, events: list[Event], mentions: list[Mention])
                 add(a, b, Relation.DUPLICATE, Cause.SEEDED_DUPLICATE, WITHIN_FIELDS)
             else:
                 add(a, b, Relation.CONSISTENT, consistent_cause(a, b, WITHIN_FIELDS), WITHIN_FIELDS)
-    # --- H: history row against the own mentions of its event
+    # --- H: history row against the own mentions of its event (an earlier time point against the run's own sources)
     for e in events:
         if e.encounter_ref == HISTORY:
             continue
+        own = [men[i] for i in e.mention_ids]
         for hid in e.history_mention_ids:
             h = men[hid]
             rep = ev.get(h.history.represents_event_id) if h.history.represents_event_id else None
             transition = rep is not None and is_transition(rep.status, e.status)
-            for mid in e.mention_ids:
-                m = men[mid]
+            unsupported = rep is not None and is_unsupported_transition(rep.status, e.status)
+            for m in own:
                 vals = disagreements(h, m, HISTORY_VALUE_FIELDS, cross_time=True)
                 status_diff = disagreements(h, m, ("status",), cross_time=True)
-                if status_diff and not transition:
-                    raise ValueError("%s: status disagreement %s -> %s without a listed transition" % (e.event_id, h.mention_id, m.mention_id))
-                # precedence when more than one semantic cause applies to one pair: a declared dispute, then a status transition, then a changed value
-                if vals and set(vals) <= set(e.disputed_values):
-                    add(h, m, Relation.CONTRADICTION, Cause.SEEDED_CONTRADICTION, HISTORY_FIELDS)
+                if unsupported or (status_diff and not transition):
+                    add(h, m, Relation.UNRESOLVED, Cause.SEEDED_AMBIGUITY, HISTORY_FIELDS, needed=["identity", "status"])
+                elif transition and not status_evidence(own):
+                    add(h, m, Relation.UNRESOLVED, Cause.SEEDED_AMBIGUITY, HISTORY_FIELDS, needed=["identity", "status"])
+                elif vals and not change_evidence(own, m, vals):
+                    add(h, m, Relation.UNRESOLVED, Cause.SEEDED_AMBIGUITY, HISTORY_FIELDS)
                 elif transition:
                     add(h, m, Relation.TEMPORAL_CHANGE, Cause.SEEDED_TEMPORAL_CHANGE, HISTORY_FIELDS,
                         needed=["identity"] + joint_fields(h, m, HISTORY_VALUE_FIELDS) + ["status"])
-                elif vals and e.status == Status.CHANGED:
-                    add(h, m, Relation.TEMPORAL_CHANGE, Cause.SEEDED_TEMPORAL_CHANGE, HISTORY_FIELDS)
                 elif vals:
-                    raise ValueError("%s: undeclared disagreement %s between %s and %s" % (e.event_id, vals, h.mention_id, m.mention_id))
+                    add(h, m, Relation.TEMPORAL_CHANGE, Cause.SEEDED_TEMPORAL_CHANGE, HISTORY_FIELDS)
                 else:
                     add(h, m, Relation.CONSISTENT, consistent_cause(h, m, HISTORY_FIELDS), HISTORY_FIELDS)
     # --- U: undated conflicting history row (specification 6 rule 4)
@@ -132,16 +163,24 @@ def label_patient(patient_id: str, events: list[Event], mentions: list[Mention])
         if e.previous_event_id is None:
             continue
         prev = ev[e.previous_event_id]
-        if e.status == Status.CHANGED:
+        own = [men[i] for i in e.mention_ids]
+        if is_unsupported_transition(prev.status, e.status):
+            add(men[prev.mention_ids[0]], men[e.mention_ids[0]], Relation.UNRESOLVED, Cause.SEEDED_AMBIGUITY, (), needed=["identity", "status"])
+        elif e.status == Status.CHANGED:
             done = False
             for pm in prev.mention_ids:
                 for cm in e.mention_ids:
                     diffs = disagreements(men[pm], men[cm], VALUE_FIELDS)
                     if diffs and not done:
-                        add(men[pm], men[cm], Relation.TEMPORAL_CHANGE, Cause.SEEDED_TEMPORAL_CHANGE, VALUE_FIELDS, needed=["identity"] + diffs)
+                        if change_evidence(own, men[cm], diffs):
+                            add(men[pm], men[cm], Relation.TEMPORAL_CHANGE, Cause.SEEDED_TEMPORAL_CHANGE, VALUE_FIELDS, needed=["identity"] + diffs)
+                        else:
+                            add(men[pm], men[cm], Relation.UNRESOLVED, Cause.SEEDED_AMBIGUITY, VALUE_FIELDS, needed=["identity"] + diffs)
                         done = True
         elif is_transition(prev.status, e.status):
-            add(men[prev.mention_ids[0]], men[e.mention_ids[0]], Relation.TEMPORAL_CHANGE, Cause.SEEDED_TEMPORAL_CHANGE, (), needed=["identity", "status"])
+            relation, cause = ((Relation.TEMPORAL_CHANGE, Cause.SEEDED_TEMPORAL_CHANGE) if status_evidence(own)
+                               else (Relation.UNRESOLVED, Cause.SEEDED_AMBIGUITY))
+            add(men[prev.mention_ids[0]], men[e.mention_ids[0]], relation, cause, (), needed=["identity", "status"])
     # --- S: designed substitution (A5). Only the explicit link is used.
     for e in events:
         if e.substitution_of is None:

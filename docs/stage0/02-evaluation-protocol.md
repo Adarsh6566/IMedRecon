@@ -230,8 +230,11 @@ Rule-based reconciliation: events from all sources merged on exact canonical ide
 the value from the later source in a fixed order (history < prescription < dictation) is kept ("latest wins"); no
 uncertainty. Every field has score 1.0; `flag_review` is set only where the rules find an identity mismatch that cannot be
 merged. `emits_pairs = true`, with `predicted_cause` assigned by rule: same encounter and differing value →
-`contradiction`; differing value across history and current encounter → `temporal_change`; identical key twice →
-`duplicate`.
+`contradiction`; differing value, or a differing status phase (S§6 rule 7), across history and current encounter →
+`temporal_change`; identical key twice → `duplicate`. "Differing value" is compared field by field on the fields both
+events state (frequency by the rule of §4.8). Status is compared by phase across time points (S§6 rule 7: `started`,
+`active` and `changed` do not differ from one another; `held` and `stopped` are their own phases) and exactly within one
+encounter. This fixes how B2's rule reads status; the "latest wins" merge above is unchanged.
 
 B2 has no tunable threshold: its single operating point is "accept every field not flagged". It is not subject to
 selection on validation; its category (S§10.8) is assigned on test from that single point, and it is reported as a floor.

@@ -324,12 +324,14 @@ as negatives for linking.
 |---|---|
 | `consistent` | Same medication event, and every field stated in both mentions agrees. A field stated in one and not the other is not a disagreement |
 | `duplicate` | Same medication event recorded more than once **within one encounter's record set** in a way that a naive union would produce two concurrent orders (brand on one page, generic on another; repeated line) |
-| `temporal_change` | Different events where the later one supersedes the earlier, with an explicit change cue or a new prescription at a later encounter |
-| `contradiction` | Two mentions that claim different values for the same event at the same point in time, with no change cue |
-| `unresolved` | The information available cannot determine the relationship (e.g. undated history entry conflicting with a current one). Correct behaviour is to flag |
+| `temporal_change` | Different events where the later one supersedes the earlier, with an explicit change cue or a new prescription at a later encounter. The same medication at two encounters also qualifies when its status moves by a listed transition (§6 rule 7), even if strength, dose and frequency are unchanged, or when a compared value differs and the later encounter gives evidence of change (§6 rule 8) |
+| `contradiction` | Two mentions **of one encounter's record set** that claim different values for the same event at the same point in time, with no change cue. A history row is an earlier time point and is never half of a `contradiction` pair (§6 rule 8) |
+| `unresolved` | The information available cannot determine the relationship (e.g. undated history entry conflicting with a current one; a value that differs across encounters with no evidence of change, §6 rule 8; a status pair that matches no listed transition, or a listed transition without evidence of the later status, §6 rule 7). Correct behaviour is to flag |
 
 `consistent` across modalities (prescription + dictation of the same order) is the normal case and is **not** a
-duplicate. `duplicate` is reserved for repeats that would double-count.
+duplicate. `duplicate` is reserved for repeats that would double-count. When the two mentions come from different
+encounters, `status` agrees if both are on the active list (`started`, `active`, `changed`), or both `held`, or both
+`stopped` (§6 rule 7).
 
 Axis B labels describe the relationship between the **intended** values. They do not depend on what any system reads.
 
@@ -477,6 +479,23 @@ Telling these apart is the main thing the system is evaluated on (§10.2).
    decrease, "instead of", switch, continue, "same as before", hold. **[VERIFY]** with native speakers.
 6. **No fixed source precedence for truth.** The benchmark does not encode "prescription beats dictation". A system may
    use precedence as a heuristic, but the ground truth for same-time conflicts is always `contradiction` + review.
+7. **Status transitions.** Across encounters, `active → stopped`, `active → held` and `held → active` are status
+   transitions, *active* meaning `started`, `active` or `changed` at the earlier encounter. A pair of an earlier and a later
+   mention of one medication that spans a status transition is `temporal_change`, even when strength, dose, frequency,
+   formulation and route are unchanged. The later status is evidenced by a status cue in a mention of the later
+   encounter, or by the medication's presence on that encounter's own prescription (a new prescription line, rule 3).
+   Presence in dictation or in the history record alone is not evidence, and without evidence the pair is `unresolved`.
+   Silent omission (§2 rule 4) is not a status transition. A pair whose statuses differ in phase but match no listed
+   transition (for example `held → stopped`, or any later status after `stopped`) is `unresolved`; the generator never
+   builds one and checks that it does not.
+8. **Cross-encounter value differences.** Two mentions of different encounters (a history row and a mention of the
+   current encounter) that state different values for a compared field are `temporal_change` when the later encounter
+   gives evidence of change: a prescription mention, or a mention with an explicit change cue (status `changed`), that
+   states every differing field with the value of the mention being compared. Otherwise the pair is `unresolved`. A
+   cross-encounter pair is never `contradiction`, which is reserved for one encounter (rule 2). When several outcomes
+   apply to one cross-encounter pair, the first of these holds: `unresolved` for an unlisted status pair; `unresolved`
+   for a transition without evidence; `unresolved` for a value difference without evidence; `temporal_change` for a
+   transition or an evidenced difference; otherwise `consistent`. Construction causes follow §5.2.
 
 **Rejected:** "signed prescription always wins". It is a defensible clinical policy, but encoding it in the ground truth
 would hide exactly the conflicts the system is supposed to surface.
@@ -1120,3 +1139,8 @@ threshold-selection variability, and the maximum-of-two design effect (`01c` §4
 | 0.3.3 | 2026-11-04 | **Focused statistical and scorer audit; nothing frozen.** `01c` rewritten: T1 voice effects verified under clipping, the induced pooled correlation exceeds the base correlation and `ρ_max` must bound it; T2 informative accepted counts investigated: the M6 failure is explained by size-weighted heterogeneity, no alternative method held across cluster-size relationships, the claim is restricted and **S11 stays unresolved**; T3 paired intervals regenerated with a corrected pairing, a superpopulation versus conditional distinction, B = 10,000 and Monte-Carlo errors. Zero accepted fields and fewer than two patients are explicit non-estimable states; zero-error Wald and percentile-bootstrap results are undefined and never certify; the fractional beta-quantile limit is described as an approximation. `01b` tables regenerated. Fuzz audit: an undefined IAR is no longer converted to 0.0. New decision note `02c` on E17 (undecided). Old T1 to T3 results superseded and kept in `results/superseded/v0.3.2/`. Blockers visible: S1, S11, S12, S13, independent scorer, E17 |
 | 0.3.4 | 2026-11-04 | **Independent-review readiness; no change to scoring behaviour, statistical methods, cohort design or policy.** Added `01d-statistical-review-package.md` (S1, S2, S11, S12, S13: question, method, assumptions, simulation evidence and limits, what the reviewer must decide), `02d-scorer-contract.md` (inputs, outputs, algorithm, edge cases, expected fixture behaviour, silent points; E17 kept as an unresolved policy), `fixtures_export.json` (language-neutral fixtures with a fidelity check) and `02e-owner-decision-register.md`. Added `analysis/check_consistency.py` (54 checks). Fixed header version strings (`02-evaluation-protocol.md` line 3, `02b` generator), the missing README marking `analysis/scorer_fixtures/superseded_v0.3.2/`, and the specification date. Nothing is frozen; S1, S2, S11, S12, S13, E17, C13 and the independent scorer remain open |
 | 0.3.6 | 2026-11-06 | **Statistical corrections and decision preparation after the v0.3.5 audit; no change to methods, results, scoring or policy.** `01d` corrected (S-1 power figures: oracle bound versus M6 as specified, shown from existing CSV files; S-2 unsupported 'floor alone' statement replaced; S-3 generator mean; S-4 random-voice target 1.972% / 1.979%; S-5 `m_eff` of the neutral T2 cell; S-7 oracle ρ values; S-8 'valid' removed) and the figures propagated to `01b` sections 5, 7.2(c), 7.3, 7.4 and 8.3, to this specification (10.4.2, C2, C13), `01c` and `02e`. `02e` completed (E1, E4, E14, E15 confirmations; E17, C13, TR-P2, TR-P3, TR-24 and R1 stated with decision, options and consequences). New `02f` (proposed resolutions for TR-01, TR-04, TR-06, TR-16, TR-24). `ref_scorer.py`, the fixtures and the simulation results are unchanged. Nothing is frozen |
+
+**Unversioned wording amendment (E1 policy decisions, after commit `3f1c64f`).** §5.1 (rows `temporal_change`,
+`contradiction`, `unresolved`, and one sentence on `status` across encounters) and §6 (new rules 7 and 8) were reworded to
+match the labels of the E1 pilot generator, and the evaluation protocol §3.6 (B2) states how B2 reads status. The version
+number and section statuses are unchanged; nothing is frozen; no scoring behaviour, statistical method or result changed.

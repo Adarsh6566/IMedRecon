@@ -59,10 +59,10 @@ needing owner approval" lists the wording changes that would be needed in the do
 | # | Point | What E1 does | Where |
 |---|---|---|---|
 | A5 | Within-class switch (2 rule 5; 5.1 "tagged as a substitution") | Only an explicitly designed switch (`Event.substitution_of`, written when the scenario is built) makes a substitution pair: `temporal_change`, `substitution = true`, cause `seeded_temporal_change`. Three forms, all evaluation pairs: S0 stopped event vs started event in the same encounter; S1 the stopped drug's history row vs the new drug's mention in that run; S2 the same history row (now a history-only event) vs the new drug's mention in later runs. No therapeutic class is inferred: `catalog.SUBSTITUTES` only picks designed partners for the generator and `labels.py` never reads it (tested). Needed field for determinability: identity | `labels` family S |
-| A6 | Status transitions (5.1, 6 rules 3 and 5) | `active -> stopped`, `active -> held`, `held -> active` are `temporal_change` even when strength and frequency are unchanged ("active" = started, active or changed). Silent omission has no cue and is outside the rule (its history-only event is in no pair). Status is compared across time by phase (`compare.agree`, `cross_time`), so `started`/`active`/`changed` agree with each other. Pairs: history row vs own mention in the run (evaluation pairs, family H) and earlier-event mention vs later-event mention across runs (family T, not evaluation pairs, protocol 6.1). Needed fields: identity, status and the jointly stated values | `compare.py`, `labels` H and T |
+| A6 | Status transitions (5.1, 6 rules 3, 5, 7 and 8) | `active -> stopped`, `active -> held`, `held -> active` are `temporal_change` even when strength and frequency are unchanged ("active" = started, active or changed). Silent omission has no cue and is outside the rule (its history-only event is in no pair). Status is compared across time by phase (`compare.agree`, `cross_time`), so `started`/`active`/`changed` agree with each other. Pairs: history row vs own mention in the run (evaluation pairs, family H) and earlier-event mention vs later-event mention across runs (family T, not evaluation pairs, protocol 6.1). Needed fields: identity, status and the jointly stated values | `compare.py`, `labels` H and T |
 | A10 | `injected_corruption` attribution | Only if a corruption record touches **identity or a field that both mentions state and the pair compares** (status included where it is compared). An unrelated record (a field the other mention does not state) leaves the cause `none`; the record stays in the mask. A semantic cause (contradiction, temporal change, duplicate, ambiguity) outranks corruption (5.2 rule 3) | `labels.consistent_cause` |
 
-### Unchanged and provisional
+### Other points (A7, A12, A13 and A14 approved; the rest provisional)
 
 | # | Point | What E1 does | Where |
 |---|---|---|---|
@@ -70,22 +70,29 @@ needing owner approval" lists the wording changes that would be needed in the do
 | A2 | 5.1 population is every same-patient pair sharing an ingredient | Five pair families W, H, U, T, S, a subset of 5.1 | `labels.py` |
 | A3 | 5.1 `duplicate` wording | Only the repeated prescription line in a different surface form (same source type); its pairs with the dictation are `consistent` | `labels.label_patient` |
 | A4 | Rules 2 and 3 are silent on a change of duration or food timing only | Planner never changes them for a continuing medication | `plan.py` |
-| A7 | History row vs a dictation that contradicts the current prescription | `contradiction` / `seeded_contradiction` (same designed cause, different time point) | `labels` H |
+| A7 | Differing value across encounters (history row vs a current mention) | Approved conservative rule: same-encounter conflict -> `contradiction` (family W only); across encounters a differing value with evidence of change (a prescription mention, or a mention with status `changed`, that states every differing field with the compared mention's value) -> `temporal_change`; without such evidence -> `unresolved` (cause `seeded_ambiguity`, the only cause the specification maps to `unresolved`). A cross-encounter pair is never `contradiction`. Example: the dictation says 20 mg while the prescription and the history row say 10 mg and no cue says the dose changed -> `unresolved` for the dictation-history pair | `labels.change_evidence` |
 | A8 | 5.2 rule 4 "field needed to decide" | Identity plus every jointly stated compared field (plus status for a transition); `destroyed` in either mention makes the pair undeterminable | `labels.is_determinable` |
 | A9 | History records are cumulative | A stopped lineage is `historical` and an omitted one `unknown` in every later run | `build.build_history_run` |
 | A11 | Frequency granularity (protocol 4.8) | Event keeps the finest stated notation; `None` when frequency is disputed; a disputed strength leaves event strengths empty | `build.make_event` |
-| A12 | Pair that qualifies for two semantic causes (a dictation that contradicts the record in a run that also resumes a held drug) | Precedence: declared dispute, then status transition, then changed value. Keeps the 5.2 "one cause per pair" rule | `labels` H |
-| A13 | A resumed drug often has no status cue in the new prescription | The transition is read from the two events' statuses; the repeated prescription line is the cue (6 rule 3 "or a new prescription line") | `labels` H |
-| A14 | Transitions not in the approved list (`held -> stopped`, `held -> held`, `stopped -> active`) | Not temporal changes in E1; the planner never generates them | `compare.TRANSITIONS` |
+| A12 | Pair that qualifies for several outcomes (decision D1) | Cross-encounter precedence, first match wins: unlisted status pair -> `unresolved`; transition without evidence -> `unresolved`; value difference without evidence -> `unresolved`; transition or evidenced difference -> `temporal_change`; else `consistent`. Replaces the earlier dispute > transition > changed-value order | `labels` module docstring |
+| A13 | Evidence for a status transition, in particular `held -> active` (decision D2) | The later status needs a status cue in a mention of the later encounter or presence on that encounter's own prescription (a new prescription line); presence in dictation or history alone is not evidence and gives `unresolved`. The generator always supplies a prescription mention for a resumed drug (346 of 346 events over seeds 0-59) and a generic "continue" cue in about half; it has no resume-specific wording and no resume condition | `labels.status_evidence` |
+| A14 | Transitions outside the approved set (decision D3) | The set is unchanged. `compare.is_unsupported_transition`: two statuses with different phases that match no listed transition (`held -> stopped`, anything after `stopped`). The generator checks that none is built (`generate.check_status_transitions`, `GeneratorInvariantError`); the labeller marks any that appears `unresolved` in both families H and T, with or without a cue, instead of raising, skipping or labelling it `consistent`. Same-phase pairs (`held -> held`) are neither transitions nor unsupported. `unknown` and `historical` have no phase | `compare.py`, `labels` H and T |
 | A15 | Substitution scenario reliability | Planner now stops a lineage for the forced switch only if it has a designed partner (previously a stop without a partner could use up the scenario, so most seeds had none). This changes generated data and the golden hash beyond the label policy | `plan.py` |
 
-### Amendments still needing owner approval (documents not changed)
+### Specification and protocol wording
 
-1. Specification 5.1 / 6: state that an explicit status transition (the three above) is a `temporal_change` relation, and whether `held -> stopped` counts.
-2. Specification 2 rule 5 / 5.1: define the substitution pair (same-encounter pair and history-row forms) and how "class" is defined without IMR-DrugLex (decision D7 open).
-3. Specification 5.2: add the relevance sentence of A10 to the `injected_corruption` row.
-4. Protocol 3.6 (B2): "differing value" does not say whether status counts. E1 exports `imedrecon/compare.py` (phase comparison, transition table) so a B2 can treat status exactly as the labels do, but implements no baseline and does not edit the protocol.
-5. A1 (above), unresolved.
+Reworded in this round (version number and section statuses unchanged, nothing frozen; see the unversioned amendment note after the specification
+changelog): specification 5.1 (rows `temporal_change`, `contradiction`, `unresolved`, status across encounters), 6 rules 7 (status transitions, evidence,
+unsupported pairs) and 8 (cross-encounter value differences and precedence); protocol 3.6 (B2 reads status by phase; its merge is unchanged and no
+baseline is implemented).
+
+### Decisions and amendments still open
+
+1. Specification 2 rule 5: the explicit substitution link and the pair forms (A5 wording not yet in the document); "class" for human-authored cases (D7).
+2. Specification 5.2: the relevance sentence for `injected_corruption` (A10 wording not yet in the document).
+3. A1 (`degraded` vs `destroyed` for substitution; effect-versus-state split) unresolved.
+4. Coverage of the substitution scenario (13 of 60 seeds had none before this round), and the section 7.5 target shares against the pilot's natural pair mix.
+5. Whether the `unresolved` label for a differing value without evidence (A7) should carry its own construction cause instead of `seeded_ambiguity`.
 
 Not produced: `volunteer_deviation`, signal-level corruption, image/audio media, the 7.5 scenario distribution and 7.6 sizes (the pilot realises each
 hard case by construction in at least one patient and makes no distributional claim), verified Hindi/Telugu phrases.

@@ -8,6 +8,7 @@ import os
 from ..rng import DetRng
 from ..schema import (HISTORY, SCHEMA_VERSION, Cause, Encounter, EvidenceState, PatientRecord, PilotDataset, Status, dataset_to_json, sha256_text,
                       validate_dataset)
+from ..compare import is_unsupported_transition
 from . import build as B
 from .labels import label_patient
 from .plan import plan_patient
@@ -60,6 +61,24 @@ def realised_tags(events, mentions, pairs) -> list[str]:
     return sorted(tags)
 
 
+class GeneratorInvariantError(RuntimeError):
+    """The generated timeline violates a rule the generator promises to keep."""
+
+
+def check_status_transitions(events, mentions):
+    """A14: the planner must never produce a status transition outside the approved set (held -> stopped, a change after stopped, ...).
+    Checked on the built events, for the event chain and for every history row against the event it renders."""
+    ev = {e.event_id: e for e in events}
+    men = {m.mention_id: m for m in mentions}
+    for e in events:
+        if e.previous_event_id is not None and is_unsupported_transition(ev[e.previous_event_id].status, e.status):
+            raise GeneratorInvariantError("%s: unsupported status transition %s -> %s" % (e.event_id, ev[e.previous_event_id].status.value, e.status.value))
+        for hid in e.history_mention_ids:
+            rep = men[hid].history.represents_event_id
+            if rep is not None and is_unsupported_transition(ev[rep].status, e.status):
+                raise GeneratorInvariantError("%s: unsupported status transition %s -> %s (history row %s)" % (e.event_id, ev[rep].status.value, e.status.value, hid))
+
+
 def generate_patient(seed: int, idx: int, split: str) -> PatientRecord:
     plan = plan_patient(seed, idx)
     pid = "P%03d" % (idx + 1)
@@ -88,6 +107,7 @@ def generate_patient(seed: int, idx: int, split: str) -> PatientRecord:
         for e in evs:
             prev_events[e.lineage_id] = e
         encounters.append(Encounter(encounter_id=enc_id, patient_id=pid, index=k, date=ep.date, source_ids=[s.source_id for s in sources if s.encounter_id == enc_id]))
+    check_status_transitions(events, mentions)
     pairs = label_patient(pid, events, mentions)
     return PatientRecord(patient_id=pid, split=split, encounters=encounters, sources=sources, mentions=mentions, events=events, pairs=pairs,
                          tags=realised_tags(events, mentions, pairs))

@@ -23,6 +23,13 @@ def is_transition(earlier: Status, later: Status) -> bool:
     return (phase(earlier), phase(later)) in TRANSITIONS
 
 
+def is_unsupported_transition(earlier: Status, later: Status) -> bool:
+    """Two statuses with different phases that match no listed transition (for example held -> stopped, or any change after stopped).
+    The generator never produces one (generate.check_status_transitions); the labeller marks such a pair `unresolved` (A14)."""
+    pe, pl = phase(earlier), phase(later)
+    return pe is not None and pl is not None and pe != pl and (pe, pl) not in TRANSITIONS
+
+
 def stated(m: Mention) -> set:
     return {f for f, s in m.field_state.items() if s == "stated"}
 

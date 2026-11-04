@@ -50,6 +50,19 @@ def relevant_fields(a, b):
     return {"identity"} | {f for f in compared_fields(a, b) if f in stated(a) and f in stated(b)}
 
 
+RX = ("rx_printed", "rx_handwritten")
+
+
+def has_change_evidence(own, m, fields):
+    """Independent restatement of A7: a prescription mention, or a mention with status `changed`, of the later event that states every
+    differing field with an agreeing value."""
+    for n in own:
+        if n.source_type.value in RX or (n.status is not None and n.status.value == "changed"):
+            if all(f in stated(n) and same(f, value(n, f), value(m, f)) for f in fields):
+                return True
+    return False
+
+
 def evs_lineage(patient, event_id):
     return next(e.lineage_id for e in patient.events if e.event_id == event_id)
 
@@ -245,17 +258,22 @@ class PairLabels(unittest.TestCase):
             n_unrelated += (not hit) and bool(a.corruption_mask or b.corruption_mask)
         self.assertGreater(n_inj, 20)
 
-    def test_contradictions_are_declared_disagreements_without_change_cue(self):
+    def test_contradictions_are_declared_same_encounter_disagreements(self):
         n = 0
         for _, a, b, q, evs in self.each_pair():
             if q.relation != S.Relation.CONTRADICTION:
                 continue
+            self.assertEqual(q.cause, S.Cause.SEEDED_CONTRADICTION)
+            self.assertEqual(a.encounter_id, b.encounter_id, q.pair_id)   # A7: never across encounters
+            self.assertEqual(a.event_id, b.event_id, q.pair_id)
+            self.assertIsNone(a.history)
+            self.assertIsNone(b.history)
             diffs = differing(a, b, ("identity", "strength", "frequency", "duration", "food_timing", "formulation", "dose_quantity"))
             self.assertTrue(diffs, q.pair_id)
             self.assertTrue(set(diffs) <= set(evs[a.event_id].disputed_values), q.pair_id)
             self.assertNotEqual(evs[a.event_id].status, S.Status.CHANGED)
             n += 1
-        self.assertGreater(n, 3)
+        self.assertGreater(n, 0)
 
     def test_duplicates_are_the_same_event_in_two_surface_forms_of_one_source_type(self):
         n = 0
@@ -319,26 +337,63 @@ class PairLabels(unittest.TestCase):
                     if transition(rep.status, e.status):
                         for mid in e.mention_ids:
                             q = lab[frozenset((hid, mid))]
-                            self.assertIn(q.relation, (S.Relation.TEMPORAL_CHANGE, S.Relation.CONTRADICTION))  # a declared dispute takes precedence
+                            # a transition is temporal_change, unless the same pair also carries a value difference without evidence of change (unresolved)
+                            self.assertIn(q.relation, (S.Relation.TEMPORAL_CHANGE, S.Relation.UNRESOLVED))
                             n += 1
         self.assertGreater(n, 20)
 
-    def test_unresolved_pairs_involve_an_undated_conflicting_history_row(self):
-        n = 0
-        for _, a, b, q, evs in self.each_pair():
+    def test_unresolved_pairs_are_undated_rows_or_unevidenced_cross_encounter_differences(self):
+        kinds = {"undated_row": 0, "difference_without_evidence": 0}
+        for p, a, b, q, evs in self.each_pair():
             if q.relation != S.Relation.UNRESOLVED:
                 continue
-            undated = [m for m in (a, b) if m.history and not m.history.dated]
-            self.assertEqual(len(undated), 1, q.pair_id)
-            self.assertTrue(undated[0].event_id in evs and evs[undated[0].event_id].lineage_id.endswith("-X"))
-            target = next(e for e in evs.values() if e.lineage_id == evs[undated[0].event_id].lineage_id[:-2] and e.encounter_ref == a.encounter_id)
-            ev_strength = tuple(sorted((i.generic_id, i.strength_value) for i in target.ingredients))
-            self.assertNotEqual(value(undated[0], "strength"), ev_strength, q.pair_id)
             self.assertEqual(q.cause, S.Cause.SEEDED_AMBIGUITY)
             self.assertEqual(a.encounter_id, b.encounter_id)
-            self.assertIsNone(undated[0].history.start_date)
-            n += 1
-        self.assertGreater(n, 5)
+            self.assertTrue(q.evaluation_pair)
+            undated = [m for m in (a, b) if m.history and not m.history.dated]
+            if undated:
+                self.assertEqual(len(undated), 1, q.pair_id)
+                self.assertIsNone(undated[0].history.start_date)
+                target = next(e for e in evs.values() if e.lineage_id == evs[undated[0].event_id].lineage_id[:-2] and e.encounter_ref == a.encounter_id)
+                ev_strength = tuple(sorted((i.generic_id, i.strength_value) for i in target.ingredients))
+                self.assertNotEqual(value(undated[0], "strength"), ev_strength, q.pair_id)
+                kinds["undated_row"] += 1
+                continue
+            h = a if a.history else b
+            m = b if h is a else a
+            self.assertIsNotNone(h.history, q.pair_id)
+            e = evs[m.event_id]
+            own = [x for x in p.mentions if x.mention_id in e.mention_ids]
+            diffs = differing(h, m, HIST_VALUES)
+            rep = evs[h.history.represents_event_id]
+            self.assertTrue(diffs, q.pair_id)                       # a value differs ...
+            self.assertFalse(has_change_evidence(own, m, diffs), q.pair_id)   # ... and nothing in the later encounter evidences a change
+            kinds["difference_without_evidence"] += 1
+        self.assertGreater(kinds["undated_row"], 5)
+        self.assertGreater(kinds["difference_without_evidence"], 0)
+
+    def test_cross_encounter_value_differences_follow_the_evidence_rule(self):
+        """A7, checked pair by pair: evidence of change -> temporal_change, none -> unresolved, never contradiction."""
+        n_t = n_u = 0
+        for p, a, b, q, evs in self.each_pair():
+            h = a if a.history else (b if b.history else None)
+            if h is None or not h.history.dated or q.substitution:
+                continue
+            m = b if h is a else a
+            e = evs[m.event_id]
+            own = [x for x in p.mentions if x.mention_id in e.mention_ids]
+            diffs = differing(h, m, HIST_VALUES)
+            if not diffs:
+                continue
+            self.assertNotEqual(q.relation, S.Relation.CONTRADICTION, q.pair_id)
+            if has_change_evidence(own, m, diffs):
+                self.assertEqual(q.relation, S.Relation.TEMPORAL_CHANGE, q.pair_id)
+                n_t += 1
+            else:
+                self.assertEqual(q.relation, S.Relation.UNRESOLVED, q.pair_id)
+                n_u += 1
+        self.assertGreater(n_t, 20)
+        self.assertGreater(n_u, 0)
 
     def test_every_within_event_pair_is_labelled_exactly_once(self):
         for p in self.ds.patients:
