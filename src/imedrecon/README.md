@@ -1,4 +1,4 @@
-# imedrecon — E1: typed event model and pilot generator; E2: longitudinal timeline builder; E3: timeline evaluator
+# imedrecon — E1: typed event model and pilot generator; E2: longitudinal timeline builder; E3: timeline evaluator; ingestion layer
 
 Status: **pilot code, not frozen.** Synthetic text only. It contains no clinical knowledge, makes no clinical-validity or real-world claim, resolves no
 owner decision (E17, TR-P2, TR-P3 and the rest stay open), and does not touch `ref_scorer.py`, the fixtures, scoring, the statistics or any result.
@@ -21,6 +21,12 @@ owner decision (E17, TR-P2, TR-P3 and the rest stay open), and does not touch `r
 | `timeline/build.py` | E2: `build_timeline(patient)`, JSON and hash helpers, `standing_at`. |
 | `evaluation/model.py` | E3: result types (`PatientEvaluation`, `DatasetEvaluation`, `PRF`, `BCubed`, `MentionRegistry`). |
 | `evaluation/evaluate.py` | E3: `evaluate_patient`, `evaluate_dataset`, `registry_from_patient`, JSON and hash helpers. |
+| `ingest/contract.py` | Ingestion: the shared extraction contract (`RecognizedSource`, `TextUnit`, `Token`, reader protocols, locator helpers). |
+| `ingest/adapters/` | Ingestion: replaceable readers: `windows_ocr` (images), `ghostscript_pdf` (PDF text layer + rasterise-then-OCR), `whisper_asr` (speech), `static` (tests, replay), `dispatch`. |
+| `ingest/parse.py`, `numbers.py` | Ingestion: rule-based English medication statement extraction (no lexicon), spoken numbers. |
+| `ingest/history.py` | Ingestion: structured history records (CSV / JSON), conservative date and status reading. |
+| `ingest/to_schema.py`, `assemble.py`, `pipeline.py` | Ingestion: statements -> E1 `Mention` + `Evidence`; mentions -> E1 `Event`; `IngestPipeline`, `IngestResult`, `IngestReport`. |
+| `ingest/demo.py`, `pilot_bridge.py`, `__main__.py` | Ingestion: synthetic end-to-end demo, E3 harness on the E1 pilot, command line. |
 
 ## Data flow
 
@@ -204,6 +210,109 @@ duplicated relationships, forged evidence references, changed kinds, chosen valu
   a change should be a reference relationship at all is an open E1 data decision.
 - Patient-level aggregation reports micro and macro values only; there are no intervals, no weighting by patient size and no hypothesis test (statistical methods are out of scope).
 - Only text-level mentions; no media, no signal-level evidence.
+
+## Ingestion (prescription images and PDFs, dictations, history records)
+
+`imedrecon.ingest` turns real input files into the typed E1 schema, so that E2 builds the timeline and E3 can score it. It is a first, rule-based layer: **not clinically
+validated, not production ready, English only.** It reads files; it never trains or downloads a model.
+
+```
+file ──adapter──▶ RecognizedSource (TextUnits with per-word locator + confidence) ──parse──▶ Statements ──▶ Mention + Evidence ──assemble──▶ Event ──▶ PatientRecord
+ .png/.jpg   WindowsOcrReader                                                            fields, unresolved,        (E1 schema)      ──▶ E2 timeline ──▶ E3
+ .pdf        GhostscriptPdfReader (text layer, else rasterise → image reader)             negated, hedged
+ .wav/.mp3…  WhisperTranscriber (faster-whisper)
+ .csv/.json  read_history (structured rows)
+```
+
+**Run it.**
+
+```
+python -m imedrecon.ingest demo --out artifacts/ingest_demo        # synthetic files -> real OCR / ASR / Ghostscript -> record, report, timeline (about 20 s)
+python -m imedrecon.ingest run manifest.json --out DIR [--lexicon lexicon.json] [--whisper-model small]
+python -m imedrecon.ingest pilot --seed 0 --patients 20            # ingest the E1 pilot's recognised text, score with E3 (no OCR / ASR, under a second)
+```
+
+(PowerShell: `$env:PYTHONPATH="src"` first.) A manifest is `{"patient_id": "...", "encounters": [{"encounter_id": "E1", "date": "2025-01-06", "documents": ["rx.png"], "dictations": ["d.wav"],
+"history": ["h.csv"]}], "history_columns": [...optional...]}`; encounters are read in the order given. A lexicon is `{"written name": ["generic id", ...]}`; without one every identity is
+`UNMAPPED` with the written name as the brand, and a brand and a generic written differently are different identities (no entity resolution is attempted).
+
+**Python.**
+
+```python
+from imedrecon.ingest import IngestPipeline, EncounterInput
+result = IngestPipeline().ingest("P1", [EncounterInput("E1", "2025-01-06", documents=["rx.png"], dictations=["d.wav"]), EncounterInput("E2", "2025-04-07", documents=["rx2.pdf"], history=["h.csv"])])
+result.record        # PatientRecord (E1 types); result.report  # IngestReport; result.timeline()  # E2 PatientTimeline
+# already recognised text (replay, tests, another engine): IngestPipeline().ingest_recognized("P1", [RecognizedEncounter("E1", "2025-01-06", [recognized_source, ...])])
+```
+
+**Engines and their requirements.** Each is a small adapter; anything that returns a `RecognizedSource` can replace it (`DocumentReader.read(path, source_id)`, `SpeechTranscriber.transcribe(path, source_id)`).
+
+| Input | Engine (pretrained) | Requires | Notes |
+|---|---|---|---|
+| image | Windows built-in OCR (`Windows.Media.Ocr`) through `winocr.ps1` | Windows, Windows PowerShell 5.1, an installed OCR language (en-US here) | printed text only; no handwriting; reports **no confidence** (tokens carry `None`, which becomes *degraded* evidence); word boxes in pixels |
+| PDF with text | Ghostscript `txtwrite` | Ghostscript on PATH, `CLINIXMR_GS`, or `Program Files\gs` (AGPL, not bundled) | exact digital text with character-accurate boxes in points; correctness of the text layer is the producer's |
+| scanned PDF | Ghostscript rasterise (200 dpi) + the image reader | as above | page number is kept; boxes in pixels at that dpi (`page_units`) |
+| speech | `faster-whisper` (CTranslate2 Whisper), model `small`, CPU int8 | `faster-whisper` (installed here, with `ctranslate2`, `av`, `onnxruntime`, `tokenizers`, `huggingface_hub`) and the model **already in the local Hugging Face cache** | never downloads (`local_files_only`); word timestamps and word probabilities kept; language detected, non-English units are ignored with a reason |
+| history | CSV / JSON | none | cells are the evidence (`record_id`, `column`) |
+| demo only | Pillow, Windows speech synthesis | Pillow, `System.Speech` | to create the synthetic inputs |
+
+Optional third-party engines are imported by name at call time (`importlib`), so the package imports with the standard library alone (the E1 tests scan all of `src/imedrecon` for that).
+
+**What is extracted.** Medication name (no lexicon: the written name), formulation, strength (single, `a/b` combinations, `mg/ml` and `mg/5ml`), dose quantity, frequency (OD, BD, TDS, QID, HS,
+`1-0-1` style with slots, "once/twice/three times a day", every N hours, PRN, STAT), duration, food timing, route, and status cues (start, continue, change/increase/decrease, stop, hold,
+"was taking"). Spoken numbers (`five hundred`, `two point five`) are read; colloquial `two fifty` is read as 250 and flagged. Every stated field has an `Evidence`: locator of the recognised
+words (page box / time span / record cell), character span in `rendered_text`, and the system's evidence state. `report.mentions` keeps the raw text, the confidence and the flags of each field.
+
+**What is never invented.** No default dose, frequency, route or status; no value when the text conflicts or cannot be read.
+
+| Situation | Result |
+|---|---|
+| a field is mentioned but unreadable or two readings conflict (`500 mg or 850 mg`, `BD, TDS`) | the field is **not stated**; an `UnresolvedItem` with reason, raw text, candidates and locator |
+| ambiguous abbreviation (`OD` for eye drops: once daily or right eye) | unresolved (`ambiguous_abbreviation`) |
+| unsupported frequency / duration (`weekly`, taper, `till follow up`) | unresolved |
+| negation, prohibition, allergy (`do not take`, `not on`, `no longer taking`, `allergic to`) | **no mention is created**; an `ExcludedItem` (flags `possible_discontinuation`, `prohibition_or_stop_ambiguous`) |
+| "do not stop X" | status unresolved (`negated_cue`), medication kept |
+| hedged text (`maybe`, `approximately`, `?`) | evidence degraded; the event lists the fields as unresolved |
+| low recognition confidence (< 0.6) | field flagged `low_confidence`, evidence degraded, listed in the event's `unresolved_fields` |
+| any word the parser does not understand inside a statement (for example an untranslated cue such as `band karo`) | `unparsed_residual` flag; the event gets **no implied status** |
+| unit with no medication anchor, wrong language, or unreadable | `IgnoredUnit` with reason |
+| conflicting values across sources of one event | the event field is empty, `disputed_values` lists every candidate; E2 shows it as `disputed` |
+| conflicting status cues across sources; "continue" next to a different regimen | status `unknown`, `disputed_values["status"]` lists both |
+
+**Event assembly rules** (system side only; no gold link is read). One event per (encounter, identity key); the same key in a later encounter is the same lineage. Status: an explicit cue; else, only for a drug
+on a prescription (not a dictation alone), implied from the previous list as in specification 2 rules 1-4 - absent before: started; present and equal: active; a regimen field differs: changed (previous values
+recorded); previously held: active; previously stopped: `unknown`; **no earlier record at all: `unknown`** (a "new" drug cannot be claimed without a previous list). History rows: dated rows join the event of
+their encounter; undated rows that disagree and rows with no event in their encounter become history-only events (`historical` if stopped before the encounter, otherwise `unknown`, never "stopped").
+Numeric ambiguous dates (`06/01/2025`) stay empty and are reported.
+
+**Evidence state of ingested evidence** is the system's own assessment (exact digital text: clear; confidence >= 0.85: clear; unknown or lower confidence, or hedged: degraded; never destroyed). E1's validator ties
+that field to a corruption mask, so one check ("evidence_state ... differs from the corruption mask") does not apply to recognised evidence; the pipeline counts it in `report.config` instead of reporting it
+as a defect. Every other validator finding is reported in `report.validation_problems` (none on any run so far).
+
+**Replaceability.** Reconciliation sees only `RecognizedSource` / `TextUnit` / `Token`. To add an engine (a handwriting model, another ASR), implement `read` or `transcribe` and pass it to `IngestPipeline`;
+`StaticDocumentReader` and `StaticTranscriber` replay recorded output without any engine.
+
+**Evaluation on the pilot.** `python -m imedrecon.ingest pilot` feeds each E1 source line's `observed_text` (the corrupted reference stream) to the pipeline and scores the result with E3. It reads mention texts, source ids, line
+indexes and encounter dates only (tested: deleting the gold events and pairs changes nothing; static checks forbid event, lineage and pair attributes in the input builders). The only evaluation-side link is the re-keying of a system
+mention to the gold mention at the same (source id, line index), so that E3 can relate the two timelines. Seed 0, 20 patients: with no lexicon, relationship F1 0.26 and event-pair F1 0.50; with the pilot catalogue as a
+user lexicon (held-out brands unmapped), relationship F1 0.52 and event-pair F1 0.71. Strength is read correctly for 319 of 349 gold-stated strengths (the misses are mostly the injected corruptions it is meant to read as written), frequency
+for 300 of 353 (the code-switched dictations are mostly unreadable to an English parser, and are reported as unresolved). These describe a rule-based parser on synthetic text, not a system's clinical accuracy.
+
+**Limitations.**
+
+- English only. Hindi and Telugu dictation is not parsed (and E1's phrase banks are unreviewed); such text is reported as unparsed residual or ignored, never guessed.
+- Printed prescriptions only: the Windows engine cannot read handwriting, and nothing detects handwriting (every document is typed `rx_printed`). Handwriting needs another engine (an owner decision, below).
+- Lexicon-free identity: a medication is recognised only if it has a form word ("Tab"), a status cue ("Stop") or a strength next to it ("Metformin 500 mg"), or follows "not taking"; a bare "metformin twice a day" is not detected.
+  The written name is the identity: brand vs generic spellings, abbreviations and ASR misspellings (`amlodobene`) create separate events; nothing is fuzzy matched and no entity resolution is done.
+- The parser is a set of regular expressions: no sentence parsing, no coreference ("the same dose"), no relative dates, no tapering schedules, no PRN indications, no multi-drug shared instructions.
+- A speech segment is split into statements by anchors; a medication named in one sentence and instructed in the next is not joined.
+- No reading-order or table analysis of scanned documents; each OCR line is a unit. Headers, signatures and other text are ignored (reported as `no_medication_anchor`).
+- The timeline inherits the E2 limits (gold-free but identity by written name; first-encounter statuses are `unknown`, whereas the E1 generator calls them `started`).
+- The demo audio is synthetic speech and the demo documents are rendered text: recognition on real handwriting, real clinic audio or noisy scans is untested.
+
+**Decisions that need the owner:** (1) accept Windows OCR and Whisper `small` as the default engines, or choose others (handwriting needs a new pretrained model, which means installing packages and downloading weights - not done);
+(2) a drug lexicon (IMR-DrugLex, D7) - without it identities are written names; (3) first encounter with no earlier record and no cue: `unknown` (implemented) or `started` (E1's generator convention);
+(4) unknown recognition confidence treated as degraded (implemented) rather than clear; (5) whether the E1 validator's evidence-state/corruption-mask check should be relaxed for system-produced records (currently counted, not reported).
 
 ## Policy decisions and open specification points
 
