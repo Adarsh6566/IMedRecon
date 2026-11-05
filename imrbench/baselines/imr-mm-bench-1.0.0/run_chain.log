@@ -1,0 +1,6 @@
+run1 ok
+run2 ok
+compare exit 0
+reanalyse exit 0
+isolation exit 0
+audit exit 0

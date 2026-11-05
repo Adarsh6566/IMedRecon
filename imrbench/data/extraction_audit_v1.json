@@ -1,0 +1,2127 @@
+{
+ "audit_id": "imr-extraction-audit",
+ "label": "SYNTHETIC - authored probes, not evidence of clinical or real-world performance",
+ "note": "Silent-drop = 0 is an acceptance criterion on THIS versioned corpus, not a universal guarantee about arbitrary text.",
+ "probes": [
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "dose_quantity",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "1 tab",
+     "value": [
+      1,
+      "tab"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "BD",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "after food",
+     "value": "after_food"
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "x 30 days",
+     "value": [
+      30,
+      "day"
+     ]
+    }
+   ],
+   "category": "control_standard",
+   "id": "A001",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Tab. Metformin 500 mg 1 tab BD after food x 30 days"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "omeprazole",
+     "surface": "20 mg",
+     "value": [
+      20,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "omeprazole",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "omeprazole",
+     "surface": "before food",
+     "value": "before_food"
+    }
+   ],
+   "category": "control_standard",
+   "id": "A002",
+   "statements": [
+    "omeprazole"
+   ],
+   "text": "Cap. Omeprazole 20 mg OD before food"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "5mg",
+     "value": [
+      5,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "1-0-1",
+     "value": {
+      "tpd": 2
+     }
+    }
+   ],
+   "category": "control_standard",
+   "id": "A003",
+   "statements": [
+    "amlodipine"
+   ],
+   "text": "Tab Amlodipine 5mg 1-0-1"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 milligram",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "twice a day",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "after food",
+     "value": "after_food"
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "for thirty days",
+     "value": [
+      30,
+      "day"
+     ]
+    },
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "Start",
+     "value": "started"
+    }
+   ],
+   "category": "control_dictation",
+   "id": "A004",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Start tablet metformin 500 milligram twice a day after food for thirty days."
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "Stop",
+     "value": "stopped"
+    }
+   ],
+   "category": "control_dictation",
+   "id": "A005",
+   "statements": [
+    "amlodipine"
+   ],
+   "text": "Stop amlodipine."
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "one thousand milligram",
+     "value": [
+      1000,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "twice a day",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "Increase",
+     "value": "changed"
+    }
+   ],
+   "category": "control_dictation",
+   "id": "A006",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Increase metformin to one thousand milligram twice a day."
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "250 mg/5 ml",
+     "value": [
+      250,
+      "mg/5ml"
+     ]
+    },
+    {
+     "field": "dose_quantity",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "5 ml",
+     "value": [
+      5,
+      "ml"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "TDS",
+     "value": {
+      "tpd": 3
+     }
+    }
+   ],
+   "category": "control_standard",
+   "id": "A007",
+   "note": "liquid strength notation",
+   "statements": [
+    "paracetamol"
+   ],
+   "text": "Syp Paracetamol 250 mg/5 ml 5 ml TDS"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "atorvastatin",
+     "surface": "10 mg",
+     "value": [
+      10,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "atorvastatin",
+     "surface": "HS",
+     "value": {
+      "tpd": 1
+     }
+    }
+   ],
+   "category": "control_standard",
+   "id": "A008",
+   "statements": [
+    "atorvastatin"
+   ],
+   "text": "Tab Atorvastatin 10 mg HS"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "glimepiride",
+     "surface": "2 mg",
+     "value": [
+      2,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "glimepiride",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "glimepiride",
+     "surface": "before breakfast",
+     "value": "before_food"
+    }
+   ],
+   "category": "control_standard",
+   "id": "A009",
+   "statements": [
+    "glimepiride"
+   ],
+   "text": "Tab. Glimepiride 2 mg OD before breakfast"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "telmisartan",
+     "surface": "40 mg",
+     "value": [
+      40,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "telmisartan",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    },
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "telmisartan",
+     "surface": "Cont.",
+     "value": "active"
+    }
+   ],
+   "category": "control_standard",
+   "id": "A010",
+   "statements": [
+    "telmisartan"
+   ],
+   "text": "Cont. Tab Telmisartan 40 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "twice daily",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "dose_quantity",
+     "forbid": [
+      [
+       1,
+       "tab"
+      ],
+      [
+       2,
+       "tab"
+      ]
+     ],
+     "kind": "flag",
+     "name": "metformin",
+     "surface": "half a tablet"
+    }
+   ],
+   "category": "dose_fraction",
+   "id": "B001",
+   "note": "half a tablet is 0.5 tab; if unsupported it must be flagged, not dropped; stating 1 tab would be a misread",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Take half a tablet of metformin 500 mg twice daily"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "5 mg",
+     "value": [
+      5,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    },
+    {
+     "field": "dose_quantity",
+     "forbid": [
+      [
+       1,
+       "tab"
+      ],
+      [
+       2,
+       "tab"
+      ]
+     ],
+     "kind": "flag",
+     "name": "amlodipine",
+     "surface": "1/2 tab"
+    }
+   ],
+   "category": "dose_fraction",
+   "id": "B002",
+   "statements": [
+    "amlodipine"
+   ],
+   "text": "Tab Amlodipine 5 mg 1/2 tab OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "dose_quantity",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "1.5 tab",
+     "value": [
+      1.5,
+      "tab"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "BD",
+     "value": {
+      "tpd": 2
+     }
+    }
+   ],
+   "category": "dose_fraction",
+   "id": "B003",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Tab Metformin 500 mg 1.5 tab BD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "aspirin",
+     "surface": "75 mg",
+     "value": [
+      75,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "aspirin",
+     "surface": "once a day",
+     "value": {
+      "tpd": 1
+     }
+    },
+    {
+     "field": "dose_quantity",
+     "forbid": [
+      [
+       1,
+       "tab"
+      ],
+      [
+       2,
+       "tab"
+      ]
+     ],
+     "kind": "flag",
+     "name": "aspirin",
+     "surface": "one and a half tablets"
+    }
+   ],
+   "category": "dose_fraction",
+   "id": "B004",
+   "statements": [
+    "aspirin"
+   ],
+   "text": "Take one and a half tablets of aspirin 75 mg once a day"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "1-0-1",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "after breakfast and dinner",
+     "value": "after_food"
+    }
+   ],
+   "category": "meal_list",
+   "id": "B005",
+   "note": "both meals are after food: the value is right, but every word of the phrase must be accounted for",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Tab Metformin 500mg 1-0-1 after breakfast and dinner"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "glimepiride",
+     "surface": "2 mg",
+     "value": [
+      2,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "glimepiride",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "glimepiride",
+     "surface": "before lunch and dinner",
+     "value": "before_food"
+    }
+   ],
+   "category": "meal_list",
+   "id": "B006",
+   "statements": [
+    "glimepiride"
+   ],
+   "text": "Tab Glimepiride 2 mg OD before lunch and dinner"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "BD",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "with meals",
+     "value": "with_food"
+    }
+   ],
+   "category": "meal_list",
+   "id": "B007",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Tab Metformin 500 mg BD with meals"
+  },
+  {
+   "attributes": [
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "BD",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    },
+    {
+     "field": "strength",
+     "forbid": "any",
+     "kind": "flag",
+     "name": "metformin",
+     "surface": "500"
+    },
+    {
+     "field": "strength",
+     "forbid": "any",
+     "kind": "flag",
+     "name": "amlodipine",
+     "surface": "5"
+    }
+   ],
+   "category": "strength_unitless",
+   "id": "B008",
+   "note": "a bare number is not a strength without a unit; it must be flagged, never guessed",
+   "statements": [
+    "amlodipine",
+    "metformin"
+   ],
+   "text": "metformin 500 BD and amlodipine 5 OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "losartan",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    },
+    {
+     "field": "strength",
+     "forbid": "any",
+     "kind": "flag",
+     "name": "losartan",
+     "surface": "50"
+    }
+   ],
+   "category": "strength_unitless",
+   "id": "B009",
+   "statements": [
+    "losartan"
+   ],
+   "text": "Tab Losartan 50 OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "pantoprazole",
+     "surface": "40 mg",
+     "value": [
+      40,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "pantoprazole",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    }
+   ],
+   "category": "strength_unitless",
+   "id": "B010",
+   "statements": [
+    "pantoprazole"
+   ],
+   "text": "Tab Pantoprazole 40 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "twice daily",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "3/12",
+     "value": [
+      3,
+      "month"
+     ]
+    }
+   ],
+   "category": "duration_abbrev",
+   "id": "B011",
+   "note": "3/12 is three months in clinical shorthand",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Rx metformin 500mg twice daily for 3/12"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "BD",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "1/52",
+     "value": [
+      1,
+      "week"
+     ]
+    }
+   ],
+   "category": "duration_abbrev",
+   "id": "B012",
+   "note": "1/52 is one week",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Tab Metformin 500 mg 1 BD x 1/52"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amoxicillin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amoxicillin",
+     "surface": "TDS",
+     "value": {
+      "tpd": 3
+     }
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "amoxicillin",
+     "surface": "7/7",
+     "value": [
+      7,
+      "day"
+     ]
+    }
+   ],
+   "category": "duration_abbrev",
+   "id": "B013",
+   "note": "7/7 is seven days",
+   "statements": [
+    "amoxicillin"
+   ],
+   "text": "Tab Amoxicillin 500 mg TDS x 7/7"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "QID",
+     "value": {
+      "tpd": 4
+     }
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "for 5 days",
+     "value": [
+      5,
+      "day"
+     ]
+    }
+   ],
+   "category": "duration_abbrev",
+   "id": "B014",
+   "statements": [
+    "paracetamol"
+   ],
+   "text": "Tab Paracetamol 500 mg QID for 5 days"
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "Stopped",
+     "value": "stopped"
+    },
+    {
+     "field": "duration",
+     "kind": "absent",
+     "name": "metformin",
+     "surface": "two weeks ago"
+    }
+   ],
+   "category": "past_reference",
+   "id": "B015",
+   "note": "'two weeks ago' says when, not for how long; it must never become a duration",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Stopped metformin two weeks ago"
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "aspirin",
+     "surface": "stopped",
+     "value": "stopped"
+    },
+    {
+     "field": "duration",
+     "kind": "absent",
+     "name": "aspirin",
+     "surface": "3 months ago"
+    }
+   ],
+   "category": "past_reference",
+   "id": "B016",
+   "statements": [
+    "aspirin"
+   ],
+   "text": "Patient stopped aspirin 3 months ago"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "5 mg",
+     "value": [
+      5,
+      "mg"
+     ]
+    },
+    {
+     "field": "duration",
+     "kind": "flag",
+     "name": "amlodipine",
+     "surface": "since last year"
+    }
+   ],
+   "category": "past_reference",
+   "id": "B017",
+   "statements": [
+    "amlodipine"
+   ],
+   "text": "Patient reports taking amlodipine 5 mg since last year"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "BD",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "duration",
+     "kind": "absent",
+     "name": "metformin",
+     "surface": "review in 2 weeks"
+    }
+   ],
+   "category": "past_reference",
+   "id": "B018",
+   "note": "a follow-up interval is not a treatment duration",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Metformin 500 mg BD, review in 2 weeks"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "5mg",
+     "value": [
+      5,
+      "mg"
+     ]
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "telmisartan",
+     "surface": "40mg",
+     "value": [
+      40,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "flag",
+     "name": "amlodipine",
+     "surface": "OD"
+    }
+   ],
+   "category": "combination",
+   "id": "B019",
+   "note": "a fixed-dose combination shares one frequency; the first component must not silently lose it (flag or share it)",
+   "statements": [
+    "amlodipine",
+    "telmisartan"
+   ],
+   "text": "Tab Amlodipine 5mg + Telmisartan 40mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "telmisartan",
+     "surface": "40 mg",
+     "value": [
+      40,
+      "mg"
+     ]
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "hydrochlorothiazide",
+     "surface": "12.5 mg",
+     "value": [
+      12.5,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "flag",
+     "name": "telmisartan",
+     "surface": "OD"
+    }
+   ],
+   "category": "combination",
+   "id": "B020",
+   "statements": [
+    "hydrochlorothiazide",
+    "telmisartan"
+   ],
+   "text": "Tab Telmisartan 40 mg + Hydrochlorothiazide 12.5 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "aspirin",
+     "surface": "75 mg",
+     "value": [
+      75,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "aspirin",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    },
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "aspirin",
+     "surface": "continue",
+     "value": "active"
+    }
+   ],
+   "category": "allergy",
+   "id": "B021",
+   "note": "the allergy clause must not create a second medication mention",
+   "statements": [
+    "aspirin"
+   ],
+   "text": "No history of aspirin allergy; continue aspirin 75 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "TDS",
+     "value": {
+      "tpd": 3
+     }
+    }
+   ],
+   "category": "allergy",
+   "id": "B022",
+   "statements": [
+    "paracetamol"
+   ],
+   "text": "Allergic to penicillin. Tab Paracetamol 500 mg TDS"
+  },
+  {
+   "attributes": [],
+   "category": "allergy",
+   "id": "B023",
+   "statements": [],
+   "text": "Penicillin allergy noted"
+  },
+  {
+   "attributes": [],
+   "category": "negation",
+   "id": "C001",
+   "note": "a prohibited medication is not a prescribed medication",
+   "statements": [],
+   "text": "Do not take amlodipine."
+  },
+  {
+   "attributes": [],
+   "category": "negation",
+   "id": "C002",
+   "statements": [],
+   "text": "Patient is not on metformin"
+  },
+  {
+   "attributes": [],
+   "category": "negation",
+   "id": "C003",
+   "statements": [],
+   "text": "No longer taking aspirin 75 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "BD",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "status",
+     "kind": "flag",
+     "name": "metformin",
+     "surface": "Do not stop"
+    }
+   ],
+   "category": "negation",
+   "id": "C004",
+   "note": "'do not stop' is a continue instruction; if the cue is not resolved it must be flagged, never read as stopped",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Do not stop metformin 500 mg BD"
+  },
+  {
+   "attributes": [],
+   "category": "negation",
+   "id": "C005",
+   "statements": [],
+   "text": "Patient refused metformin"
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "atorvastatin",
+     "surface": "Stop",
+     "value": "stopped"
+    },
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "continue",
+     "value": "active"
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "5 mg",
+     "value": [
+      5,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    }
+   ],
+   "category": "negation",
+   "id": "C006",
+   "note": "two cues, each must stay with its own medication",
+   "statements": [
+    "amlodipine",
+    "atorvastatin"
+   ],
+   "text": "Stop atorvastatin but continue amlodipine 5 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "BD",
+     "value": {
+      "tpd": 2
+     }
+    }
+   ],
+   "category": "hedge",
+   "id": "C007",
+   "note": "values may be stated; the hedge must be carried as a flag (checked by the harness through the hedged flag)",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Tab Metformin 500 mg BD (?)"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "5 mg",
+     "value": [
+      5,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "once daily",
+     "value": {
+      "tpd": 1
+     }
+    }
+   ],
+   "category": "hedge",
+   "id": "C008",
+   "statements": [
+    "amlodipine"
+   ],
+   "text": "Probably taking amlodipine 5 mg once daily"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "forbid": [
+      {
+       "tpd": 1
+      }
+     ],
+     "kind": "flag",
+     "name": "metformin",
+     "surface": "once weekly"
+    }
+   ],
+   "category": "unsupported_schedule",
+   "id": "C009",
+   "note": "once weekly must never be stated as once daily",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Metformin 500 mg once weekly"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "prednisolone",
+     "surface": "40 mg",
+     "value": [
+      40,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "flag",
+     "name": "prednisolone",
+     "surface": "taper"
+    }
+   ],
+   "category": "unsupported_schedule",
+   "id": "C010",
+   "statements": [
+    "prednisolone"
+   ],
+   "text": "Tab Prednisolone 40 mg taper over 2 weeks"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "forbid": [
+      {
+       "tpd": 1
+      }
+     ],
+     "kind": "flag",
+     "name": "metformin",
+     "surface": "alternate days"
+    }
+   ],
+   "category": "unsupported_schedule",
+   "id": "C011",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Tab Metformin 500 mg on alternate days"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "SOS",
+     "value": {
+      "prn": true
+     }
+    },
+    {
+     "field": "frequency",
+     "kind": "flag",
+     "name": "metformin",
+     "surface": "for pain"
+    }
+   ],
+   "category": "prn",
+   "id": "C012",
+   "note": "the PRN indication must be accounted for",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Metformin 500 mg SOS for pain"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "TDS",
+     "value": {
+      "tpd": 3
+     }
+    },
+    {
+     "field": "dose_quantity",
+     "forbid": [
+      [
+       1,
+       "tab"
+      ],
+      [
+       2,
+       "tab"
+      ]
+     ],
+     "kind": "flag",
+     "name": "paracetamol",
+     "surface": "1-2 tabs"
+    }
+   ],
+   "category": "range",
+   "id": "C013",
+   "note": "a dose range cannot be one value; flag",
+   "statements": [
+    "paracetamol"
+   ],
+   "text": "Tab Paracetamol 500 mg 1-2 tabs TDS"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "forbid": [
+      {
+       "tpd": 2
+      },
+      {
+       "tpd": 3
+      }
+     ],
+     "kind": "flag",
+     "name": "paracetamol",
+     "surface": "2 to 3 times a day"
+    }
+   ],
+   "category": "range",
+   "id": "C014",
+   "statements": [
+    "paracetamol"
+   ],
+   "text": "Tab Paracetamol 500 mg 2 to 3 times a day"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "BD",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "formulation",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "Tab",
+     "value": "tablet"
+    }
+   ],
+   "category": "release_type",
+   "id": "D001",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Tab Metformin SR 500 mg BD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "BD",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "5 mg",
+     "value": [
+      5,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    }
+   ],
+   "category": "multi_statement",
+   "id": "D002",
+   "statements": [
+    "amlodipine",
+    "metformin"
+   ],
+   "text": "Tab Metformin 500 mg BD. Tab Amlodipine 5 mg OD."
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "BD",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "5 mg",
+     "value": [
+      5,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    }
+   ],
+   "category": "multi_statement",
+   "id": "D003",
+   "statements": [
+    "amlodipine",
+    "metformin"
+   ],
+   "text": "Metformin 500 mg BD and amlodipine 5 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "formulation",
+     "kind": "value",
+     "name": "insulin glargine",
+     "surface": "Inj",
+     "value": "injection"
+    },
+    {
+     "field": "dose_quantity",
+     "kind": "value",
+     "name": "insulin glargine",
+     "surface": "10 units",
+     "value": [
+      10,
+      "unit"
+     ]
+    },
+    {
+     "field": "route",
+     "kind": "value",
+     "name": "insulin glargine",
+     "surface": "SC",
+     "value": "sc"
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "insulin glargine",
+     "surface": "at night",
+     "value": {
+      "tpd": 1
+     }
+    }
+   ],
+   "category": "route",
+   "id": "D004",
+   "statements": [
+    "insulin glargine"
+   ],
+   "text": "Inj Insulin glargine 10 units SC at night"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "levothyroxine",
+     "surface": "0.5 mg",
+     "value": [
+      0.5,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "levothyroxine",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    }
+   ],
+   "category": "decimal",
+   "id": "D005",
+   "statements": [
+    "levothyroxine"
+   ],
+   "text": "Tab Levothyroxine 0.5 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "2.5 mg",
+     "value": [
+      2.5,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    }
+   ],
+   "category": "decimal",
+   "id": "D006",
+   "statements": [
+    "amlodipine"
+   ],
+   "text": "Tab Amlodipine 2.5 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "omeprazole",
+     "surface": "twenty milligram",
+     "value": [
+      20,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "omeprazole",
+     "surface": "once daily",
+     "value": {
+      "tpd": 1
+     }
+    }
+   ],
+   "category": "dictation_numbers",
+   "id": "D007",
+   "statements": [
+    "omeprazole"
+   ],
+   "text": "Omeprazole twenty milligram once daily."
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "five hundred milligram",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "three times a day",
+     "value": {
+      "tpd": 3
+     }
+    },
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "Start",
+     "value": "started"
+    }
+   ],
+   "category": "dictation_numbers",
+   "id": "D008",
+   "statements": [
+    "paracetamol"
+   ],
+   "text": "Start paracetamol five hundred milligram three times a day."
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "levothyroxine",
+     "surface": "twenty five microgram",
+     "value": [
+      25,
+      "mcg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "levothyroxine",
+     "surface": "in the morning",
+     "value": {
+      "tpd": 1
+     }
+    }
+   ],
+   "category": "dictation_numbers",
+   "id": "D009",
+   "statements": [
+    "levothyroxine"
+   ],
+   "text": "Levothyroxine twenty five microgram in the morning."
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "Hold",
+     "value": "held"
+    },
+    {
+     "field": "duration",
+     "kind": "flag",
+     "name": "metformin",
+     "surface": "until the scan"
+    }
+   ],
+   "category": "status_cues",
+   "id": "D010",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Hold metformin until the scan"
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "aspirin",
+     "surface": "Restart",
+     "value": "started"
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "aspirin",
+     "surface": "75 mg",
+     "value": [
+      75,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "aspirin",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    }
+   ],
+   "category": "status_cues",
+   "id": "D011",
+   "statements": [
+    "aspirin"
+   ],
+   "text": "Restart aspirin 75 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "Reduce",
+     "value": "changed"
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "2.5 mg",
+     "value": [
+      2.5,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "surface": "OD",
+     "value": {
+      "tpd": 1
+     }
+    }
+   ],
+   "category": "status_cues",
+   "id": "D012",
+   "statements": [
+    "amlodipine"
+   ],
+   "text": "Reduce amlodipine to 2.5 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "every 12 hours",
+     "value": {
+      "tpd": 2
+     }
+    }
+   ],
+   "category": "frequency_forms",
+   "id": "D013",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Tab Metformin 500 mg every 12 hours"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "paracetamol",
+     "surface": "1-1-1",
+     "value": {
+      "tpd": 3
+     }
+    }
+   ],
+   "category": "frequency_forms",
+   "id": "D014",
+   "statements": [
+    "paracetamol"
+   ],
+   "text": "Tab Paracetamol 500 mg 1-1-1"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amoxicillin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amoxicillin",
+     "surface": "TDS",
+     "value": {
+      "tpd": 3
+     }
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "amoxicillin",
+     "surface": "for one week",
+     "value": [
+      1,
+      "week"
+     ]
+    }
+   ],
+   "category": "duration_forms",
+   "id": "D015",
+   "statements": [
+    "amoxicillin"
+   ],
+   "text": "Tab Amoxicillin 500 mg TDS for one week"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "500 mg",
+     "value": [
+      500,
+      "mg"
+     ]
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "surface": "BD",
+     "value": {
+      "tpd": 2
+     }
+    },
+    {
+     "field": "duration",
+     "kind": "flag",
+     "name": "metformin",
+     "surface": "till follow up"
+    }
+   ],
+   "category": "duration_forms",
+   "id": "D016",
+   "statements": [
+    "metformin"
+   ],
+   "text": "Tab Metformin 500 mg BD till follow up"
+  },
+  {
+   "attributes": [],
+   "category": "noise_text",
+   "id": "D017",
+   "note": "header text must not create a medication",
+   "statements": [],
+   "text": "Clinic OPD     Date: 2025-01-09"
+  },
+  {
+   "attributes": [],
+   "category": "noise_text",
+   "id": "D018",
+   "statements": [],
+   "text": "Signature: ____________"
+  },
+  {
+   "attributes": [],
+   "category": "noise_text",
+   "id": "D019",
+   "statements": [],
+   "text": "Review after 2 weeks with blood sugar report"
+  }
+ ],
+ "version": "1.0.0"
+}

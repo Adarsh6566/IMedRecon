@@ -1,0 +1,91 @@
+{
+ "dynamic": {
+  "attributes_read": [
+   "date",
+   "encounter_id",
+   "encounters",
+   "index",
+   "line_index",
+   "mentions",
+   "meta",
+   "patient_id",
+   "rendered_text",
+   "source_id",
+   "source_type",
+   "sources"
+  ],
+  "outside_allowed": []
+ },
+ "poison": {
+  "observed_text": {
+   "clean_dataset": "7b7107398aa0645c73d447c5ca50b4780847f84767ad9a68fd047775ffe17664",
+   "identical": true,
+   "poisoned_dataset": "7b7107398aa0645c73d447c5ca50b4780847f84767ad9a68fd047775ffe17664"
+  },
+  "rendered_text": {
+   "clean_dataset": "e7fabc0c076218f9b5bb6d6ad61cdc9fdaae39bfc20a55be4783d439364ad810",
+   "identical": true,
+   "poisoned_dataset": "e7fabc0c076218f9b5bb6d6ad61cdc9fdaae39bfc20a55be4783d439364ad810"
+  }
+ },
+ "statement": "Prediction functions receive only the system view; gold objects are read by the scoring layer after predictions exist.",
+ "static": {
+  "allowed_attributes_used": {
+   "_history_source": [],
+   "_text_source": [],
+   "build_inputs": [],
+   "predict": [],
+   "system_view": [
+    "date",
+    "encounter_id",
+    "encounters",
+    "index",
+    "line_index",
+    "mentions",
+    "meta",
+    "patient_id",
+    "source_id",
+    "source_type",
+    "sources"
+   ]
+  },
+  "forbidden_names": [
+   "intended_text",
+   "ingredients",
+   "event_id",
+   "events",
+   "pairs",
+   "evidence",
+   "field_state",
+   "corruption_mask",
+   "brand",
+   "formulation",
+   "route",
+   "dose_quantity",
+   "frequency",
+   "food_timing",
+   "duration",
+   "status",
+   "stated_date",
+   "media_clean_ref",
+   "media_observed_ref",
+   "history",
+   "relation",
+   "gold_label",
+   "lineage_id",
+   "substitution_of",
+   "previous_event_id",
+   "mention_id",
+   "determinable",
+   "cause"
+  ],
+  "functions": [
+   "system_view",
+   "build_inputs",
+   "predict",
+   "_history_source",
+   "_text_source"
+  ],
+  "violations": {}
+ }
+}

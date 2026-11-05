@@ -1,0 +1,1 @@
+{"engine": "windows-media-ocr", "engine_version": null, "modality": "document", "notes": ["engine failure: Windows OCR returned unreadable output for artifacts/benchmark/corpus\\images/IMG-S-P029-3-RX-P3.jpg"], "page_units": {}, "path": "IMG-S-P029-3-RX-P3.jpg", "sha256": "", "source_id": "S-P029-3-RX", "text_exact": false, "units": []}

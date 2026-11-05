@@ -1,0 +1,121 @@
+{
+ "corpus_a": {
+  "audios": 186,
+  "environment": {
+   "audio_rate_hz": 22050,
+   "fonts": {
+    "arial.ttf": "edfbd22a3d088fc2f5d7c79b8c9c732df6dc878a60f0a80be0f92a3c7a634404",
+    "cour.ttf": "e4a66a0259718d0c8f4b6e14319b4803ced45afbddf3abba8b8c3e2006856206",
+    "times.ttf": "0bf1b21b27b370039b60eca23d532c3fe3fb308750d8f13816db70a6cb666804"
+   },
+   "pillow": "12.3.0",
+   "platform": "Windows-10-10.0.26300-SP0",
+   "python": "3.11.9",
+   "tts": "Windows System.Speech (SAPI)"
+  },
+  "gold_hash": "a73b91b39d5a6737d25b691c59b16a531bc35f639f1720eb4d4c03db76193f87",
+  "id": "imr-mm-bench",
+  "images": 196,
+  "manifest_file_sha256": "f05b0edf03f89be9c69c6ec24ed8728f27936ac8204e645397ba6aca96f5a894",
+  "n_patients": 30,
+  "not_rendered": {
+   "dictation_non_english_lines": 93,
+   "dictation_non_english_sources": 47,
+   "history_lines": 187,
+   "rx_handwritten_lines": 127
+  },
+  "pilot_dataset_hash": "f5331671b5769685f4456bf386e33d855e7bbf39eb3fb664613a29c3590344ef",
+  "render_hash": "fb3cafe6b10bdb6459cddbc085154ebca18278494682cd3a168825d691f1c588",
+  "seed": 0,
+  "totals": {
+   "dictation_en_lines": 134,
+   "mentions": 644,
+   "rx_printed_lines": 103
+  },
+  "version": "1.0.0"
+ },
+ "corpus_b": {
+  "audios": 186,
+  "environment": {
+   "audio_rate_hz": 22050,
+   "fonts": {
+    "arial.ttf": "edfbd22a3d088fc2f5d7c79b8c9c732df6dc878a60f0a80be0f92a3c7a634404",
+    "cour.ttf": "e4a66a0259718d0c8f4b6e14319b4803ced45afbddf3abba8b8c3e2006856206",
+    "times.ttf": "0bf1b21b27b370039b60eca23d532c3fe3fb308750d8f13816db70a6cb666804"
+   },
+   "pillow": "12.3.0",
+   "platform": "Windows-10-10.0.26300-SP0",
+   "python": "3.11.9",
+   "tts": "Windows System.Speech (SAPI)"
+  },
+  "gold_hash": "a73b91b39d5a6737d25b691c59b16a531bc35f639f1720eb4d4c03db76193f87",
+  "id": "imr-mm-bench",
+  "images": 196,
+  "manifest_file_sha256": "f05b0edf03f89be9c69c6ec24ed8728f27936ac8204e645397ba6aca96f5a894",
+  "n_patients": 30,
+  "not_rendered": {
+   "dictation_non_english_lines": 93,
+   "dictation_non_english_sources": 47,
+   "history_lines": 187,
+   "rx_handwritten_lines": 127
+  },
+  "pilot_dataset_hash": "f5331671b5769685f4456bf386e33d855e7bbf39eb3fb664613a29c3590344ef",
+  "render_hash": "fb3cafe6b10bdb6459cddbc085154ebca18278494682cd3a168825d691f1c588",
+  "seed": 0,
+  "totals": {
+   "dictation_en_lines": 134,
+   "mentions": 644,
+   "rx_printed_lines": 103
+  },
+  "version": "1.0.0"
+ },
+ "metric_differences_excluding_volatile": [],
+ "metrics_identical": true,
+ "negative_control_audio": {
+  "byte_different": [],
+  "files": 36
+ },
+ "prediction_hashes": {
+  "AUD-A0 (English dictation via ASR, rest clean text)": true,
+  "AUD-A1 (English dictation via ASR, rest clean text)": true,
+  "AUD-A2 (English dictation via ASR, rest clean text)": true,
+  "IMG-P0 (printed Rx via OCR, rest clean text)": true,
+  "IMG-P1 (printed Rx via OCR, rest clean text)": true,
+  "IMG-P2 (printed Rx via OCR, rest clean text)": true,
+  "IMG-P3 (printed Rx via OCR, rest clean text)": true,
+  "MM-heavy (IMG-P3 + AUD-A2)": true,
+  "MM-mild (IMG-P1 + AUD-A1)": true,
+  "TXT-clean (gold rendered text, parser upper bound)": true,
+  "TXT-observed (pilot text with simulated corruption, existing harness)": true
+ },
+ "prediction_hashes_identical": true,
+ "recognition_files": {
+  "a": 382,
+  "b": 382,
+  "byte_different": []
+ },
+ "same_manifest_hashes": {
+  "gold_hash": true,
+  "manifest_file_sha256": true,
+  "pilot_dataset_hash": true,
+  "render_hash": true
+ },
+ "volatile_wall_time_real_time_factor_by_audio_profile": {
+  "A0": [
+   0.22675474759826694,
+   0.20919580179815128
+  ],
+  "A1": [
+   0.21772856632436877,
+   0.20150912908504087
+  ],
+  "A2": [
+   0.23752012457181043,
+   0.22804856939344023
+  ]
+ },
+ "wall_seconds_total": [
+  1288.7426437999966,
+  1098.5544905999996
+ ]
+}
