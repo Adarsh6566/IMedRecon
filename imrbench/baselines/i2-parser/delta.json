@@ -1,0 +1,538 @@
+{
+ "audit": {
+  "after": {
+   "attributes": 160,
+   "correct": 139,
+   "correct_partial_drop": 0,
+   "flagged": 16,
+   "missing_statements": 0,
+   "probes_with_a_silent_drop": 1,
+   "resolved": 4,
+   "silent_drop": 1,
+   "silent_drop_rate": 0.00625,
+   "silent_drops": 1,
+   "spurious_statements": 0,
+   "wrong_value": 0
+  },
+  "before": {
+   "attributes": 160,
+   "correct": 132,
+   "correct_partial_drop": 2,
+   "flagged": 7,
+   "missing_statements": 1,
+   "probes_with_a_silent_drop": 13,
+   "resolved": 2,
+   "silent_drop": 12,
+   "silent_drop_rate": 0.0875,
+   "silent_drops": 14,
+   "spurious_statements": 2,
+   "wrong_value": 5
+  },
+  "changed_attributes": [
+   {
+    "after": "resolved",
+    "before": "silent_drop",
+    "category": "dose_fraction",
+    "field": "dose_quantity",
+    "probe": "B001",
+    "stated_after": [
+     0.5,
+     "tab"
+    ],
+    "stated_before": null,
+    "surface": "half a tablet",
+    "text": "Take half a tablet of metformin 500 mg twice daily",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "half"
+    ]
+   },
+   {
+    "after": "resolved",
+    "before": "silent_drop",
+    "category": "dose_fraction",
+    "field": "dose_quantity",
+    "probe": "B004",
+    "stated_after": [
+     1.5,
+     "tab"
+    ],
+    "stated_before": null,
+    "surface": "one and a half tablets",
+    "text": "Take one and a half tablets of aspirin 75 mg once a day",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "one",
+     "half"
+    ]
+   },
+   {
+    "after": "correct",
+    "before": "correct_partial_drop",
+    "category": "meal_list",
+    "field": "food_timing",
+    "probe": "B005",
+    "stated_after": "after_food",
+    "stated_before": "after_food",
+    "surface": "after breakfast and dinner",
+    "text": "Tab Metformin 500mg 1-0-1 after breakfast and dinner",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "dinner"
+    ]
+   },
+   {
+    "after": "correct",
+    "before": "correct_partial_drop",
+    "category": "meal_list",
+    "field": "food_timing",
+    "probe": "B006",
+    "stated_after": "before_food",
+    "stated_before": "before_food",
+    "surface": "before lunch and dinner",
+    "text": "Tab Glimepiride 2 mg OD before lunch and dinner",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "dinner"
+    ]
+   },
+   {
+    "after": "flagged",
+    "before": "silent_drop",
+    "category": "strength_unitless",
+    "field": "strength",
+    "probe": "B008",
+    "stated_after": null,
+    "stated_before": null,
+    "surface": "500",
+    "text": "metformin 500 BD and amlodipine 5 OD",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "500"
+    ]
+   },
+   {
+    "after": "flagged",
+    "before": "silent_drop",
+    "category": "strength_unitless",
+    "field": "strength",
+    "probe": "B009",
+    "stated_after": null,
+    "stated_before": null,
+    "surface": "50",
+    "text": "Tab Losartan 50 OD",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "50"
+    ]
+   },
+   {
+    "after": "correct",
+    "before": "silent_drop",
+    "category": "duration_abbrev",
+    "field": "duration",
+    "probe": "B011",
+    "stated_after": [
+     3.0,
+     "month"
+    ],
+    "stated_before": null,
+    "surface": "3/12",
+    "text": "Rx metformin 500mg twice daily for 3/12",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "3/12"
+    ]
+   },
+   {
+    "after": "correct",
+    "before": "silent_drop",
+    "category": "duration_abbrev",
+    "field": "duration",
+    "probe": "B012",
+    "stated_after": [
+     1.0,
+     "week"
+    ],
+    "stated_before": null,
+    "surface": "1/52",
+    "text": "Tab Metformin 500 mg 1 BD x 1/52",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "1/52"
+    ]
+   },
+   {
+    "after": "correct",
+    "before": "silent_drop",
+    "category": "duration_abbrev",
+    "field": "duration",
+    "probe": "B013",
+    "stated_after": [
+     7.0,
+     "day"
+    ],
+    "stated_before": null,
+    "surface": "7/7",
+    "text": "Tab Amoxicillin 500 mg TDS x 7/7",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "7/7"
+    ]
+   },
+   {
+    "after": "flagged",
+    "before": "wrong_value",
+    "category": "past_reference",
+    "field": "duration",
+    "probe": "B015",
+    "stated_after": null,
+    "stated_before": [
+     2.0,
+     "week"
+    ],
+    "surface": "two weeks ago",
+    "text": "Stopped metformin two weeks ago",
+    "unaccounted_after": [],
+    "unaccounted_before": []
+   },
+   {
+    "after": "flagged",
+    "before": "wrong_value",
+    "category": "past_reference",
+    "field": "duration",
+    "probe": "B016",
+    "stated_after": null,
+    "stated_before": [
+     3.0,
+     "month"
+    ],
+    "surface": "3 months ago",
+    "text": "Patient stopped aspirin 3 months ago",
+    "unaccounted_after": [],
+    "unaccounted_before": []
+   },
+   {
+    "after": "flagged",
+    "before": "wrong_value",
+    "category": "past_reference",
+    "field": "duration",
+    "probe": "B018",
+    "stated_after": null,
+    "stated_before": [
+     2.0,
+     "week"
+    ],
+    "surface": "review in 2 weeks",
+    "text": "Metformin 500 mg BD, review in 2 weeks",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "review"
+    ]
+   },
+   {
+    "after": "flagged",
+    "before": "silent_drop",
+    "category": "combination",
+    "field": "frequency",
+    "probe": "B019",
+    "stated_after": null,
+    "stated_before": null,
+    "surface": "OD",
+    "text": "Tab Amlodipine 5mg + Telmisartan 40mg OD",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "OD"
+    ]
+   },
+   {
+    "after": "flagged",
+    "before": "silent_drop",
+    "category": "combination",
+    "field": "frequency",
+    "probe": "B020",
+    "stated_after": null,
+    "stated_before": null,
+    "surface": "OD",
+    "text": "Tab Telmisartan 40 mg + Hydrochlorothiazide 12.5 mg OD",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "OD"
+    ]
+   },
+   {
+    "after": "flagged",
+    "before": "silent_drop",
+    "category": "negation",
+    "field": "status",
+    "probe": "C004",
+    "stated_after": null,
+    "stated_before": null,
+    "surface": "Do not stop",
+    "text": "Do not stop metformin 500 mg BD",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "Do",
+     "not"
+    ]
+   },
+   {
+    "after": "correct",
+    "before": "flagged",
+    "category": "negation",
+    "field": "status",
+    "probe": "C006",
+    "stated_after": "stopped",
+    "stated_before": null,
+    "surface": "Stop",
+    "text": "Stop atorvastatin but continue amlodipine 5 mg OD",
+    "unaccounted_after": [],
+    "unaccounted_before": []
+   },
+   {
+    "after": "flagged",
+    "before": "wrong_value",
+    "category": "range",
+    "field": "dose_quantity",
+    "probe": "C013",
+    "stated_after": null,
+    "stated_before": [
+     2.0,
+     "tab"
+    ],
+    "surface": "1-2 tabs",
+    "text": "Tab Paracetamol 500 mg 1-2 tabs TDS",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "1-2"
+    ]
+   },
+   {
+    "after": "flagged",
+    "before": "wrong_value",
+    "category": "range",
+    "field": "frequency",
+    "probe": "C014",
+    "stated_after": null,
+    "stated_before": {
+     "prn": false,
+     "tpd": 3
+    },
+    "surface": "2 to 3 times a day",
+    "text": "Tab Paracetamol 500 mg 2 to 3 times a day",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "2"
+    ]
+   },
+   {
+    "after": "correct",
+    "before": "silent_drop",
+    "category": "dictation_numbers",
+    "field": "frequency",
+    "probe": "D009",
+    "stated_after": {
+     "prn": false,
+     "tpd": 1
+    },
+    "stated_before": null,
+    "surface": "in the morning",
+    "text": "Levothyroxine twenty five microgram in the morning.",
+    "unaccounted_after": [],
+    "unaccounted_before": [
+     "morning"
+    ]
+   }
+  ],
+  "label": "SYNTHETIC - not evidence of clinical or real-world performance"
+ },
+ "conditions": [
+  {
+   "condition": "AUD-A0",
+   "correct_after": 0.9768580329327993,
+   "correct_before": 0.9661771250556297,
+   "e3_unchanged": true,
+   "extra_after": 79,
+   "extra_before": 79,
+   "gold_fields": 2247,
+   "missed_flagged_after": 0.0013351134846461949,
+   "missed_flagged_before": 0.0008900756564307966,
+   "missed_silent_after": 0.004450378282153983,
+   "missed_silent_before": 0.01557632398753894,
+   "no_statement_after": 0.017356475300400534,
+   "no_statement_before": 0.017356475300400534,
+   "wrong_after": 0.0,
+   "wrong_before": 0.0
+  },
+  {
+   "condition": "AUD-A1",
+   "correct_after": 0.9692923898531375,
+   "correct_before": 0.9595015576323987,
+   "e3_unchanged": true,
+   "extra_after": 81,
+   "extra_before": 81,
+   "gold_fields": 2247,
+   "missed_flagged_after": 0.0013351134846461949,
+   "missed_flagged_before": 0.0008900756564307966,
+   "missed_silent_after": 0.0035603026257231864,
+   "missed_silent_before": 0.013796172674677348,
+   "no_statement_after": 0.025367156208277702,
+   "no_statement_before": 0.025367156208277702,
+   "wrong_after": 0.0004450378282153983,
+   "wrong_before": 0.0004450378282153983
+  },
+  {
+   "condition": "AUD-A2",
+   "correct_after": 0.956386292834891,
+   "correct_before": 0.9470404984423676,
+   "e3_unchanged": true,
+   "extra_after": 78,
+   "extra_before": 78,
+   "gold_fields": 2247,
+   "missed_flagged_after": 0.0017801513128615932,
+   "missed_flagged_before": 0.0008900756564307966,
+   "missed_silent_after": 0.010235870048954161,
+   "missed_silent_before": 0.020471740097908322,
+   "no_statement_after": 0.030707610146862484,
+   "no_statement_before": 0.030707610146862484,
+   "wrong_after": 0.0008900756564307966,
+   "wrong_before": 0.0008900756564307966
+  },
+  {
+   "condition": "IMG-P0",
+   "correct_after": 0.9501557632398754,
+   "correct_before": 0.9376947040498442,
+   "e3_unchanged": true,
+   "extra_after": 80,
+   "extra_before": 80,
+   "gold_fields": 2247,
+   "missed_flagged_after": 0.0026702269692923898,
+   "missed_flagged_before": 0.0017801513128615932,
+   "missed_silent_after": 0.032487761459724075,
+   "missed_silent_before": 0.045838896306186025,
+   "no_statement_after": 0.014686248331108143,
+   "no_statement_before": 0.014686248331108143,
+   "wrong_after": 0.0,
+   "wrong_before": 0.0
+  },
+  {
+   "condition": "IMG-P1",
+   "correct_after": 0.9603916332888296,
+   "correct_before": 0.9479305740987984,
+   "e3_unchanged": true,
+   "extra_after": 80,
+   "extra_before": 80,
+   "gold_fields": 2247,
+   "missed_flagged_after": 0.0017801513128615932,
+   "missed_flagged_before": 0.0017801513128615932,
+   "missed_silent_after": 0.0262572318647085,
+   "missed_silent_before": 0.03871829105473965,
+   "no_statement_after": 0.011570983533600357,
+   "no_statement_before": 0.011570983533600357,
+   "wrong_after": 0.0,
+   "wrong_before": 0.0
+  },
+  {
+   "condition": "IMG-P2",
+   "correct_after": 0.9425901201602136,
+   "correct_before": 0.9301290609701824,
+   "e3_unchanged": true,
+   "extra_after": 80,
+   "extra_before": 80,
+   "gold_fields": 2247,
+   "missed_flagged_after": 0.0035603026257231864,
+   "missed_flagged_before": 0.0017801513128615932,
+   "missed_silent_after": 0.03827325322652426,
+   "missed_silent_before": 0.052514463729417,
+   "no_statement_after": 0.01557632398753894,
+   "no_statement_before": 0.01557632398753894,
+   "wrong_after": 0.0,
+   "wrong_before": 0.0
+  },
+  {
+   "condition": "IMG-P3",
+   "correct_after": 0.8322207387627948,
+   "correct_before": 0.8197596795727636,
+   "e3_unchanged": true,
+   "extra_after": 80,
+   "extra_before": 80,
+   "gold_fields": 2247,
+   "missed_flagged_after": 0.0026702269692923898,
+   "missed_flagged_before": 0.0017801513128615932,
+   "missed_silent_after": 0.021806853582554516,
+   "missed_silent_before": 0.03515798842901647,
+   "no_statement_after": 0.14285714285714285,
+   "no_statement_before": 0.14285714285714285,
+   "wrong_after": 0.0004450378282153983,
+   "wrong_before": 0.0004450378282153983
+  },
+  {
+   "condition": "MM-heavy",
+   "correct_after": 0.792167334223409,
+   "correct_before": 0.7828215398308856,
+   "e3_unchanged": true,
+   "extra_after": 78,
+   "extra_before": 78,
+   "gold_fields": 2247,
+   "missed_flagged_after": 0.0026702269692923898,
+   "missed_flagged_before": 0.0008900756564307966,
+   "missed_silent_after": 0.03204272363150868,
+   "missed_silent_before": 0.04316866933689364,
+   "no_statement_after": 0.17178460169114373,
+   "no_statement_before": 0.17178460169114373,
+   "wrong_after": 0.0013351134846461949,
+   "wrong_before": 0.0013351134846461949
+  },
+  {
+   "condition": "MM-mild",
+   "correct_after": 0.9332443257676902,
+   "correct_before": 0.9234534935469515,
+   "e3_unchanged": true,
+   "extra_after": 81,
+   "extra_before": 81,
+   "gold_fields": 2247,
+   "missed_flagged_after": 0.0013351134846461949,
+   "missed_flagged_before": 0.0008900756564307966,
+   "missed_silent_after": 0.029817534490431688,
+   "missed_silent_before": 0.04005340453938585,
+   "no_statement_after": 0.03515798842901647,
+   "no_statement_before": 0.03515798842901647,
+   "wrong_after": 0.0004450378282153983,
+   "wrong_before": 0.0004450378282153983
+  },
+  {
+   "condition": "TXT-clean",
+   "correct_after": 0.9964396973742768,
+   "correct_before": 0.9839786381842457,
+   "e3_unchanged": true,
+   "extra_after": 80,
+   "extra_before": 80,
+   "gold_fields": 2247,
+   "missed_flagged_after": 0.0017801513128615932,
+   "missed_flagged_before": 0.0017801513128615932,
+   "missed_silent_after": 0.0,
+   "missed_silent_before": 0.012461059190031152,
+   "no_statement_after": 0.0017801513128615932,
+   "no_statement_before": 0.0017801513128615932,
+   "wrong_after": 0.0,
+   "wrong_before": 0.0
+  },
+  {
+   "condition": "TXT-observed",
+   "correct_after": 0.9732977303070761,
+   "correct_before": 0.960836671117045,
+   "e3_unchanged": true,
+   "extra_after": 79,
+   "extra_before": 79,
+   "gold_fields": 2247,
+   "missed_flagged_after": 0.0022251891410769915,
+   "missed_flagged_before": 0.0022251891410769915,
+   "missed_silent_after": 0.0008900756564307966,
+   "missed_silent_before": 0.01335113484646195,
+   "no_statement_after": 0.004450378282153983,
+   "no_statement_before": 0.004450378282153983,
+   "wrong_after": 0.01913662661326213,
+   "wrong_before": 0.01913662661326213
+  }
+ ]
+}

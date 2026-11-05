@@ -5,6 +5,11 @@ What it returns is deliberately conservative:
   * a field that is mentioned but cannot be read, or that has conflicting readings, becomes an `Unresolved` item with the raw text and its locator, never a value;
   * negated, prohibited, allergic and hedged statements are marked, and negated ones are returned as excluded, not as medications;
   * any word the parser does not recognise inside a statement is reported (`unparsed_residual`), because an unrecognised word may be a stop or change cue.
+I-2 additions (information-loss fixes, each reported or stated, never dropped): halves, quarters and mixed numbers as dose quantities (other fractions are unresolved); a bare number after
+a name is an unresolved `unitless_strength`; n/7, n/52, n/12 are durations only after for / x / over (elsewhere unresolved `ambiguous_duration_shorthand`); "ago", "since ...", "review in ..."
+are time references (unresolved), not durations; ranges ("1-2 tabs", "2 to 3 times a day", "for 2-3 days", "every 4-6 hours") are unresolved; meal lists and times of day ("morning and night");
+"A + B" is a combination (both statements flagged, a schedule written once is attached to the statement that carries it and the other gets `combination_shared_schedule`); an allergy word right
+after the name excludes the statement; the whole negated phrase ("Do not stop") is the unresolved status text.
 A medication is anchored by a dosage form word ("Tab"), a status cue ("Stop"), or a name directly followed by a strength ("Metformin 500 mg").
 """
 from __future__ import annotations
@@ -57,6 +62,7 @@ NUMWORDS = set("zero one two three four five six seven eight nine ten eleven twe
                "eighty ninety hundred thousand point oh".split())
 NONNAME |= NUMWORDS
 NONNAME |= {"slash", "point", "over", "with", "after", "before", "food", "meal", "meals", "empty", "stomach", "b/f", "a/f", "w/f", "for", "the", "and", "then", "from", "into", "by"}
+NONNAME |= {"but", "yet", "however", "although", "while", "whereas", "except", "unless", "ago", "since", "within"}      # conjunctions and time words must not extend a medication name run
 
 QTY_FORM_RX = re.compile(r"\s+\d+(?:\.\d+)?\s*(?:tabs?|tablets?|caps?|capsules?)(?![a-z])", re.I)
 WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9'’]*(?:[-/+][A-Za-z0-9]+)*")
@@ -65,7 +71,26 @@ STRENGTH_RX = re.compile(r"(?P<n1>%s)(?:\s*/\s*(?P<n2>%s))?\s*(?P<u>%s)(?![A-Za-
 CONC_RX = re.compile(r"\s*/\s*(?P<d>\d+(?:\.\d+)?)\s*ml\b", re.I)
 UNIT_NORM = {"mg": "mg", "milligram": "mg", "milligrams": "mg", "mcg": "mcg", "ug": "mcg", "µg": "mcg", "microgram": "mcg", "micrograms": "mcg", "g": "g", "gm": "g", "gram": "g",
              "grams": "g", "iu": "IU", "international unit": "IU", "international units": "IU", "%": "%"}
-DOSE_RX = re.compile(r"(?:(?P<half>\bhalf(?: an?)?\b)|(?P<frac>\b1\s*/\s*2\b)|(?P<n>%s))\s*(?P<u>tabs?|tablets?|caps?|capsules?|drops?|puffs?|units?|ml|millilit(?:er|re)s?|applications?)\b(?!\s*/)" % NUM, re.I)
+DOSE_UNITS = r"tabs?|tablets?|caps?|capsules?|drops?|puffs?|units?|ml|millilit(?:er|re)s?|applications?"
+# a quantity in front of a dose unit: a number, a mixed number ("one and a half", "1 1/2", "1½"), a half / quarter, or a written fraction
+QTY = (r"(?:(?:%s)(?:\s*(?:and\s+(?:a\s+)?(?:half|quarter)|[½¼¾]|\s\d+\s*/\s*\d+))?|(?:(?:a|one)\s+)?(?:half|quarter)(?:\s+(?:of\s+)?an?\b)?|[½¼¾]|\d+\s*/\s*\d+)" % NUM)
+DOSE_RX = re.compile(r"(?P<q>%s)\s*(?P<u>%s)\b(?!\s*/)" % (QTY, DOSE_UNITS), re.I)
+DOSE_RANGE_RX = re.compile(r"(?P<a>%s)\s*(?:-|–|\bto\b)\s*(?P<b>%s)\s*(?P<u>%s)\b" % (NUM, NUM, DOSE_UNITS), re.I)
+FREQ_RANGE_RX = re.compile(r"(?P<a>%s)\s*(?:-|–|\bto\b)\s*(?P<b>%s)\s*times?(?:\s*(?:a|per|each)\s*day|\s*daily)?\b" % (NUM, NUM), re.I)
+HOURS_RANGE_RX = re.compile(r"\bevery\s+(?P<a>%s)\s*(?:-|–|\bto\b)\s*(?P<b>%s)\s*hours?\b" % (NUM, NUM), re.I)
+DUR_UNIT = r"(?:days?|weeks?|wks?|months?|mos?|years?|yrs?)"
+DURATION_RANGE_RX = re.compile(r"(?:(?:\bfor\b|\bx|×|\bover\b)\s*)?(?P<a>%s)\s*(?:-|–|\bto\b)\s*(?P<b>%s)\s*%s\b" % (NUM, NUM, DUR_UNIT), re.I)
+# clinical shorthand: n/7 days, n/52 weeks, n/12 months. Only read as a duration after for / x / over; elsewhere it is reported as ambiguous.
+SHORT_DUR_BODY = r"(?<![\d/.])(?P<n>\d{1,3})\s*/\s*(?P<d>7|52|12)(?![\d./])"
+SHORT_DUR_RX = re.compile(r"(?:\bfor\b|\bx|×|\bover\b)\s*" + SHORT_DUR_BODY, re.I)
+SHORT_DUR_BARE_RX = re.compile(SHORT_DUR_BODY)
+SHORT_UNIT = {"7": "day", "52": "week", "12": "month"}
+# time references that say WHEN, not for how long
+AGO_RX = re.compile(r"(?:\b(?:a|an)\b|%s)\s*%s\s+ago\b" % (NUM, DUR_UNIT), re.I)
+FUTURE_RX = re.compile(r"(?:\b(?:review|follow[- ]?up|recheck|reassess|re-?evaluate|revisit)\b\s*(?:\bin\b|\bafter\b|\bwithin\b|\bat\b)?\s*|\b(?:in|within)\s+)(?:%s)\s*%s\b" % (NUM, DUR_UNIT), re.I)
+SINCE_RX = re.compile(r"\bsince\s+(?:last\s+(?:year|month|week|summer|winter)|\d{4}\b|(?:a|an|%s)\s*%s(?:\s+ago)?)" % (NUM, DUR_UNIT), re.I)
+UNIT_FRACTION = {"½": 0.5, "¼": 0.25, "¾": 0.75}
+LEAD_QTY_RX = re.compile(r"(?:(?:%s)(?:\s*(?:and\s+(?:a\s+)?(?:half|quarter)|[½¼¾]|\s\d+\s*/\s*\d+))?|(?:(?:a|one)\s+)?(?:half|quarter)(?:\s+(?:of\s+)?an?\b)?|[½¼¾]|\d+\s*/\s*\d+)\s*$" % NUM, re.I)
 DOSE_UNIT = {"tab": "tab", "tabs": "tab", "tablet": "tab", "tablets": "tab", "cap": "cap", "caps": "cap", "capsule": "cap", "capsules": "cap", "drop": "drop", "drops": "drop",
              "puff": "puff", "puffs": "puff", "unit": "unit", "units": "unit", "ml": "ml", "milliliter": "ml", "milliliters": "ml", "millilitre": "ml", "millilitres": "ml",
              "application": "application", "applications": "application"}
@@ -74,16 +99,20 @@ ABBR_FREQ_RX = re.compile(r"\b(?P<k>OD|QD|BD|BID|TDS|TID|QDS|QID|HS|NOCTE|MANE|S
 TIMES_RX = re.compile(r"\b(?:(?P<once>once)|(?P<twice>twice)|(?P<n>%s)\s*times)\s*(?:a|per|each|every)?\s*(?:day|daily)?\b" % NUM, re.I)
 DAILY_RX = re.compile(r"\b(?:daily|every day|once daily|each day)\b", re.I)
 NIGHT_RX = re.compile(r"\b(?:at (?:bed ?time|night)|nightly|every night)\b", re.I)
-MORNING_RX = re.compile(r"\b(?:in the morning|every morning|morning)\b", re.I)
+SLOT_WORD = r"(?:(?:in the|every|each|at|on)\s+)?(?:morning|afternoon|evening|night|bed\s?time)"
+TOD_RX = re.compile(r"\b%s(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*|\s+)%s)*\b" % (SLOT_WORD, SLOT_WORD), re.I)
+SLOT_NAME = {"morning": "morning", "afternoon": "afternoon", "evening": "evening", "night": "night", "bedtime": "night", "bed time": "night"}
 HOURS_RX = re.compile(r"\b(?:every\s+(?P<n>%s)\s*hours?|q\s*(?P<q>\d+)\s*h)\b" % NUM, re.I)
 UNSUPPORTED_FREQ_RX = re.compile(r"\b(?:weekly|once a week|every week|monthly|fortnightly|alternate days?|every other day|as directed|as advised|taper(?:ing)?|titrat\w+)\b", re.I)
 DURATION_RX = re.compile(r"(?:\bfor\b|\bx|×|\bover\b|\bthe next\b|\bnext\b)\s*(?P<n>%s)\s*(?P<u>days?|d\b|weeks?|wks?|months?|mos?)\b" % NUM, re.I)
 DURATION_BARE_RX = re.compile(r"(?P<n>%s)\s*(?P<u>days?|weeks?|months?)\b" % NUM, re.I)
 ONGOING_RX = re.compile(r"\b(?:ongoing|long[- ]term|lifelong|indefinitely|until further notice)\b", re.I)
 UNSUPPORTED_DURATION_RX = re.compile(r"\b(?:till|until)\s+(?:the\s+)?(?:follow[- ]?up|review|next visit|finished|scan)\b", re.I)
-FOOD = [("after_food", re.compile(r"\bafter\s+(?:food|meals?|eating|breakfast|lunch|dinner)\b|\bA/F\b|\bp\.c\b", re.I)),
-        ("before_food", re.compile(r"\bbefore\s+(?:food|meals?|eating|breakfast|lunch|dinner)\b|\bB/F\b|\ba\.c\b", re.I)),
-        ("with_food", re.compile(r"\bwith\s+(?:food|meals?)\b|\bW/F\b", re.I)),
+MEAL = r"(?:breakfast|lunch|dinner|supper)"
+MEAL_LIST = r"(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*|\s+or\s+)%s)*" % MEAL          # "after breakfast and dinner": every meal of the list belongs to the phrase
+FOOD = [("after_food", re.compile(r"\bafter\s+(?:food|meals?|eating|%s%s)\b|\bA/F\b|\bp\.c\b" % (MEAL, MEAL_LIST), re.I)),
+        ("before_food", re.compile(r"\bbefore\s+(?:food|meals?|eating|%s%s)\b|\bB/F\b|\ba\.c\b" % (MEAL, MEAL_LIST), re.I)),
+        ("with_food", re.compile(r"\bwith\s+(?:food|meals?|%s%s)\b|\bW/F\b" % (MEAL, MEAL_LIST), re.I)),
         ("empty_stomach", re.compile(r"\bempty\s+stomach\b|\bE/S\b", re.I))]
 ROUTE = [("oral", re.compile(r"\b(?:PO|per os)\b|\b(?:orally|oral|by mouth)\b", re.I), True), ("iv", re.compile(r"\bIV\b|\bintravenous(?:ly)?\b", re.I), False),
          ("im", re.compile(r"\bIM\b|\bintramuscular(?:ly)?\b", re.I), False), ("sc", re.compile(r"\b(?:SC|SQ)\b|\bsubcut\w*\b", re.I), False),
@@ -156,6 +185,13 @@ def _quantity_before(text, toks, k):
     return bool(m) and (m.group(1).replace(".", "", 1).isdigit() or m.group(1).lower() in NUMWORDS)
 
 
+def _overlaps(s, e, spans):
+    return any(s < pe and e > ps for ps, pe in spans)
+
+
+BARE_NUMBER_RX = re.compile(r"[\s,]*(?P<n>\d+(?:\.\d+)?)(?![\d.]|\s*(?:[-–/:%]|(?:mg|mcg|g|gm|iu|ml|tabs?|tablets?|caps?|capsules?|drops?|puffs?|units?|times?|days?|weeks?|months?|hours?|h)\b))", re.I)
+
+
 def _boundary_between(text, a, b):
     """Is there sentence punctuation in text[a:b] (a dot after an abbreviation does not count)?"""
     for i in range(a, b):
@@ -219,12 +255,50 @@ def _lead_start(text, toks, head_i, prev_end_char):
             k -= 1
         else:
             break
-    return toks[k][1]
+    start = toks[k][1]
+    if k < head_i and toks[k][0].lower().strip(".") in FORMS:        # "half a tablet of metformin", "2 tablets of aspirin": the quantity in front of the form belongs to this statement
+        m = LEAD_QTY_RX.search(text, prev_end_char, start)
+        if m and not _boundary_between(text, m.start(), start):
+            start = m.start()
+    return start
 
 
 def _value(text):
     v, flags = value_of(text)
     return v, flags
+
+
+_SIMPLE_FRACTIONS = {(1, 2): 0.5, (1, 4): 0.25, (3, 4): 0.75}
+
+
+def quantity_value(q: str):
+    """(value, flags) of a dose quantity phrase: a number, a mixed number ("one and a half", "1 1/2", "1½"), a half or quarter, or a written fraction.
+    Only halves and quarters are read; any other fraction (2/3, 5/12) returns (None, ["unsupported_fraction"]) so the caller reports it instead of guessing."""
+    t = re.sub(r"\s+", " ", q.strip().lower())
+    if t in UNIT_FRACTION:
+        return UNIT_FRACTION[t], ["fraction"]
+    m = re.fullmatch(r"(?:(?:a|one) )?(half|quarter)(?: (?:of )?an?)?", t)
+    if m:
+        return (0.5 if m.group(1) == "half" else 0.25), ["fraction"]
+    m = re.fullmatch(r"(\d+) ?/ ?(\d+)", t)
+    if m:
+        v = _SIMPLE_FRACTIONS.get((int(m.group(1)), int(m.group(2))))
+        return (v, ["fraction"]) if v is not None else (None, ["unsupported_fraction"])
+    m = re.fullmatch(r"(.+?)(?: and (?:a )?(half|quarter)| ?([½¼¾])| (\d+) ?/ ?(\d+))", t)
+    if m:
+        whole, flags = value_of(m.group(1))
+        if whole is None:
+            return None, ["unreadable_number"]
+        if m.group(2):
+            extra = 0.5 if m.group(2) == "half" else 0.25
+        elif m.group(3):
+            extra = UNIT_FRACTION[m.group(3)]
+        else:
+            extra = _SIMPLE_FRACTIONS.get((int(m.group(4)), int(m.group(5))))
+            if extra is None:
+                return None, ["unsupported_fraction"]
+        return whole + extra, flags + ["mixed_number"]
+    return value_of(t)
 
 
 def extract_statements(unit: TextUnit, cfg: ExtractionConfig | None = None) -> list:
@@ -244,7 +318,31 @@ def extract_statements(unit: TextUnit, cfg: ExtractionConfig | None = None) -> l
     out = []
     for (a, b), ws, we, pe in zip(heads, starts, ends, prev_ends):
         out.append(_statement(unit, cfg, text, toks, a, b, ws, we, pe))
+    _link_combinations(text, out)
     return out
+
+
+COMBINATION_CONNECTORS = {"+", "plus", "&"}
+SHARED_FIELDS = ("frequency", "duration", "food_timing", "route", "dose_quantity")
+
+
+def _link_combinations(text, stmts):
+    """"Amlodipine 5mg + Telmisartan 40mg OD": two names joined by "+" are one combination. Both statements are flagged `combination_with:<other>`. A schedule, duration, food timing, route
+    or dose written once at the end of the combination belongs to the whole of it, but it is only attached to the statement that carries it; the other component gets an unresolved item that
+    points at the same text (`combination_shared_schedule`), so nothing is dropped and no value is copied to a medication that did not state it."""
+    for a, b in zip(stmts, stmts[1:]):
+        if a.excluded_reason or b.excluded_reason:
+            continue
+        last = max([fv.end for fv in a.fields.values()] + [u.end for u in a.unresolved if u.end is not None])
+        if text[last:b.start].strip().lower() not in COMBINATION_CONNECTORS:
+            continue
+        na, nb = a.fields["identity"].value, b.fields["identity"].value
+        a.flags.append("combination_with:%s" % nb)
+        b.flags.append("combination_with:%s" % na)
+        for f in SHARED_FIELDS:
+            fv = b.fields.get(f)
+            if fv is not None and f not in a.fields and not any(u.field == f for u in a.unresolved):
+                a.unresolved.append(Unresolved(f, "combination_shared_schedule", fv.raw, fv.start, fv.end, fv.locator, [fv.raw]))
 
 
 def _statement(unit, cfg, text, toks, a, b, ws, we, prev_end):
@@ -317,18 +415,24 @@ def _statement(unit, cfg, text, toks, a, b, ws, we, prev_end):
         add_field("strength", raw, s, e, (n, u), fl)
     elif len(distinct) > 1:
         add_unresolved("strength", "conflicting_values", None, sm[0][2], sm[-1][3], [r for *_, r in sm])
+    # ---- a number directly after the name with no unit ("metformin 500 BD"): never a strength, never dropped
+    if not sm and "strength" not in fields and not any(u.field == "strength" for u in unresolved):
+        mb = BARE_NUMBER_RX.match(text, name_end)
+        if mb and mb.end() <= we and not _overlaps(mb.start("n"), mb.end("n"), taken):
+            add_unresolved("strength", "unitless_strength", mb.group("n"), mb.start("n"), mb.end("n"))
     # ---- dose quantity
     dq = []
+    ranges = []
+    for m, s, e in matches(DOSE_RANGE_RX):
+        add_unresolved("dose_quantity", "dose_range", m.group(0), s, e)
+        ranges.append((s, e))
     for m, s, e in matches(DOSE_RX):
-        if m.group("half") or m.group("frac"):
-            val = 0.5
-        else:
-            val, fl = _value(m.group("n"))
+        if _overlaps(s, e, ranges) or _overlaps(s, e, [(x[2], x[3]) for x in sm]):
+            continue
+        val, qfl = quantity_value(m.group("q"))
         u = DOSE_UNIT.get(m.group("u").lower())
         if val is None or u is None:
-            add_unresolved("dose_quantity", "unreadable_number", m.group(0), s, e)
-            continue
-        if any(s < se and e > ss for ss, se in [(x[2], x[3]) for x in sm]):
+            add_unresolved("dose_quantity", qfl[0] if qfl else "unreadable_number", m.group(0), s, e)
             continue
         dq.append(((val, u), s, e, text[s:e]))
     if len({d[0] for d in dq}) == 1:
@@ -338,6 +442,7 @@ def _statement(unit, cfg, text, toks, a, b, ws, we, prev_end):
         add_unresolved("dose_quantity", "conflicting_values", None, dq[0][1], dq[-1][2], [d[3] for d in dq])
     # ---- frequency
     fq = []   # (key, Frequency, span, raw)
+    tod = []  # time-of-day readings ("in the morning", "morning and night"), merged below
     for m, s, e in matches(DASH_RX):
         digits = [int(m.group(g)) for g in "abcd" if m.group(g) is not None]
         names = ["morning", "afternoon", "night"] if len(digits) == 3 else ["morning", "afternoon", "evening", "night"]
@@ -356,7 +461,14 @@ def _statement(unit, cfg, text, toks, a, b, ws, we, prev_end):
                  "MANE": Frequency("mane", slots=["morning"], times_per_day=1), "SOS": Frequency("PRN", prn=True), "PRN": Frequency("PRN", prn=True), "STAT": Frequency("STAT", stat=True)}
         fr = table[k]
         fq.append((fr.raw_notation, fr, s, e, text[s:e]))
+    freq_ranges = []
+    for rx in (FREQ_RANGE_RX, HOURS_RANGE_RX):
+        for m, s, e in matches(rx):
+            add_unresolved("frequency", "frequency_range", m.group(0), s, e)
+            freq_ranges.append((s, e))
     for m, s, e in matches(TIMES_RX):
+        if _overlaps(s, e, freq_ranges):
+            continue
         if m.group("once"):
             n = 1.0
         elif m.group("twice"):
@@ -376,11 +488,37 @@ def _statement(unit, cfg, text, toks, a, b, ws, we, prev_end):
                 fq.append(("OD", Frequency("OD", times_per_day=1), s, e, text[s:e]))
     for m, s, e in matches(NIGHT_RX):
         fq.append(("HS", Frequency("HS", slots=["night"], times_per_day=1), s, e, text[s:e]))
+    for m, s, e in matches(TOD_RX):
+        slots = []
+        for w in re.findall(r"morning|afternoon|evening|night|bed\s?time", m.group(0), re.I):
+            slots.append(SLOT_NAME[re.sub(r"\s+", " ", w.lower())])
+        if len(slots) != len(set(slots)):
+            continue
+        order = ["morning", "afternoon", "evening", "night"]
+        use = order if "evening" in slots else ["morning", "afternoon", "night"]
+        digits = ["1" if x in slots else "0" for x in use]
+        raw = "-".join(digits)
+        fr = Frequency(raw, slots=[x for x in use if x in slots], times_per_day=len(slots))
+        if len(slots) == 1 and slots[0] == "night":                  # "at night" is already read as HS; do not add a second reading
+            if any(fs < e and fe > s for _, _, fs, fe, _ in fq):
+                continue
+        else:                                                       # a slot list replaces a lone night reading inside its span
+            fq[:] = [x for x in fq if not (x[1].raw_notation == "HS" and x[2] >= s and x[3] <= e)]
+        tod.append((raw, fr, s, e, text[s:e]))
     for m, s, e in matches(HOURS_RX):
         n, _ = _value(m.group("n") or m.group("q"))
         if n and n > 0:
             tpd = int(24 / n) if 24 % n == 0 else None
             fq.append(("q%dh" % n, Frequency("q%dh" % n, times_per_day=tpd, interval_hours=int(n)), s, e, text[s:e]))
+    for raw, fr, s, e, rawtext in tod:                  # a time of day refines a single compatible reading ("OD in the morning"); otherwise it is a reading of its own
+        compatible = fq and all(x[1].times_per_day == fr.times_per_day and not x[1].slots and not x[1].prn and not x[1].stat for x in fq) and len({x[1].raw_notation for x in fq}) == 1
+        if not fq:
+            fq.append((raw, fr, s, e, rawtext))
+        elif compatible:
+            fq[:] = [(x[0], Frequency(x[1].raw_notation, slots=list(fr.slots), times_per_day=x[1].times_per_day), x[2], x[3], x[4]) for x in fq]
+            taken.append((s, e))
+        else:
+            fq.append((raw, fr, s, e, rawtext))
     keyed = {}
     for raw, fr, s, e, rawtext in fq:
         keyed.setdefault((fr.raw_notation, fr.times_per_day, tuple(fr.slots or ()), fr.prn, fr.stat), []).append((fr, s, e, rawtext))
@@ -400,16 +538,42 @@ def _statement(unit, cfg, text, toks, a, b, ws, we, prev_end):
     for m, s, e in unsupported_freq:
         add_unresolved("frequency", "unsupported_frequency", m.group(0), s, e)
     # ---- duration
+    # time references first: they say when, not for how long, and are reported rather than read as a duration
+    refs = []
+    for rx, reason in ((AGO_RX, "past_time_reference"), (SINCE_RX, "start_time_reference"), (FUTURE_RX, "future_time_reference")):
+        for m, s, e in matches(rx):
+            if _overlaps(s, e, refs):
+                continue
+            add_unresolved("duration", reason, m.group(0), s, e)
+            refs.append((s, e))
+    for m, s, e in matches(DURATION_RANGE_RX):
+        if not _overlaps(s, e, refs):
+            add_unresolved("duration", "duration_range", m.group(0), s, e)
+            refs.append((s, e))
+    short = []
+    for m, s, e in matches(SHORT_DUR_RX):
+        if not _overlaps(s, e, refs):
+            short.append((float(m.group("n")), SHORT_UNIT[m.group("d")], s, e))
+            refs.append((s, e))
+    for m, s, e in matches(SHORT_DUR_BARE_RX):
+        if not _overlaps(s, e, refs):
+            add_unresolved("duration", "ambiguous_duration_shorthand", m.group(0), s, e, ["%g %s" % (float(m.group("n")), SHORT_UNIT[m.group("d")])])
+            refs.append((s, e))
     dr = []
     for m, s, e in matches(DURATION_RX):
+        if _overlaps(s, e, refs):
+            continue
         n, _ = _value(m.group("n"))
         dr.append((n, m.group("u"), s, e))
-    if not dr:
+    if not dr and not short:
         for m, s, e in matches(DURATION_BARE_RX):
-            if not any(s < fe and e > fs for _, _, fs, fe, _ in fq):
+            if not any(s < fe and e > fs for _, _, fs, fe, _ in fq) and not _overlaps(s, e, refs):
                 n, _ = _value(m.group("n"))
                 dr.append((n, m.group("u"), s, e))
     dvals = set()
+    for n, du, s, e in short:
+        dvals.add((n, du))
+        dr.append((n, du, s, e))
     for n, u, s, e in dr:
         du = "day" if u.lower().startswith("d") else "week" if u.lower().startswith("w") else "month"
         dvals.add((n, du))
@@ -417,7 +581,8 @@ def _statement(unit, cfg, text, toks, a, b, ws, we, prev_end):
         add_unresolved("duration", "unreadable_number", text[dr[0][2]:dr[0][3]], dr[0][2], dr[0][3])
     elif len(dvals) == 1:
         (n, du) = next(iter(dvals))
-        add_field("duration", text[dr[0][2]:dr[0][3]], dr[0][2], dr[0][3], Duration(value=n, unit=du))
+        add_field("duration", text[dr[0][2]:dr[0][3]], dr[0][2], dr[0][3], Duration(value=n, unit=du),
+                  ["duration_shorthand"] if any((x[2], x[3]) == (dr[0][2], dr[0][3]) for x in short) else ())
     elif len(dvals) > 1:
         add_unresolved("duration", "conflicting_values", None, dr[0][2], dr[-1][3], [text[s:e] for _, _, s, e in dr])
     for m, s, e in matches(ONGOING_RX):
@@ -470,7 +635,12 @@ def _statement(unit, cfg, text, toks, a, b, ws, we, prev_end):
         add_unresolved("status", "conflicting_cues", None, cues[0][1], cues[-1][2], sorted(k.value for k in kinds_cue))
     elif negated_cue:
         flags.append("negated_cue")
-        add_unresolved("status", "negated_cue", cues[0][3], cues[0][1], cues[0][2])
+        near = [(w.lower(), s2, e2) for w, s2, e2 in toks if ws <= s2 < cues[0][1]][-3:]         # "Do not stop X": the whole negated phrase is the unresolved text, not only the cue word
+        neg_at = [i for i, (w, _, _) in enumerate(near) if w in NEGATION]
+        first = near[neg_at[0]][1] if neg_at else cues[0][1]
+        if neg_at and neg_at[0] > 0 and near[neg_at[0] - 1][0] in ("do", "does", "did", "should", "must", "shall"):
+            first = near[neg_at[0] - 1][1]
+        add_unresolved("status", "negated_cue", text[first:cues[0][2]], first, cues[0][2])
     if status_cue is not None:
         cs = next(c for c in cues if c[0] == status_cue)
         locator, conf, lflag = loc(cs[1], cs[2])
@@ -480,6 +650,9 @@ def _statement(unit, cfg, text, toks, a, b, ws, we, prev_end):
     full_pre = [(w.lower(), s, e) for w, s, e in toks if prev_end <= s < name_start][-5:]
     neg = [(w, s, e) for w, s, e in full_pre if w in NEGATION and not _boundary_between(text, e, name_start)]
     allergy = [(w, s, e) for w, s, e in full_pre if w in ALLERGY and not _boundary_between(text, e, name_start)]
+    if not allergy:                                      # "... aspirin allergy": the allergy word after the name, in the same clause
+        nxt = [(w.lower(), s, e) for w, s, e in toks if s >= name_end][:1]                 # only the word right after the name ("aspirin allergy"), never a later clause
+        allergy = [x for x in nxt if x[0] in ALLERGY and not _boundary_between(text, name_end, x[1])]
     excluded = None
     negated = False
     if allergy:

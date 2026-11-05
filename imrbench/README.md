@@ -68,3 +68,9 @@ predictions exist. Evidence: static AST scan, dynamic attribute recorder, poison
 ## Tests
 
 `PYTHONPATH="src;." python -m unittest discover -s tests -p "test_benchmark_*.py"` (metric hand-calculations, seed determinism, ground-truth integrity, isolation, audit scoring).
+
+## I-2 (parser fixes) and the baseline
+
+The I-1 baseline in `baselines/imr-mm-bench-1.0.0/` was produced by the parser at tag `i1-baseline` and is not rewritten. After parser changes, `python -m imrbench audit --json F` re-runs the audit,
+`python -m imrbench rescore --corpus DIR --run RUN --out F` re-scores the stored engine outputs with the current parser (no engines), and `python -m imrbench delta ...` prints the before/after tables
+(`baselines/i2-parser/`, report in `docs/benchmark/I-2_parser_report.md`). `reanalyse` verifies a run against ITS parser version, so run it from the `i1-baseline` tag.

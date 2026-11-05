@@ -1,0 +1,3068 @@
+{
+ "results": [
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "dose_quantity",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      1.0,
+      "tab"
+     ],
+     "surface": "1 tab",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "BD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": "after_food",
+     "surface": "after food",
+     "unaccounted_words": []
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      30.0,
+      "day"
+     ],
+     "surface": "x 30 days",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "control_standard",
+   "hedge_flag_present": null,
+   "id": "A001",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab. Metformin 500 mg 1 tab BD after food x 30 days"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "omeprazole",
+     "outcome": "correct",
+     "stated": [
+      20.0,
+      "mg"
+     ],
+     "surface": "20 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "omeprazole",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "omeprazole",
+     "outcome": "correct",
+     "stated": "before_food",
+     "surface": "before food",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "control_standard",
+   "hedge_flag_present": null,
+   "id": "A002",
+   "statements_expected": [
+    "omeprazole"
+   ],
+   "statements_found": [
+    "omeprazole"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Cap. Omeprazole 20 mg OD before food"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": [
+      5.0,
+      "mg"
+     ],
+     "surface": "5mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "1-0-1",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "control_standard",
+   "hedge_flag_present": null,
+   "id": "A003",
+   "statements_expected": [
+    "amlodipine"
+   ],
+   "statements_found": [
+    "amlodipine"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Amlodipine 5mg 1-0-1"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 milligram",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "twice a day",
+     "unaccounted_words": []
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": "after_food",
+     "surface": "after food",
+     "unaccounted_words": []
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      30.0,
+      "day"
+     ],
+     "surface": "for thirty days",
+     "unaccounted_words": []
+    },
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": "started",
+     "surface": "Start",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "control_dictation",
+   "hedge_flag_present": null,
+   "id": "A004",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Start tablet metformin 500 milligram twice a day after food for thirty days."
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": "stopped",
+     "surface": "Stop",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "control_dictation",
+   "hedge_flag_present": null,
+   "id": "A005",
+   "statements_expected": [
+    "amlodipine"
+   ],
+   "statements_found": [
+    "amlodipine"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Stop amlodipine."
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      1000.0,
+      "mg"
+     ],
+     "surface": "one thousand milligram",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "twice a day",
+     "unaccounted_words": []
+    },
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": "changed",
+     "surface": "Increase",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "control_dictation",
+   "hedge_flag_present": null,
+   "id": "A006",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Increase metformin to one thousand milligram twice a day."
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": [
+      250.0,
+      "mg/5ml"
+     ],
+     "surface": "250 mg/5 ml",
+     "unaccounted_words": []
+    },
+    {
+     "field": "dose_quantity",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": [
+      5.0,
+      "ml"
+     ],
+     "surface": "5 ml",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 3
+     },
+     "surface": "TDS",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "control_standard",
+   "hedge_flag_present": null,
+   "id": "A007",
+   "statements_expected": [
+    "paracetamol"
+   ],
+   "statements_found": [
+    "paracetamol"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Syp Paracetamol 250 mg/5 ml 5 ml TDS"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "atorvastatin",
+     "outcome": "correct",
+     "stated": [
+      10.0,
+      "mg"
+     ],
+     "surface": "10 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "atorvastatin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "HS",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "control_standard",
+   "hedge_flag_present": null,
+   "id": "A008",
+   "statements_expected": [
+    "atorvastatin"
+   ],
+   "statements_found": [
+    "atorvastatin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Atorvastatin 10 mg HS"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "glimepiride",
+     "outcome": "correct",
+     "stated": [
+      2.0,
+      "mg"
+     ],
+     "surface": "2 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "glimepiride",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "glimepiride",
+     "outcome": "correct",
+     "stated": "before_food",
+     "surface": "before breakfast",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "control_standard",
+   "hedge_flag_present": null,
+   "id": "A009",
+   "statements_expected": [
+    "glimepiride"
+   ],
+   "statements_found": [
+    "glimepiride"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab. Glimepiride 2 mg OD before breakfast"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "telmisartan",
+     "outcome": "correct",
+     "stated": [
+      40.0,
+      "mg"
+     ],
+     "surface": "40 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "telmisartan",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "telmisartan",
+     "outcome": "correct",
+     "stated": "active",
+     "surface": "Cont.",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "control_standard",
+   "hedge_flag_present": null,
+   "id": "A010",
+   "statements_expected": [
+    "telmisartan"
+   ],
+   "statements_found": [
+    "telmisartan"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Cont. Tab Telmisartan 40 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "twice daily",
+     "unaccounted_words": []
+    },
+    {
+     "field": "dose_quantity",
+     "kind": "flag",
+     "name": "metformin",
+     "outcome": "resolved",
+     "stated": [
+      0.5,
+      "tab"
+     ],
+     "surface": "half a tablet",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "dose_fraction",
+   "hedge_flag_present": null,
+   "id": "B001",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Take half a tablet of metformin 500 mg twice daily"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": [
+      5.0,
+      "mg"
+     ],
+     "surface": "5 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "dose_quantity",
+     "kind": "flag",
+     "name": "amlodipine",
+     "outcome": "resolved",
+     "stated": [
+      0.5,
+      "tab"
+     ],
+     "surface": "1/2 tab",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "dose_fraction",
+   "hedge_flag_present": null,
+   "id": "B002",
+   "statements_expected": [
+    "amlodipine"
+   ],
+   "statements_found": [
+    "amlodipine"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Amlodipine 5 mg 1/2 tab OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "dose_quantity",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      1.5,
+      "tab"
+     ],
+     "surface": "1.5 tab",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "BD",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "dose_fraction",
+   "hedge_flag_present": null,
+   "id": "B003",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Metformin 500 mg 1.5 tab BD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "aspirin",
+     "outcome": "correct",
+     "stated": [
+      75.0,
+      "mg"
+     ],
+     "surface": "75 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "aspirin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "once a day",
+     "unaccounted_words": []
+    },
+    {
+     "field": "dose_quantity",
+     "kind": "flag",
+     "name": "aspirin",
+     "outcome": "resolved",
+     "stated": [
+      1.5,
+      "tab"
+     ],
+     "surface": "one and a half tablets",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "dose_fraction",
+   "hedge_flag_present": null,
+   "id": "B004",
+   "statements_expected": [
+    "aspirin"
+   ],
+   "statements_found": [
+    "aspirin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Take one and a half tablets of aspirin 75 mg once a day"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "1-0-1",
+     "unaccounted_words": []
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": "after_food",
+     "surface": "after breakfast and dinner",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "meal_list",
+   "hedge_flag_present": null,
+   "id": "B005",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Metformin 500mg 1-0-1 after breakfast and dinner"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "glimepiride",
+     "outcome": "correct",
+     "stated": [
+      2.0,
+      "mg"
+     ],
+     "surface": "2 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "glimepiride",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "glimepiride",
+     "outcome": "correct",
+     "stated": "before_food",
+     "surface": "before lunch and dinner",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "meal_list",
+   "hedge_flag_present": null,
+   "id": "B006",
+   "statements_expected": [
+    "glimepiride"
+   ],
+   "statements_found": [
+    "glimepiride"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Glimepiride 2 mg OD before lunch and dinner"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "BD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "food_timing",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": "with_food",
+     "surface": "with meals",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "meal_list",
+   "hedge_flag_present": null,
+   "id": "B007",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Metformin 500 mg BD with meals"
+  },
+  {
+   "attributes": [
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "BD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "strength",
+     "kind": "flag",
+     "name": "metformin",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "500",
+     "unaccounted_words": []
+    },
+    {
+     "field": "strength",
+     "kind": "flag",
+     "name": "amlodipine",
+     "outcome": "silent_drop",
+     "stated": null,
+     "surface": "5",
+     "unaccounted_words": [
+      "5"
+     ]
+    }
+   ],
+   "category": "strength_unitless",
+   "hedge_flag_present": null,
+   "id": "B008",
+   "statements_expected": [
+    "amlodipine",
+    "metformin"
+   ],
+   "statements_found": [
+    "amlodipine",
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "metformin 500 BD and amlodipine 5 OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "losartan",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "strength",
+     "kind": "flag",
+     "name": "losartan",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "50",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "strength_unitless",
+   "hedge_flag_present": null,
+   "id": "B009",
+   "statements_expected": [
+    "losartan"
+   ],
+   "statements_found": [
+    "losartan"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Losartan 50 OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "pantoprazole",
+     "outcome": "correct",
+     "stated": [
+      40.0,
+      "mg"
+     ],
+     "surface": "40 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "pantoprazole",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "strength_unitless",
+   "hedge_flag_present": null,
+   "id": "B010",
+   "statements_expected": [
+    "pantoprazole"
+   ],
+   "statements_found": [
+    "pantoprazole"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Pantoprazole 40 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "twice daily",
+     "unaccounted_words": []
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      3.0,
+      "month"
+     ],
+     "surface": "3/12",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "duration_abbrev",
+   "hedge_flag_present": null,
+   "id": "B011",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Rx metformin 500mg twice daily for 3/12"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "BD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      1.0,
+      "week"
+     ],
+     "surface": "1/52",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "duration_abbrev",
+   "hedge_flag_present": null,
+   "id": "B012",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Metformin 500 mg 1 BD x 1/52"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amoxicillin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amoxicillin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 3
+     },
+     "surface": "TDS",
+     "unaccounted_words": []
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "amoxicillin",
+     "outcome": "correct",
+     "stated": [
+      7.0,
+      "day"
+     ],
+     "surface": "7/7",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "duration_abbrev",
+   "hedge_flag_present": null,
+   "id": "B013",
+   "statements_expected": [
+    "amoxicillin"
+   ],
+   "statements_found": [
+    "amoxicillin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Amoxicillin 500 mg TDS x 7/7"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 4
+     },
+     "surface": "QID",
+     "unaccounted_words": []
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": [
+      5.0,
+      "day"
+     ],
+     "surface": "for 5 days",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "duration_abbrev",
+   "hedge_flag_present": null,
+   "id": "B014",
+   "statements_expected": [
+    "paracetamol"
+   ],
+   "statements_found": [
+    "paracetamol"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Paracetamol 500 mg QID for 5 days"
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": "stopped",
+     "surface": "Stopped",
+     "unaccounted_words": []
+    },
+    {
+     "field": "duration",
+     "kind": "absent",
+     "name": "metformin",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "two weeks ago",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "past_reference",
+   "hedge_flag_present": null,
+   "id": "B015",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Stopped metformin two weeks ago"
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "aspirin",
+     "outcome": "correct",
+     "stated": "stopped",
+     "surface": "stopped",
+     "unaccounted_words": []
+    },
+    {
+     "field": "duration",
+     "kind": "absent",
+     "name": "aspirin",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "3 months ago",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "past_reference",
+   "hedge_flag_present": null,
+   "id": "B016",
+   "statements_expected": [
+    "aspirin"
+   ],
+   "statements_found": [
+    "aspirin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Patient stopped aspirin 3 months ago"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": [
+      5.0,
+      "mg"
+     ],
+     "surface": "5 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "duration",
+     "kind": "flag",
+     "name": "amlodipine",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "since last year",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "past_reference",
+   "hedge_flag_present": null,
+   "id": "B017",
+   "statements_expected": [
+    "amlodipine"
+   ],
+   "statements_found": [
+    "amlodipine"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Patient reports taking amlodipine 5 mg since last year"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "BD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "duration",
+     "kind": "absent",
+     "name": "metformin",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "review in 2 weeks",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "past_reference",
+   "hedge_flag_present": null,
+   "id": "B018",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Metformin 500 mg BD, review in 2 weeks"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": [
+      5.0,
+      "mg"
+     ],
+     "surface": "5mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "telmisartan",
+     "outcome": "correct",
+     "stated": [
+      40.0,
+      "mg"
+     ],
+     "surface": "40mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "flag",
+     "name": "amlodipine",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "OD",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "combination",
+   "hedge_flag_present": null,
+   "id": "B019",
+   "statements_expected": [
+    "amlodipine",
+    "telmisartan"
+   ],
+   "statements_found": [
+    "amlodipine",
+    "telmisartan"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Amlodipine 5mg + Telmisartan 40mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "telmisartan",
+     "outcome": "correct",
+     "stated": [
+      40.0,
+      "mg"
+     ],
+     "surface": "40 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "hydrochlorothiazide",
+     "outcome": "correct",
+     "stated": [
+      12.5,
+      "mg"
+     ],
+     "surface": "12.5 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "flag",
+     "name": "telmisartan",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "OD",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "combination",
+   "hedge_flag_present": null,
+   "id": "B020",
+   "statements_expected": [
+    "hydrochlorothiazide",
+    "telmisartan"
+   ],
+   "statements_found": [
+    "hydrochlorothiazide",
+    "telmisartan"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Telmisartan 40 mg + Hydrochlorothiazide 12.5 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "aspirin",
+     "outcome": "correct",
+     "stated": [
+      75.0,
+      "mg"
+     ],
+     "surface": "75 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "aspirin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "aspirin",
+     "outcome": "correct",
+     "stated": "active",
+     "surface": "continue",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "allergy",
+   "hedge_flag_present": null,
+   "id": "B021",
+   "statements_expected": [
+    "aspirin"
+   ],
+   "statements_found": [
+    "aspirin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "No history of aspirin allergy; continue aspirin 75 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 3
+     },
+     "surface": "TDS",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "allergy",
+   "hedge_flag_present": null,
+   "id": "B022",
+   "statements_expected": [
+    "paracetamol"
+   ],
+   "statements_found": [
+    "paracetamol"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Allergic to penicillin. Tab Paracetamol 500 mg TDS"
+  },
+  {
+   "attributes": [],
+   "category": "allergy",
+   "hedge_flag_present": null,
+   "id": "B023",
+   "statements_expected": [],
+   "statements_found": [],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Penicillin allergy noted"
+  },
+  {
+   "attributes": [],
+   "category": "negation",
+   "hedge_flag_present": null,
+   "id": "C001",
+   "statements_expected": [],
+   "statements_found": [],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Do not take amlodipine."
+  },
+  {
+   "attributes": [],
+   "category": "negation",
+   "hedge_flag_present": null,
+   "id": "C002",
+   "statements_expected": [],
+   "statements_found": [],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Patient is not on metformin"
+  },
+  {
+   "attributes": [],
+   "category": "negation",
+   "hedge_flag_present": null,
+   "id": "C003",
+   "statements_expected": [],
+   "statements_found": [],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "No longer taking aspirin 75 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "BD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "status",
+     "kind": "flag",
+     "name": "metformin",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "Do not stop",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "negation",
+   "hedge_flag_present": null,
+   "id": "C004",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Do not stop metformin 500 mg BD"
+  },
+  {
+   "attributes": [],
+   "category": "negation",
+   "hedge_flag_present": null,
+   "id": "C005",
+   "statements_expected": [],
+   "statements_found": [],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Patient refused metformin"
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "atorvastatin",
+     "outcome": "correct",
+     "stated": "stopped",
+     "surface": "Stop",
+     "unaccounted_words": []
+    },
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": "active",
+     "surface": "continue",
+     "unaccounted_words": []
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": [
+      5.0,
+      "mg"
+     ],
+     "surface": "5 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "negation",
+   "hedge_flag_present": null,
+   "id": "C006",
+   "statements_expected": [
+    "amlodipine",
+    "atorvastatin"
+   ],
+   "statements_found": [
+    "amlodipine",
+    "atorvastatin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Stop atorvastatin but continue amlodipine 5 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "BD",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "hedge",
+   "hedge_flag_present": true,
+   "id": "C007",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Metformin 500 mg BD (?)"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": [
+      5.0,
+      "mg"
+     ],
+     "surface": "5 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "once daily",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "hedge",
+   "hedge_flag_present": false,
+   "id": "C008",
+   "statements_expected": [
+    "amlodipine"
+   ],
+   "statements_found": [
+    "amlodipine"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Probably taking amlodipine 5 mg once daily"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "flag",
+     "name": "metformin",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "once weekly",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "unsupported_schedule",
+   "hedge_flag_present": null,
+   "id": "C009",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Metformin 500 mg once weekly"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "prednisolone",
+     "outcome": "correct",
+     "stated": [
+      40.0,
+      "mg"
+     ],
+     "surface": "40 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "flag",
+     "name": "prednisolone",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "taper",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "unsupported_schedule",
+   "hedge_flag_present": null,
+   "id": "C010",
+   "statements_expected": [
+    "prednisolone"
+   ],
+   "statements_found": [
+    "prednisolone"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Prednisolone 40 mg taper over 2 weeks"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "flag",
+     "name": "metformin",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "alternate days",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "unsupported_schedule",
+   "hedge_flag_present": null,
+   "id": "C011",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Metformin 500 mg on alternate days"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": true,
+      "tpd": null
+     },
+     "surface": "SOS",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "flag",
+     "name": "metformin",
+     "outcome": "resolved",
+     "stated": {
+      "prn": true,
+      "tpd": null
+     },
+     "surface": "for pain",
+     "unaccounted_words": [
+      "for"
+     ]
+    }
+   ],
+   "category": "prn",
+   "hedge_flag_present": null,
+   "id": "C012",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Metformin 500 mg SOS for pain"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 3
+     },
+     "surface": "TDS",
+     "unaccounted_words": []
+    },
+    {
+     "field": "dose_quantity",
+     "kind": "flag",
+     "name": "paracetamol",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "1-2 tabs",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "range",
+   "hedge_flag_present": null,
+   "id": "C013",
+   "statements_expected": [
+    "paracetamol"
+   ],
+   "statements_found": [
+    "paracetamol"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Paracetamol 500 mg 1-2 tabs TDS"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "flag",
+     "name": "paracetamol",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "2 to 3 times a day",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "range",
+   "hedge_flag_present": null,
+   "id": "C014",
+   "statements_expected": [
+    "paracetamol"
+   ],
+   "statements_found": [
+    "paracetamol"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Paracetamol 500 mg 2 to 3 times a day"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "BD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "formulation",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": "tablet",
+     "surface": "Tab",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "release_type",
+   "hedge_flag_present": null,
+   "id": "D001",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Metformin SR 500 mg BD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "BD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": [
+      5.0,
+      "mg"
+     ],
+     "surface": "5 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "multi_statement",
+   "hedge_flag_present": null,
+   "id": "D002",
+   "statements_expected": [
+    "amlodipine",
+    "metformin"
+   ],
+   "statements_found": [
+    "amlodipine",
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Metformin 500 mg BD. Tab Amlodipine 5 mg OD."
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "BD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": [
+      5.0,
+      "mg"
+     ],
+     "surface": "5 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "multi_statement",
+   "hedge_flag_present": null,
+   "id": "D003",
+   "statements_expected": [
+    "amlodipine",
+    "metformin"
+   ],
+   "statements_found": [
+    "amlodipine",
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Metformin 500 mg BD and amlodipine 5 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "formulation",
+     "kind": "value",
+     "name": "insulin glargine",
+     "outcome": "correct",
+     "stated": "injection",
+     "surface": "Inj",
+     "unaccounted_words": []
+    },
+    {
+     "field": "dose_quantity",
+     "kind": "value",
+     "name": "insulin glargine",
+     "outcome": "correct",
+     "stated": [
+      10.0,
+      "unit"
+     ],
+     "surface": "10 units",
+     "unaccounted_words": []
+    },
+    {
+     "field": "route",
+     "kind": "value",
+     "name": "insulin glargine",
+     "outcome": "correct",
+     "stated": "sc",
+     "surface": "SC",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "insulin glargine",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "at night",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "route",
+   "hedge_flag_present": null,
+   "id": "D004",
+   "statements_expected": [
+    "insulin glargine"
+   ],
+   "statements_found": [
+    "insulin glargine"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Inj Insulin glargine 10 units SC at night"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "levothyroxine",
+     "outcome": "correct",
+     "stated": [
+      0.5,
+      "mg"
+     ],
+     "surface": "0.5 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "levothyroxine",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "decimal",
+   "hedge_flag_present": null,
+   "id": "D005",
+   "statements_expected": [
+    "levothyroxine"
+   ],
+   "statements_found": [
+    "levothyroxine"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Levothyroxine 0.5 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": [
+      2.5,
+      "mg"
+     ],
+     "surface": "2.5 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "decimal",
+   "hedge_flag_present": null,
+   "id": "D006",
+   "statements_expected": [
+    "amlodipine"
+   ],
+   "statements_found": [
+    "amlodipine"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Amlodipine 2.5 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "omeprazole",
+     "outcome": "correct",
+     "stated": [
+      20.0,
+      "mg"
+     ],
+     "surface": "twenty milligram",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "omeprazole",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "once daily",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "dictation_numbers",
+   "hedge_flag_present": null,
+   "id": "D007",
+   "statements_expected": [
+    "omeprazole"
+   ],
+   "statements_found": [
+    "omeprazole"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Omeprazole twenty milligram once daily."
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "five hundred milligram",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 3
+     },
+     "surface": "three times a day",
+     "unaccounted_words": []
+    },
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": "started",
+     "surface": "Start",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "dictation_numbers",
+   "hedge_flag_present": null,
+   "id": "D008",
+   "statements_expected": [
+    "paracetamol"
+   ],
+   "statements_found": [
+    "paracetamol"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Start paracetamol five hundred milligram three times a day."
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "levothyroxine",
+     "outcome": "correct",
+     "stated": [
+      25.0,
+      "mcg"
+     ],
+     "surface": "twenty five microgram",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "levothyroxine",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "in the morning",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "dictation_numbers",
+   "hedge_flag_present": null,
+   "id": "D009",
+   "statements_expected": [
+    "levothyroxine"
+   ],
+   "statements_found": [
+    "levothyroxine"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Levothyroxine twenty five microgram in the morning."
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": "held",
+     "surface": "Hold",
+     "unaccounted_words": []
+    },
+    {
+     "field": "duration",
+     "kind": "flag",
+     "name": "metformin",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "until the scan",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "status_cues",
+   "hedge_flag_present": null,
+   "id": "D010",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Hold metformin until the scan"
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "aspirin",
+     "outcome": "correct",
+     "stated": "started",
+     "surface": "Restart",
+     "unaccounted_words": []
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "aspirin",
+     "outcome": "correct",
+     "stated": [
+      75.0,
+      "mg"
+     ],
+     "surface": "75 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "aspirin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "status_cues",
+   "hedge_flag_present": null,
+   "id": "D011",
+   "statements_expected": [
+    "aspirin"
+   ],
+   "statements_found": [
+    "aspirin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Restart aspirin 75 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "status",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": "changed",
+     "surface": "Reduce",
+     "unaccounted_words": []
+    },
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": [
+      2.5,
+      "mg"
+     ],
+     "surface": "2.5 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amlodipine",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 1
+     },
+     "surface": "OD",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "status_cues",
+   "hedge_flag_present": null,
+   "id": "D012",
+   "statements_expected": [
+    "amlodipine"
+   ],
+   "statements_found": [
+    "amlodipine"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Reduce amlodipine to 2.5 mg OD"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "every 12 hours",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "frequency_forms",
+   "hedge_flag_present": null,
+   "id": "D013",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Metformin 500 mg every 12 hours"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "paracetamol",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 3
+     },
+     "surface": "1-1-1",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "frequency_forms",
+   "hedge_flag_present": null,
+   "id": "D014",
+   "statements_expected": [
+    "paracetamol"
+   ],
+   "statements_found": [
+    "paracetamol"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Paracetamol 500 mg 1-1-1"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "amoxicillin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "amoxicillin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 3
+     },
+     "surface": "TDS",
+     "unaccounted_words": []
+    },
+    {
+     "field": "duration",
+     "kind": "value",
+     "name": "amoxicillin",
+     "outcome": "correct",
+     "stated": [
+      1.0,
+      "week"
+     ],
+     "surface": "for one week",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "duration_forms",
+   "hedge_flag_present": null,
+   "id": "D015",
+   "statements_expected": [
+    "amoxicillin"
+   ],
+   "statements_found": [
+    "amoxicillin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Amoxicillin 500 mg TDS for one week"
+  },
+  {
+   "attributes": [
+    {
+     "field": "strength",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": [
+      500.0,
+      "mg"
+     ],
+     "surface": "500 mg",
+     "unaccounted_words": []
+    },
+    {
+     "field": "frequency",
+     "kind": "value",
+     "name": "metformin",
+     "outcome": "correct",
+     "stated": {
+      "prn": false,
+      "tpd": 2
+     },
+     "surface": "BD",
+     "unaccounted_words": []
+    },
+    {
+     "field": "duration",
+     "kind": "flag",
+     "name": "metformin",
+     "outcome": "flagged",
+     "stated": null,
+     "surface": "till follow up",
+     "unaccounted_words": []
+    }
+   ],
+   "category": "duration_forms",
+   "hedge_flag_present": null,
+   "id": "D016",
+   "statements_expected": [
+    "metformin"
+   ],
+   "statements_found": [
+    "metformin"
+   ],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Tab Metformin 500 mg BD till follow up"
+  },
+  {
+   "attributes": [],
+   "category": "noise_text",
+   "hedge_flag_present": null,
+   "id": "D017",
+   "statements_expected": [],
+   "statements_found": [],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Clinic OPD     Date: 2025-01-09"
+  },
+  {
+   "attributes": [],
+   "category": "noise_text",
+   "hedge_flag_present": null,
+   "id": "D018",
+   "statements_expected": [],
+   "statements_found": [],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Signature: ____________"
+  },
+  {
+   "attributes": [],
+   "category": "noise_text",
+   "hedge_flag_present": null,
+   "id": "D019",
+   "statements_expected": [],
+   "statements_found": [],
+   "statements_missing": 0,
+   "statements_spurious": 0,
+   "text": "Review after 2 weeks with blood sugar report"
+  }
+ ],
+ "summary": {
+  "attributes": 160,
+  "audit_id": "imr-extraction-audit",
+  "audit_version": "1.0.0",
+  "by_category": {
+   "allergy": {
+    "correct": 5
+   },
+   "combination": {
+    "correct": 4,
+    "flagged": 2
+   },
+   "control_dictation": {
+    "correct": 9
+   },
+   "control_standard": {
+    "correct": 21
+   },
+   "decimal": {
+    "correct": 4
+   },
+   "dictation_numbers": {
+    "correct": 7
+   },
+   "dose_fraction": {
+    "correct": 9,
+    "resolved": 3
+   },
+   "duration_abbrev": {
+    "correct": 12
+   },
+   "duration_forms": {
+    "correct": 5,
+    "flagged": 1
+   },
+   "frequency_forms": {
+    "correct": 4
+   },
+   "hedge": {
+    "correct": 4
+   },
+   "meal_list": {
+    "correct": 9
+   },
+   "multi_statement": {
+    "correct": 8
+   },
+   "negation": {
+    "correct": 6,
+    "flagged": 1
+   },
+   "noise_text": {},
+   "past_reference": {
+    "correct": 5,
+    "flagged": 4
+   },
+   "prn": {
+    "correct": 2,
+    "resolved": 1
+   },
+   "range": {
+    "correct": 3,
+    "flagged": 2
+   },
+   "release_type": {
+    "correct": 3
+   },
+   "route": {
+    "correct": 4
+   },
+   "status_cues": {
+    "correct": 7,
+    "flagged": 1
+   },
+   "strength_unitless": {
+    "correct": 5,
+    "flagged": 2,
+    "silent_drop": 1
+   },
+   "unsupported_schedule": {
+    "correct": 3,
+    "flagged": 3
+   }
+  },
+  "by_field": {
+   "dose_quantity": {
+    "attributes": 8,
+    "correct": 4,
+    "flagged": 1,
+    "precision_of_stated_values": 1.0,
+    "recall_of_value_attributes": 1.0,
+    "resolved": 3,
+    "silent_drops": 0,
+    "value_attributes": 4,
+    "wrong_value_on_flag_or_absent": 0,
+    "wrong_value_on_value": 0
+   },
+   "duration": {
+    "attributes": 13,
+    "correct": 7,
+    "flagged": 6,
+    "precision_of_stated_values": 1.0,
+    "recall_of_value_attributes": 1.0,
+    "resolved": 0,
+    "silent_drops": 0,
+    "value_attributes": 7,
+    "wrong_value_on_flag_or_absent": 0,
+    "wrong_value_on_value": 0
+   },
+   "food_timing": {
+    "attributes": 7,
+    "correct": 7,
+    "flagged": 0,
+    "precision_of_stated_values": 1.0,
+    "recall_of_value_attributes": 1.0,
+    "resolved": 0,
+    "silent_drops": 0,
+    "value_attributes": 7,
+    "wrong_value_on_flag_or_absent": 0,
+    "wrong_value_on_value": 0
+   },
+   "formulation": {
+    "attributes": 2,
+    "correct": 2,
+    "flagged": 0,
+    "precision_of_stated_values": 1.0,
+    "recall_of_value_attributes": 1.0,
+    "resolved": 0,
+    "silent_drops": 0,
+    "value_attributes": 2,
+    "wrong_value_on_flag_or_absent": 0,
+    "wrong_value_on_value": 0
+   },
+   "frequency": {
+    "attributes": 57,
+    "correct": 50,
+    "flagged": 6,
+    "precision_of_stated_values": 1.0,
+    "recall_of_value_attributes": 1.0,
+    "resolved": 1,
+    "silent_drops": 0,
+    "value_attributes": 50,
+    "wrong_value_on_flag_or_absent": 0,
+    "wrong_value_on_value": 0
+   },
+   "route": {
+    "attributes": 1,
+    "correct": 1,
+    "flagged": 0,
+    "precision_of_stated_values": 1.0,
+    "recall_of_value_attributes": 1.0,
+    "resolved": 0,
+    "silent_drops": 0,
+    "value_attributes": 1,
+    "wrong_value_on_flag_or_absent": 0,
+    "wrong_value_on_value": 0
+   },
+   "status": {
+    "attributes": 14,
+    "correct": 13,
+    "flagged": 1,
+    "precision_of_stated_values": 1.0,
+    "recall_of_value_attributes": 1.0,
+    "resolved": 0,
+    "silent_drops": 0,
+    "value_attributes": 13,
+    "wrong_value_on_flag_or_absent": 0,
+    "wrong_value_on_value": 0
+   },
+   "strength": {
+    "attributes": 58,
+    "correct": 55,
+    "flagged": 2,
+    "precision_of_stated_values": 1.0,
+    "recall_of_value_attributes": 1.0,
+    "resolved": 0,
+    "silent_drops": 1,
+    "value_attributes": 55,
+    "wrong_value_on_flag_or_absent": 0,
+    "wrong_value_on_value": 0
+   }
+  },
+  "denominator": {
+   "attributes": 160,
+   "by_kind": {
+    "absent": 3,
+    "flag": 18,
+    "value": 139
+   },
+   "probes": 66,
+   "rule": "every authored attribute expectation of every probe counts once; probes with no attributes (pure exclusion probes) add no attribute to the denominator"
+  },
+  "hedge_flag_missing": 1,
+  "label": "SYNTHETIC - not evidence of clinical or real-world performance",
+  "negation": {
+   "correctly_produced_none": 5,
+   "probes_expecting_no_prescribed_statement": 5,
+   "recall": 1.0
+  },
+  "outcomes": {
+   "correct": 139,
+   "flagged": 16,
+   "resolved": 4,
+   "silent_drop": 1
+  },
+  "probes": 66,
+  "probes_with_a_silent_drop": 1,
+  "silent_drop_breakdown": {
+   "correct_partial_drop": 0,
+   "silent_drop": 1
+  },
+  "silent_drop_rate": 0.00625,
+  "silent_drops": 1,
+  "statements": {
+   "missing": 0,
+   "spurious": 0
+  },
+  "temporality": {
+   "attributes": 27,
+   "categories": [
+    "past_reference",
+    "duration_abbrev",
+    "duration_forms"
+   ],
+   "outcomes": {
+    "correct": 22,
+    "flagged": 5
+   },
+   "wrong_value_rate": 0.0
+  },
+  "wrong_value_rate": 0.0
+ }
+}

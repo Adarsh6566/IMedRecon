@@ -7,6 +7,8 @@
   tables    --results FILE                      print the baseline tables as markdown
   compare   --a RUN --b RUN [--out FILE]        reproducibility comparison of two runs on the same manifest
   reanalyse --corpus DIR --run RUN              recompute the end-to-end conditions from a stored run (no engines) and compare with its results
+  rescore   --corpus DIR --run RUN --out FILE   score a stored run's recognition outputs with the CURRENT parser (no engines); for before/after parser comparisons
+  delta     --before-audit F --after-audit F --before-results F --after-conditions F [--out FILE]   parser before/after tables
   isolation [--out FILE]                        evidence that gold labels are not reachable from prediction code
 
 All outputs are SYNTHETIC and labelled as such."""
@@ -49,6 +51,14 @@ def main(argv=None) -> int:
     r = sub.add_parser("reanalyse")
     r.add_argument("--corpus", required=True)
     r.add_argument("--run", required=True)
+    q = sub.add_parser("rescore")
+    q.add_argument("--corpus", required=True)
+    q.add_argument("--run", required=True)
+    q.add_argument("--out", required=True)
+    d = sub.add_parser("delta")
+    for name in ("before-audit", "after-audit", "before-results", "after-conditions"):
+        d.add_argument("--" + name, required=True)
+    d.add_argument("--out")
     i = sub.add_parser("isolation")
     i.add_argument("--out")
     n = ap.parse_args(argv)
@@ -132,6 +142,26 @@ def main(argv=None) -> int:
         for d in out["differences"]:
             print("  diff", d)
         return 0 if out["identical"] else 1
+    if n.cmd == "rescore":
+        from .evaluate import Run, load_manifest
+        out = Run(n.corpus, load_manifest(n.corpus), "small", None).reanalyse(n.run)
+        out["label"] = SYNTHETIC_LABEL
+        out["source_run"] = n.run
+        with open(n.out, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(out, fh, sort_keys=True, ensure_ascii=False, indent=1)
+            fh.write("\n")
+        print("written", n.out)
+        return 0
+    if n.cmd == "delta":
+        from .delta import run as delta_run
+        out, md = delta_run(n.before_audit, n.after_audit, n.before_results, n.after_conditions)
+        if n.out:
+            with open(n.out, "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(out, fh, sort_keys=True, ensure_ascii=False, indent=1)
+                fh.write("\n")
+        sys.stdout.reconfigure(encoding="utf-8")
+        print(md)
+        return 0
     if n.cmd == "isolation":
         from .isolation import evidence
         ev = evidence()
