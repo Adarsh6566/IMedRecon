@@ -325,6 +325,23 @@ for 300 of 353 (the code-switched dictations are mostly unreadable to an English
 * Use: `IngestPipeline(lexicon=DrugLex.load())`; the CLI uses it by default (`--no-lexicon` / `--lexicon none` to switch off, `--lexicon FILE.json` for a plain user table). The pipeline default is unchanged (no lexicon).
 * Limits: resolution reads what is WRITTEN. A look-alike brand swap that is itself the text (Glimera written for Glumera) resolves to the written product; the benchmark pilot contains such injected swaps (about 10 of 6.4k resolved pilot mentions on seeds 0-19). Misspellings not in the table stay unresolved.
 
+## Reconciliation (cross-modal)
+
+`reconcile/` (`engine.py`, `model.py`, `pilot.py`, `__main__.py`) compares what the independently extracted sources of one medication say. Input: a system `PatientRecord` (ingestion + IMR-DrugLex) and its E2 timeline; it reads no gold data and changes neither.
+
+* Matching: the ingestion layer's events (resolved generic ids, or the same written name for UNMAPPED). Unresolved identities are never matched to another medication; each raises an `identity_unresolved` case.
+* Per field (strength, dose, frequency, duration, formulation, route, food timing, status; `compare.agree` semantics) the outcome is `agreement` (two or more sources; `weak` if all evidence is degraded), `single_source`, `contradiction` (current sources differ; every value kept, none chosen), `missing`, `temporal_change`, `unevidenced_difference` or `insufficient_evidence`. A source that covers the medication but lacks a field another source states raises a `missing` case.
+* History rows are an earlier time point: a difference is a `temporal_change` only if the current encounter evidences it (a prescription line or a `changed` cue states the new value, E2's `evidenced_change`; for status a listed transition plus a cue or prescription); otherwise `unevidenced_difference`, which stays unresolved.
+* Across encounters (E2 transitions, `LineageStep`): a value difference is a `temporal_change` only if the later event is `changed` and states it with a prescription line / cue; a difference under an unchanged status is an `unevidenced_difference`; disputed values are `undetermined`; an omission is never a stop.
+* Every compared value (`ValueRef`) keeps mention id, source id and type, the recognised text of the evidence span, its character span, the locator (box / time span / record cell) and the evidence state.
+* `PairFinding`s give consistent / duplicate / contradiction / temporal_change / unresolved for same-encounter mention pairs, on the axis of the E1 pair labels. `reconcile/pilot.py` scores them against the gold pair labels after the fact (alignment by source id and line index), next to the unchanged E3 evaluation of the same records.
+* Commands: `python -m imedrecon.reconcile demo [--out DIR]` (real OCR / ASR on synthetic files), `python -m imedrecon.reconcile pilot [--seed N] [--patients N]`.
+* `possible_recognition_error`: an advisory warning on a contradiction / unevidenced difference whose numbers (strength, dose, duration) differ by one character or a decimal point, or whose dash notations differ by one character, when at least one value's evidence is degraded. The outcome, both values and the pair relation are unchanged; nothing is chosen.
+* Routine omissions (a source lacks formulation, route, food timing, dose or duration that another states) are flagged `routine` and kept in `reconciliation.json`; the default text summary hides them (`--detail` shows them). A missing strength, frequency or status stays in the summary.
+* Duplicates: identical lines, or adjacent lines of ONE source for the same medication where the shorter restates at least strength plus one more field of the other with no disagreement. Different sources never count.
+* `possible_identity_link`: an unresolved written name one character (swap / substitution / insertion, at least 5 letters) from another name of the same encounter is reported as a case and as `unresolved` `identity_link` pairs. The two stay different medications; two resolved events are never linked.
+* Limits: values that differ because of a recognition error still look like contradictions (the flag is only advice); misspelled names stay unresolved; no drug-class reasoning.
+
 ## Policy decisions and open specification points
 
 The specification (5.1, 5.2, 6 rules 7 and 8, 2 rule 5) and the protocol (3.6, 5.3) now state the behaviour below for A5, A6, A7, A10 and A14; this
