@@ -314,6 +314,17 @@ for 300 of 353 (the code-switched dictations are mostly unreadable to an English
 (2) a drug lexicon (IMR-DrugLex, D7) - without it identities are written names; (3) first encounter with no earlier record and no cue: `unknown` (implemented) or `started` (E1's generator convention);
 (4) unknown recognition confidence treated as degraded (implemented) rather than clear; (5) whether the E1 validator's evidence-state/corruption-mask check should be relaxed for system-produced records (currently counted, not reported).
 
+### IMR-DrugLex and medication entity resolution
+
+`ingest/druglex.py` + `ingest/data/imr_druglex_v1.json` (version `IMR-DrugLex 1.0.0`) resolve a written medication NAME to canonical generic ids. It covers the synthetic pilot catalogue (whose brands are invented placeholders; the pilot's held-out brands are deliberately absent) and the ingestion demo. It is not clinical knowledge and not a complete vocabulary.
+
+* Matching is exact on a normalised string against curated alias kinds: `generic_exact`, `synonym`, `spelling_variant`, `brand_exact`, `asr_error_alias` (speech sources only), `ocr_error_alias` (documents only), `combination_components` (plain generics only). Trailing salt words are removed (`+salt_removed`). No fuzzy matching.
+* Strength, dose, frequency and formulation are never part of the name. Release type (SR, XR, extended release ...) is recorded in the resolution and as a mention flag `release_type:<type>`; it is not merged into the identity.
+* Every mention keeps the original text (`rendered_text`, the report's `original_text`), the matched alias, the method and the lexicon version (`ingest_report.json` -> `mentions[].resolution`). The written brand stays in `Mention.brand`.
+* `ambiguous` (listed stems, an alias with two identities, a name whose strength has more components than the name has ingredients) and `unknown` names stay `UNMAPPED`, never merge into another event, and appear in the report as `identity_resolution` unresolved items with candidates. A multi-component strength for a combination matched from separate names is not assigned by position.
+* Use: `IngestPipeline(lexicon=DrugLex.load())`; the CLI uses it by default (`--no-lexicon` / `--lexicon none` to switch off, `--lexicon FILE.json` for a plain user table). The pipeline default is unchanged (no lexicon).
+* Limits: resolution reads what is WRITTEN. A look-alike brand swap that is itself the text (Glimera written for Glumera) resolves to the written product; the benchmark pilot contains such injected swaps (about 10 of 6.4k resolved pilot mentions on seeds 0-19). Misspellings not in the table stay unresolved.
+
 ## Policy decisions and open specification points
 
 The specification (5.1, 5.2, 6 rules 7 and 8, 2 rule 5) and the protocol (3.6, 5.3) now state the behaviour below for A5, A6, A7, A10 and A14; this

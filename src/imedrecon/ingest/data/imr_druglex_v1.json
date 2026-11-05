@@ -1,0 +1,390 @@
+{
+ "name": "IMR-DrugLex",
+ "version": "1.0.0",
+ "language": "en",
+ "scope": "Curated alias table for the synthetic pilot catalogue and the ingestion demo only. Brand names are the pilot's INVENTED placeholders (no real brand-to-composition claim). Not clinical knowledge, not a complete drug vocabulary; unknown names stay unresolved. The pilot's held-out brands (specification 3.3) are deliberately NOT listed, so they must stay unresolved in the pilot evaluation.",
+ "generics": [
+  {
+   "id": "amlodipine",
+   "synonyms": [],
+   "spelling_variants": [
+    "amlodipin",
+    "amlodepine"
+   ],
+   "asr_errors": [
+    "amlodobene",
+    "amlodipene",
+    "amlo dipine"
+   ],
+   "ocr_errors": []
+  },
+  {
+   "id": "amoxicillin",
+   "synonyms": [],
+   "spelling_variants": [],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "aspirin",
+   "synonyms": [
+    "acetylsalicylic acid"
+   ],
+   "spelling_variants": [],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "atorvastatin",
+   "synonyms": [],
+   "spelling_variants": [
+    "atorvastatine"
+   ],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "azithromycin",
+   "synonyms": [],
+   "spelling_variants": [],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "cetirizine",
+   "synonyms": [],
+   "spelling_variants": [],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "clavulanate",
+   "synonyms": [],
+   "spelling_variants": [],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "clopidogrel",
+   "synonyms": [],
+   "spelling_variants": [],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "glimepiride",
+   "synonyms": [],
+   "spelling_variants": [],
+   "asr_errors": [
+    "glimeperide",
+    "glimepride"
+   ],
+   "ocr_errors": []
+  },
+  {
+   "id": "glipizide",
+   "synonyms": [],
+   "spelling_variants": [],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "hydrochlorothiazide",
+   "synonyms": [
+    "hctz"
+   ],
+   "spelling_variants": [],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "levothyroxine",
+   "synonyms": [
+    "l-thyroxine"
+   ],
+   "spelling_variants": [
+    "levothyroxin"
+   ],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "losartan",
+   "synonyms": [],
+   "spelling_variants": [],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "metformin",
+   "synonyms": [],
+   "spelling_variants": [
+    "metformine",
+    "metaformin"
+   ],
+   "asr_errors": [
+    "met form in",
+    "metfomin"
+   ],
+   "ocr_errors": []
+  },
+  {
+   "id": "omeprazole",
+   "synonyms": [],
+   "spelling_variants": [
+    "omeprazol"
+   ],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "pantoprazole",
+   "synonyms": [],
+   "spelling_variants": [],
+   "asr_errors": [
+    "pantoprazol"
+   ],
+   "ocr_errors": []
+  },
+  {
+   "id": "paracetamol",
+   "synonyms": [
+    "acetaminophen"
+   ],
+   "spelling_variants": [
+    "paracetamole",
+    "parcetamol"
+   ],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "rabeprazole",
+   "synonyms": [],
+   "spelling_variants": [],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "ramipril",
+   "synonyms": [],
+   "spelling_variants": [],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "rosuvastatin",
+   "synonyms": [],
+   "spelling_variants": [],
+   "asr_errors": [],
+   "ocr_errors": []
+  },
+  {
+   "id": "telmisartan",
+   "synonyms": [],
+   "spelling_variants": [],
+   "asr_errors": [],
+   "ocr_errors": []
+  }
+ ],
+ "brands": [
+  {
+   "text": "Glucora",
+   "generics": [
+    "metformin"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Glimera",
+   "generics": [
+    "glimepiride"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Glumera",
+   "generics": [
+    "glipizide"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Glucora-G",
+   "generics": [
+    "metformin",
+    "glimepiride"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Amlovex",
+   "generics": [
+    "amlodipine"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Amlodin",
+   "generics": [
+    "amlodipine"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Telmira",
+   "generics": [
+    "telmisartan"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Telmira-H",
+   "generics": [
+    "telmisartan",
+    "hydrochlorothiazide"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Ramipex",
+   "generics": [
+    "ramipril"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Atorvia",
+   "generics": [
+    "atorvastatin"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Rosuvia",
+   "generics": [
+    "rosuvastatin"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Pantoza",
+   "generics": [
+    "pantoprazole"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Rabezol",
+   "generics": [
+    "rabeprazole"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Pyrexin",
+   "generics": [
+    "paracetamol"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Thyrova",
+   "generics": [
+    "levothyroxine"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Cetrilex",
+   "generics": [
+    "cetirizine"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Augmentra",
+   "generics": [
+    "amoxicillin",
+    "clavulanate"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Clopidex",
+   "generics": [
+    "clopidogrel"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  },
+  {
+   "text": "Aspira",
+   "generics": [
+    "aspirin"
+   ],
+   "origin": "pilot_placeholder_invented_brand"
+  }
+ ],
+ "ambiguous": [
+  {
+   "text": "glim",
+   "candidates": [
+    "glimepiride",
+    "glipizide"
+   ],
+   "reason": "truncated name shared by two ingredients"
+  },
+  {
+   "text": "telmi",
+   "candidates": [
+    "telmisartan",
+    "telmisartan+hydrochlorothiazide"
+   ],
+   "reason": "stem shared by a single and a combination product"
+  },
+  {
+   "text": "amox",
+   "candidates": [
+    "amoxicillin",
+    "amoxicillin+clavulanate"
+   ],
+   "reason": "stem shared by a single and a combination product"
+  }
+ ],
+ "salts": [
+  "hydrochloride",
+  "hcl",
+  "besylate",
+  "besilate",
+  "maleate",
+  "sodium",
+  "potassium",
+  "calcium",
+  "tartrate",
+  "succinate",
+  "mesylate",
+  "sulfate",
+  "sulphate",
+  "citrate",
+  "dihydrate",
+  "monohydrate",
+  "trihydrate",
+  "magnesium",
+  "phosphate",
+  "acetate"
+ ],
+ "release_types": {
+  "sr": "sustained_release",
+  "xr": "extended_release",
+  "er": "extended_release",
+  "cr": "controlled_release",
+  "mr": "modified_release",
+  "xl": "extended_release",
+  "retard": "prolonged_release",
+  "sustained release": "sustained_release",
+  "extended release": "extended_release",
+  "modified release": "modified_release",
+  "controlled release": "controlled_release",
+  "prolonged release": "prolonged_release"
+ }
+}

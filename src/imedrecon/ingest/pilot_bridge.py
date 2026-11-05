@@ -13,10 +13,11 @@ from ..compare import agree
 from ..evaluation import evaluate_dataset, registry_from_patient
 from ..pilot import catalog
 from ..pilot.generate import generate_pilot
-from ..schema import PatientRecord, SourceType
+from ..schema import UNMAPPED, PatientRecord, SourceType
 from ..timeline import build_timeline, build_timelines
 from .adapters.static import text_unit_with_geometry
 from .contract import RecognizedSource
+from .druglex import DrugLex
 from .history import DEFAULT_COLUMNS, rows_to_source
 from .pipeline import IngestPipeline, RecognizedEncounter
 from .to_schema import Lexicon
@@ -106,6 +107,27 @@ def field_scores(gold: PatientRecord, system: PatientRecord, mapping: dict) -> d
 
 
 
+def identity_scores(gold: PatientRecord, system: PatientRecord, mapping: dict) -> dict:
+    """Evaluation side only: the system's resolved identity against the gold identity over aligned mentions. `wrong` is a false merge or a false resolution."""
+    g = {m.mention_id: m for m in gold.mentions}
+    out = {"resolved_correct": 0, "wrong": 0, "left_unresolved": 0, "unmapped_correct": 0}
+    for sm in system.mentions:
+        gm = g.get(mapping.get(sm.mention_id, ""))
+        if gm is None:
+            continue
+        gi, si = sorted(i.generic_id for i in gm.ingredients), sorted(i.generic_id for i in sm.ingredients)
+        s_un, g_un = UNMAPPED in si, UNMAPPED in gi
+        if s_un and g_un:
+            out["unmapped_correct"] += 1
+        elif s_un:
+            out["left_unresolved"] += 1
+        elif si == gi:
+            out["resolved_correct"] += 1
+        else:
+            out["wrong"] += 1
+    return out
+
+
 def catalog_lexicon() -> Lexicon:
     """The pilot's placeholder catalogue as a user-supplied lexicon: generic names and brands -> generic ids. Held-out brands are left out (specification 3.3), so they stay UNMAPPED."""
     entries = {}
@@ -137,6 +159,9 @@ def run_pilot(dataset, pipeline: IngestPipeline | None = None):
         stats["excluded"] += len(res.report.excluded)
         stats["ignored_units"] += len(res.report.ignored)
         stats["validation_problems"] += len(res.report.validation_problems)
+        for k, v in identity_scores(p, res.record, mapping).items():
+            stats.setdefault("identity", {}).setdefault(k, 0)
+            stats["identity"][k] += v
         for f, d in field_scores(p, res.record, mapping).items():
             agg = stats["fields"].setdefault(f, {k: 0 for k in d})
             for k, v in d.items():
@@ -152,6 +177,8 @@ def _format(ev, st, title):
              "  field extraction over aligned mentions (gold stated -> correct / wrong / missed; system extra):"]
     for fld, d in st["fields"].items():
         lines.append("    %-14s gold %4d  correct %4d  wrong %3d  missed %4d  extra %3d" % (fld, d["gold"], d["correct"], d["wrong"], d["missed"], d["extra"]))
+    if "identity" in st:
+        lines.append("  identity over aligned mentions: " + ", ".join("%s %d" % kv for kv in st["identity"].items()))
     lines.append("  E3 (micro P / R / F1):")
     for k in ("event_pairs", "lineage_pairs", "relationships", "relationship:status_transition", "relationship:value_change", "relationship:continuation",
               "relationship:history_restatement", "relationship:omission", "substitution_links"):
@@ -169,4 +196,5 @@ def pilot_report(seed: int = 0, n_patients: int = 20) -> str:
             "this synthetic data only (English parsing of code-switched dictation is expected to fail), not any clinical accuracy." % (seed, n_patients))
     a = _format(*run_pilot(ds), "A. no lexicon (every identity UNMAPPED; brand and generic spellings are different identities):")
     b = _format(*run_pilot(ds, IngestPipeline(lexicon=catalog_lexicon())), "B. with the pilot catalogue as a user lexicon (held-out brands stay UNMAPPED):")
-    return chr(10).join([head, a, b])
+    c = _format(*run_pilot(ds, IngestPipeline(lexicon=DrugLex.load())), "C. with IMR-DrugLex (curated, versioned alias table; the pilot's held-out brands are not in it):")
+    return chr(10).join([head, a, b, c])

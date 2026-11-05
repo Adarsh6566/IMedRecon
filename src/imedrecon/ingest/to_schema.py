@@ -9,6 +9,7 @@ Conventions for ingested input (README, "Ingestion"):
 """
 from __future__ import annotations
 
+import dataclasses
 import json
 import re
 from dataclasses import dataclass, field
@@ -20,8 +21,31 @@ from .parse import FORMS, ExtractionConfig, FieldValue, Statement, Unresolved, e
 SOURCE_TYPE = {"document": SourceType.RX_PRINTED, "speech": SourceType.DICTATION, "history": SourceType.HISTORY_RECORD}
 
 
+@dataclass
+class Resolution:
+    """Outcome of resolving one written medication name. `status` is resolved / ambiguous / unknown; only `resolved` carries canonical ids. The original text, the alias that
+    matched and the method are always kept; release type (SR, XR ...) is recorded here and never merged into the identity, strength, dose or formulation."""
+    status: str
+    original: str
+    normalized: str
+    ids: list | None = None
+    alias: str | None = None
+    method: str | None = None
+    reason: str | None = None
+    candidates: list = field(default_factory=list)
+    release_types: list = field(default_factory=list)
+    salts_removed: list = field(default_factory=list)
+    lexicon: str | None = None
+
+    def to_json(self) -> dict:
+        return {"status": self.status, "original_text": self.original, "normalized": self.normalized, "canonical_ids": self.ids, "matched_alias": self.alias, "method": self.method,
+                "reason": self.reason, "candidates": self.candidates, "release_types": self.release_types, "salts_removed": self.salts_removed, "lexicon": self.lexicon}
+
+
 class Lexicon:
-    """Optional user-supplied name -> generic ids table. Empty by default: without it every identity is UNMAPPED (the surface name is kept as the brand)."""
+    """Optional user-supplied name -> generic ids table. Empty by default: without it every identity is UNMAPPED (the surface name is kept as the brand).
+    `imedrecon.ingest.druglex.DrugLex` is the curated, versioned implementation of the same `lookup` interface."""
+    label = "user_table"
 
     def __init__(self, entries: dict | None = None):
         self.entries = {normalize_name(k): list(v) for k, v in (entries or {}).items()}
@@ -33,6 +57,13 @@ class Lexicon:
 
     def resolve(self, name: str):
         return self.entries.get(normalize_name(name))
+
+    def lookup(self, name: str, modality: str | None = None, context: str | None = None) -> Resolution:
+        ids = self.resolve(name)
+        norm = normalize_name(name)
+        if ids:
+            return Resolution("resolved", name, norm, list(ids), norm, "user_table", lexicon=self.label)
+        return Resolution("unknown", name, norm, reason="not_in_lexicon", lexicon=self.label)
 
 
 def normalize_name(name: str) -> str:
@@ -63,6 +94,7 @@ class MentionBundle:
     stop_date: str | None = None
     date_flags: list = field(default_factory=list)
     low_confidence_fields: set = field(default_factory=set)
+    resolution: Resolution | None = None
 
 
 def evidence_state(confidence, exact: bool, hedged: bool, cfg: ExtractionConfig) -> EvidenceState:
@@ -100,10 +132,23 @@ def build_mention(stmt: Statement, unit: TextUnit, src: RecognizedSource, patien
     exact = bool(unit.extras.get("exact", src.text_exact))
     fields = dict(stmt.fields)
     name = fields["identity"].value
-    ids = lexicon.resolve(name) if lexicon else None
-    key = identity_key(name, lexicon)
+    res = lexicon.lookup(name, src.modality, stmt.text) if lexicon else None
+    st0 = fields.get("strength")
+    if (res is not None and res.status == "resolved" and hasattr(lexicon, "report_unresolved") and st0 is not None and len(st0.value[0]) > len(res.ids)):
+        # the written strength lists more components than the name's ingredients ("Glucora 1000/2 mg"): the name and the strength contradict each other, so neither is trusted
+        res = dataclasses.replace(res, status="ambiguous", reason="name_conflicts_with_strength_components", candidates=["+".join(res.ids)], ids=None)
+    ids = res.ids if res is not None and res.status == "resolved" else None
+    key = "+".join(sorted(ids)) if ids else "unmapped:" + normalize_name(name)
+    if res is not None and res.status != "resolved" and hasattr(lexicon, "report_unresolved"):
+        unresolved.append(Unresolved("identity_resolution", res.reason or res.status, name, fields["identity"].start, fields["identity"].end, fields["identity"].locator,
+                                     [c for c in res.candidates]))
     # ---- strength to ingredients
     strength = fields.get("strength")
+    if res is not None and ids and res.method and res.method.startswith("combination_components") and strength is not None and len(strength.value[0]) > 1:
+        # components were matched from separately written names: the order of a multi-component strength is not verified against them
+        unresolved.append(Unresolved("strength", "strength_order_unverified_for_combination", strength.raw, strength.start, strength.end, strength.locator, []))
+        del fields["strength"]
+        strength = None
     ingredients = [Ingredient(i, None, None) for i in ids] if ids else [Ingredient(UNMAPPED, None, None)]
     if strength is not None:
         nums, unit_s = strength.value
@@ -150,7 +195,8 @@ def build_mention(stmt: Statement, unit: TextUnit, src: RecognizedSource, patien
         food_timing=fields["food_timing"].value if "food_timing" in evidence else None, duration=fields["duration"].value if "duration" in evidence else None,
         status=status, stated_date=None, field_state={f: ("stated" if f in evidence else "not_stated") for f in SCORED_FIELDS}, evidence=evidence,
         meta=MentionMeta(line_index=unit.index, language=unit.language or "en", surface=surface), history=None)
-    return MentionBundle(m, key, unit.index, src.source_id, src.modality, raw, conf, fflags, list(stmt.flags), unresolved, stmt.hedged, low_confidence_fields=low)
+    flags = list(stmt.flags) + ["release_type:%s" % r["type"] for r in (res.release_types if res else [])]
+    return MentionBundle(m, key, unit.index, src.source_id, src.modality, raw, conf, fflags, flags, unresolved, stmt.hedged, low_confidence_fields=low, resolution=res)
 
 
 def language_supported(unit: TextUnit, cfg: ExtractionConfig) -> bool:

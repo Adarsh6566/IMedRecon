@@ -125,6 +125,28 @@ def summary(result, timeline) -> str:
     if rep.unresolved:
         lines.append("unresolved items:")
         lines += ["  %s unit %d field=%s reason=%s raw=%r%s" % (x.source_id, x.unit_index, x.field, x.reason, x.raw, (" candidates=%s" % x.candidates) if x.candidates else "") for x in rep.unresolved]
+    res = [m.resolution for m in rep.mentions if m.resolution]
+    if res:
+        from collections import Counter
+        c = Counter((r["status"], r["method"] or r["reason"]) for r in res)
+        lines.append("identity resolution (%s): %s" % (res[0]["lexicon"], "; ".join("%s/%s x%d" % (k[0], k[1], v) for k, v in sorted(c.items(), key=str))))
     lines.append("timeline issues: %s" % ([(i.code, i.subject_id) for i in timeline.issues] or "none"))
     lines.append("schema validation problems: %s" % (rep.validation_problems or "none"))
     return "\n".join(lines)
+
+
+SHOWCASE = (("Metformin", "document", None), ("Metformin Hydrochloride", "document", "Tab Metformin Hydrochloride SR 500 mg BD"), ("Acetaminophen", "document", None),
+            ("Pyrexin", "document", None), ("Glucora-G", "document", None), ("Glumera", "document", None), ("Amlodobene", "speech", None), ("Amlodobene", "document", None),
+            ("Glim", "document", None), ("Telmi", "document", None), ("Metforix", "document", None), ("Zentora", "document", None))
+
+
+def resolution_showcase(lexicon) -> str:
+    """Names (as OCR / ASR might hand them over) through IMR-DrugLex: what each resolves to, by which method, and what stays unresolved. No engines needed."""
+    lines = ["IMR-DrugLex resolution examples (%s):" % lexicon.version]
+    for name, modality, ctx in SHOWCASE:
+        r = lexicon.lookup(name, modality, ctx)
+        out = "+".join(r.ids) if r.ids else "UNRESOLVED(%s)" % (r.reason or r.status)
+        extra = ("  release=" + ",".join(x["type"] for x in r.release_types)) if r.release_types else ""
+        extra += ("  candidates=" + ",".join(r.candidates)) if r.candidates else ""
+        lines.append("  %-26s %-8s -> %-28s %s%s" % (name, modality, out, r.method or r.status, extra))
+    return chr(10).join(lines)

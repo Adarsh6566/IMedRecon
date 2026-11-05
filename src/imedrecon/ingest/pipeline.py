@@ -64,6 +64,7 @@ class MentionInfo:
     field_flags: dict
     flags: list
     evidence_state: dict
+    resolution: dict | None = None
 
 
 @dataclass
@@ -223,7 +224,7 @@ class IngestPipeline:
         benign = [p for p in all_problems if "differs from the corruption mask" in p]
         problems = [p for p in all_problems if p not in benign]
         cfgd = {"clear_threshold": cfg.clear_threshold, "low_threshold": cfg.low_threshold, "supported_languages": list(cfg.supported_languages),
-                "min_language_probability": cfg.min_language_probability, "lexicon_entries": len(self.lexicon.entries) if self.lexicon else 0,
+                "min_language_probability": cfg.min_language_probability, "lexicon_entries": len(self.lexicon.entries) if self.lexicon else 0, "lexicon": getattr(self.lexicon, "label", None),
                 "evidence_state_assessed_by_recognition": len(benign)}
         report = IngestReport(INGEST_VERSION, CONTRACT_VERSION, cfgd, infos, minfos, unresolved, excluded, ignored,
                               [EventInfo(n.event_id, n.status_basis, n.unresolved_fields, n.flags) for n in notes], problems)
@@ -243,4 +244,5 @@ class IngestPipeline:
     @staticmethod
     def _minfo(b: MentionBundle) -> MentionInfo:
         m = b.mention
-        return MentionInfo(m.mention_id, b.source_id, b.unit_index, b.raw, b.confidence, b.field_flags, b.flags, {f: e.evidence_state.value for f, e in m.evidence.items()})
+        return MentionInfo(m.mention_id, b.source_id, b.unit_index, b.raw, b.confidence, b.field_flags, b.flags, {f: e.evidence_state.value for f, e in m.evidence.items()},
+                           b.resolution.to_json() if b.resolution is not None else None)
