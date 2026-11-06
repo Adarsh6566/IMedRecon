@@ -38,3 +38,16 @@ and legitimate changes over time, and uses calibrated uncertainty to decide what
 
 Extracts, reconciles, tracks and flags medication information. Does not diagnose, recommend treatment, prescribe or
 alter medication instructions.
+
+## Development and CI
+
+Python 3.11+. The core package `imedrecon` (in `src/`) is standard library only; `pyproject.toml` declares no runtime dependency. Test-only requirement (exact version): `requirements/ci.txt` (Pillow). Optional recognition engines
+with the versions measured in the I-1 baseline: `requirements/engines.txt`.
+
+```
+python -m pip install -r requirements/ci.txt
+python -m unittest discover -s tests -q          # from the repository root
+python scripts/verify_build.py                   # clean clone -> wheel -> fresh venv -> import smoke test -> tests (no downloads)
+```
+
+`.github/workflows/ci.yml` runs the same two steps; it has not run on a hosted runner yet (no git remote). The benchmark harness `imrbench/` is repository tooling, not part of the wheel.

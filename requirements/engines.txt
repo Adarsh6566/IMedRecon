@@ -1,0 +1,7 @@
+# Optional recognition engines, exact versions measured in the I-1 baseline (imrbench/baselines/imr-mm-bench-1.0.0/results.json, "engines").
+# Windows OCR (Windows.Media.Ocr), Windows System.Speech (benchmark speech synthesis) and Ghostscript are operating-system components, not pip packages.
+-r ci.txt
+faster-whisper==1.2.1
+av==18.1.0
+ctranslate2==4.8.4
+onnxruntime==1.20.1

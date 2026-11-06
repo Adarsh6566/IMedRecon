@@ -1,0 +1,2 @@
+# Everything the committed test suite needs beyond the standard library. Exact versions of the I-1 baseline environment.
+Pillow==12.3.0

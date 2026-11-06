@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imedrecon"
+version = "0.1.0"
+description = "IMedRecon: medication-event extraction, reconciliation and review (research prototype; synthetic data only)"
+readme = "src/imedrecon/README.md"
+requires-python = ">=3.11"
+dependencies = []                       # the core is standard library only (enforced by tests)
+classifiers = ["Programming Language :: Python :: 3", "Intended Audience :: Science/Research"]
+
+[project.optional-dependencies]
+# Engines are optional and live outside the core import path. Exact versions used for the I-1 baseline are pinned in requirements/engines.txt.
+images = ["Pillow"]
+speech = ["faster-whisper"]
+engines = ["Pillow", "faster-whisper"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"imedrecon.ingest" = ["data/*.json"]
+"imedrecon.app" = ["static/*"]
