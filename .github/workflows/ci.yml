@@ -37,3 +37,38 @@ jobs:
         run: python manage.py test clinixmr
       - name: Production settings pass Django's deployment check
         run: python manage.py test clinixmr.tests.test_settings
+  postgres:
+    # Service containers run on Linux runners only. This job is the FIRST time the web tests meet a real PostgreSQL server: it has not run yet.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: imedrecon
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: imedrecon
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U imedrecon -d imedrecon"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      CLINIXMR_SETTINGS: clinixmr.settings.ci_postgres
+      PYTHONPATH: src
+      CLINIXMR_DB_NAME: imedrecon
+      CLINIXMR_DB_USER: imedrecon
+      CLINIXMR_DB_PASSWORD: ci-only-password
+      CLINIXMR_DB_HOST: localhost
+      CLINIXMR_DB_PORT: "5432"
+      CLINIXMR_DB_SSLMODE: disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements/web.txt
+      - run: python -m pip install -r requirements/web.txt
+      - name: Migrations apply to an empty PostgreSQL database
+        run: python manage.py migrate --noinput && python manage.py makemigrations --check --dry-run
+      - name: Web platform tests on PostgreSQL (constraints, persistence, audit concurrency and locking)
+        run: python manage.py test clinixmr -v 2
