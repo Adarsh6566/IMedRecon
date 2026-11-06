@@ -60,6 +60,7 @@ jobs:
       CLINIXMR_DB_HOST: localhost
       CLINIXMR_DB_PORT: "5432"
       CLINIXMR_DB_SSLMODE: disable
+      CLINIXMR_REQUIRE_POSTGRES: "1"          # makes the guard test fail instead of skip if the run is not on PostgreSQL
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -72,3 +73,8 @@ jobs:
         run: python manage.py migrate --noinput && python manage.py makemigrations --check --dry-run
       - name: Web platform tests on PostgreSQL (constraints, persistence, audit concurrency and locking)
         run: python manage.py test clinixmr -v 2
+      - name: The PostgreSQL-only tests must run, not skip
+        run: |
+          python manage.py test clinixmr.tests.test_postgres -v 2 2>&1 | tee pg-only.log
+          ! grep -qi "skipped" pg-only.log
+          grep -Eq "^Ran [1-9][0-9] tests" pg-only.log

@@ -1,5 +1,6 @@
 """PostgreSQL integration tests. They SKIP on any other database. They have not been executed yet: no PostgreSQL server is available on the development machine,
 so their first run is the `postgres` job in .github/workflows/ci.yml. Until that job has run, none of this is verified."""
+import os
 import threading
 import unittest
 
@@ -20,6 +21,17 @@ def one(sql, params=()):
     with connection.cursor() as cur:
         cur.execute(sql, params)
         return cur.fetchone()
+
+
+class PostgresIsActuallyInUse(TestCase):
+    """Guard against a silent skip. The CI job sets CLINIXMR_REQUIRE_POSTGRES=1; then this test FAILS (it does not skip) unless the run is really on a PostgreSQL server."""
+
+    def test_when_required_the_database_is_postgresql(self):
+        if os.environ.get("CLINIXMR_REQUIRE_POSTGRES") != "1":
+            self.skipTest("PostgreSQL not required for this run")
+        self.assertEqual(connection.vendor, "postgresql", "CLINIXMR_REQUIRE_POSTGRES=1 but the tests ran on %s" % connection.vendor)
+        self.assertTrue(one("SHOW server_version")[0])
+        self.assertEqual(one("SELECT current_database()")[0].startswith("test_"), True)           # Django's own test database, not the real one
 
 
 @needs_pg
