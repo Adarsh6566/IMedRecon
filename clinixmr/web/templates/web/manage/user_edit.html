@@ -1,0 +1,10 @@
+{% extends "web/base.html" %}
+{% block title %}Change role{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Role of {{ target.username }}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" novalidate>{% csrf_token %}{% include "web/_form.html" %}<button class="btn primary" type="submit">Save</button> <a class="btn" href="{% url 'accounts:users' %}">Cancel</a></form>
+  <p class="help">Changing a role signs the user out of every session.</p>
+</section>
+{% endblock %}

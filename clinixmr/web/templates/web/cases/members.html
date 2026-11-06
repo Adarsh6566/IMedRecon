@@ -1,0 +1,20 @@
+{% extends "web/base.html" %}
+{% block title %}Case access{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Case access: {{ case.label }}</h1><a class="btn" href="{% url 'cases:access' %}">All cases</a></div>
+<p class="help">Administrators grant and revoke membership. Membership gives the user the rights of their own role on this case; an administrator who is not a member cannot open the case.</p>
+<section class="card">
+  <h2>Members</h2>
+  <table class="table">
+    <thead><tr><th scope="col">User</th><th scope="col">Role</th><th scope="col"><span class="sr">Action</span></th></tr></thead>
+    <tbody>{% for m in members %}
+      <tr><th scope="row">{{ m.user.username }}</th><td>{{ m.user.get_role_display }}</td>
+      <td><form method="post" action="{% url 'cases:member_revoke' case_id=case.pk user_id=m.user.pk %}">{% csrf_token %}<button class="btn danger" type="submit">Revoke</button></form></td></tr>
+    {% empty %}<tr><td colspan="3">No members.</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+<section class="card narrow">
+  <h2>Grant access</h2>
+  <form method="post" novalidate>{% csrf_token %}{% include "web/_form.html" %}<button class="btn primary" type="submit">Grant</button></form>
+</section>
+{% endblock %}

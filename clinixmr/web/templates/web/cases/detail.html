@@ -1,0 +1,21 @@
+{% extends "web/base.html" %}
+{% block title %}{{ case.label }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ case.label }}</h1>{% if can_edit %}<a class="btn" href="{% url 'cases:edit' case_id=case.pk %}">Edit case</a>{% endif %}</div>
+<div class="grid">
+  <section class="card"><h2>Overview</h2>
+    <dl>
+      <dt>Status</dt><dd>{{ case.get_status_display }}</dd>
+      <dt>Created</dt><dd>{{ case.created_at|date:"Y-m-d H:i" }} UTC by {{ case.created_by.display_name }}</dd>
+      <dt>Last updated</dt><dd>{{ case.updated_at|date:"Y-m-d H:i" }} UTC</dd>
+    </dl>
+  </section>
+  <section class="card"><h2>Members</h2>
+    <ul class="plain">{% for m in members %}<li>{{ m.user.display_name }} <span class="badge">{{ m.user.get_role_display }}</span></li>{% endfor %}</ul>
+  </section>
+  <section class="card"><h2>Documents and analysis</h2>
+    <p class="mute">Uploading documents and running the analysis arrive in the next milestone. Nothing clinical is stored in this case yet.</p>
+    <p class="help">Analysis engine data contract: {{ pipeline.schema_version }}.</p>
+  </section>
+</div>
+{% endblock %}

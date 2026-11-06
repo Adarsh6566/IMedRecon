@@ -1,0 +1,33 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}IMedRecon{% endblock %} - IMedRecon</title>
+<link rel="stylesheet" href="{% static 'web/app.css' %}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="brand"><span class="mark" aria-hidden="true"></span>IMedRecon</div>
+  {% if user.is_authenticated %}
+  <nav aria-label="Main">
+    <ul>
+      {% for label, name in nav %}<li><a href="{% url name %}"{% if request.path == "/" and name == "web:dashboard" %} aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}
+    </ul>
+  </nav>
+  <div class="who">
+    <span class="who-name">{{ user.display_name }} <span class="badge">{{ user.get_role_display }}</span></span>
+    <a href="{% url 'accounts:password' %}">Password</a>
+    <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="link">Sign out</button></form>
+  </div>
+  {% endif %}
+</header>
+<div class="banner" role="note">Research prototype. Synthetic or de-identified data only. Machine output is unverified and is not clinical advice.</div>
+<main id="main" tabindex="-1">
+{% block content %}{% endblock %}
+</main>
+<footer class="foot">IMedRecon web platform, milestone P-1. Not approved for deployment.</footer>
+</body>
+</html>

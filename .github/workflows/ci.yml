@@ -20,3 +20,20 @@ jobs:
         run: python -m unittest discover -s tests -q
       - name: Build the wheel from a clean clone and install it
         run: python scripts/verify_build.py --isolated --skip-tests
+  web:
+    runs-on: windows-latest
+    env:
+      CLINIXMR_SETTINGS: clinixmr.settings.test
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements/web.txt
+      - run: python -m pip install -r requirements/web.txt
+      - name: Web platform tests (in-memory SQLite; PostgreSQL is not exercised in CI yet)
+        run: python manage.py test clinixmr
+      - name: Production settings pass Django's deployment check
+        run: python manage.py test clinixmr.tests.test_settings

@@ -1,0 +1,23 @@
+{% extends "web/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+{% if is_admin %}
+<section class="card">
+  <h2>Active users by role</h2>
+  <ul class="plain">{% for row in user_counts %}<li>{{ row.role|capfirst }}: <strong>{{ row.n }}</strong></li>{% empty %}<li>No users.</li>{% endfor %}</ul>
+  <p class="help">Administrators manage accounts and case membership. Case content is visible only after an explicit grant.</p>
+  <p><a class="btn" href="{% url 'accounts:users' %}">Manage users</a> <a class="btn" href="{% url 'cases:access' %}">Case access</a></p>
+</section>
+{% else %}
+<div class="grid">
+  <section class="card"><h2>Open cases</h2><p class="figure">{{ open_cases }}</p></section>
+  <section class="card"><h2>Archived cases</h2><p class="figure">{{ archived_cases }}</p></section>
+</div>
+<section class="card">
+  <h2>Recently updated</h2>
+  <ul class="plain">{% for c in recent %}<li><a href="{% url 'cases:detail' case_id=c.pk %}">{{ c.label }}</a> <span class="mute">{{ c.get_status_display }}</span></li>{% empty %}<li>You are not a member of any case yet.</li>{% endfor %}</ul>
+  <p><a class="btn" href="{% url 'cases:list' %}">All my cases</a></p>
+</section>
+{% endif %}
+{% endblock %}

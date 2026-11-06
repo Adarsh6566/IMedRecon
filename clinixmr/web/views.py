@@ -1,0 +1,19 @@
+from django.db.models import Count
+from django.shortcuts import render
+
+from clinixmr.accounts.models import Role
+from clinixmr.cases.models import Case
+
+
+def dashboard(request):
+    user = request.user
+    ctx = {"is_admin": user.role == Role.ADMIN}
+    if user.role == Role.ADMIN:
+        from django.contrib.auth import get_user_model
+        ctx["user_counts"] = list(get_user_model().objects.filter(is_active=True).values("role").annotate(n=Count("id")).order_by("role"))   # counts only: administrators see no case data
+    else:
+        mine = Case.objects.for_user(user)
+        ctx["open_cases"] = mine.filter(status="open").count()
+        ctx["archived_cases"] = mine.filter(status="archived").count()
+        ctx["recent"] = mine.order_by("-updated_at")[:5]
+    return render(request, "web/dashboard.html", ctx)

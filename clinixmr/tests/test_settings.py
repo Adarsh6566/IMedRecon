@@ -1,0 +1,146 @@
+import ast
+import importlib
+import os
+import re
+import subprocess
+import sys
+from unittest import mock
+
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
+from django.test import Client, SimpleTestCase, TestCase
+
+from clinixmr.accounts.models import Role
+
+from .helpers import make_user, sign_in
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+GOOD = {"DJANGO_SECRET_KEY": "k" * 12 + "unique-production-secret-0123456789-abcdefghijklmnop", "CLINIXMR_ALLOWED_HOSTS": "app.example.org",
+        "CLINIXMR_CSRF_TRUSTED_ORIGINS": "https://app.example.org", "CLINIXMR_DB_NAME": "imedrecon", "CLINIXMR_DB_USER": "imedrecon_app", "CLINIXMR_DB_PASSWORD": "db-secret-value",
+        "CLINIXMR_DB_HOST": "db.internal", "CLINIXMR_DB_SSLMODE": "verify-full"}
+
+
+def load_prod(**env):
+    full = dict(GOOD)
+    full.update(env)
+    clean = {k: v for k, v in os.environ.items() if not k.startswith(("CLINIXMR_", "DJANGO_SECRET"))}
+    clean.update({k: v for k, v in full.items() if v is not None})
+    for name in ("clinixmr.settings.prod", "clinixmr.settings.base"):
+        sys.modules.pop(name, None)
+    with mock.patch.dict(os.environ, clean, clear=True):
+        return importlib.import_module("clinixmr.settings.prod")
+
+
+class ProductionSettingsFailClosed(SimpleTestCase):
+    def tearDown(self):
+        for name in ("clinixmr.settings.prod", "clinixmr.settings.base"):
+            sys.modules.pop(name, None)
+
+    def test_a_complete_environment_loads_with_every_protection_on(self):
+        s = load_prod()
+        self.assertFalse(s.DEBUG)
+        self.assertTrue(s.SESSION_COOKIE_SECURE and s.CSRF_COOKIE_SECURE and s.SECURE_SSL_REDIRECT)
+        self.assertTrue(s.SESSION_COOKIE_NAME.startswith("__Host-"))
+        self.assertGreaterEqual(s.SECURE_HSTS_SECONDS, 31536000)
+        self.assertEqual(s.DATABASES["default"]["ENGINE"], "django.db.backends.postgresql")
+        self.assertEqual(s.DATABASES["default"]["OPTIONS"]["sslmode"], "verify-full")
+        self.assertEqual(s.ALLOWED_HOSTS, ["app.example.org"])
+
+    def test_missing_or_unsafe_values_stop_the_start_up(self):
+        for label, env in (("no secret", {"DJANGO_SECRET_KEY": None}), ("short secret", {"DJANGO_SECRET_KEY": "short"}), ("insecure prefix", {"DJANGO_SECRET_KEY": "django-insecure-" + "a" * 60}),
+                           ("test key", {"DJANGO_SECRET_KEY": "test-only-key-" + "a" * 60}), ("no hosts", {"CLINIXMR_ALLOWED_HOSTS": None}), ("wildcard host", {"CLINIXMR_ALLOWED_HOSTS": "*"}),
+                           ("no origins", {"CLINIXMR_CSRF_TRUSTED_ORIGINS": None}), ("http origin", {"CLINIXMR_CSRF_TRUSTED_ORIGINS": "http://app.example.org"}),
+                           ("no db name", {"CLINIXMR_DB_NAME": None}), ("no db password", {"CLINIXMR_DB_PASSWORD": None}), ("no tls to the database", {"CLINIXMR_DB_SSLMODE": "disable"})):
+            with self.subTest(label), self.assertRaises(ImproperlyConfigured):
+                load_prod(**env)
+
+    def test_the_database_password_is_not_in_the_settings_source(self):
+        for name in ("base.py", "prod.py", "dev.py", "test.py"):
+            src = open(os.path.join(ROOT, "clinixmr", "settings", name), encoding="utf-8").read()
+            self.assertNotRegex(src, r"SECRET_KEY\s*=\s*[\"']")
+            self.assertNotRegex(src, r"\"PASSWORD\"\s*:\s*[\"']")
+
+    def test_django_deploy_check_is_clean_for_production_settings(self):
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("CLINIXMR_", "DJANGO_"))}
+        env.update(GOOD, CLINIXMR_SETTINGS="clinixmr.settings.prod")
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "manage.py"), "check", "--deploy", "--fail-level", "WARNING"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+class ProjectSecurityDefaults(TestCase):
+    def test_settings(self):
+        self.assertEqual(settings.PASSWORD_HASHERS[0], "django.contrib.auth.hashers.ScryptPasswordHasher")
+        self.assertTrue(settings.CSRF_USE_SESSIONS and settings.SESSION_COOKIE_HTTPONLY)
+        self.assertEqual((settings.SESSION_COOKIE_SAMESITE, settings.SESSION_COOKIE_AGE, settings.SESSION_ABSOLUTE_SECONDS), ("Lax", 1800, 43200))
+        self.assertIn("MinimumLengthValidator", str(settings.AUTH_PASSWORD_VALIDATORS))
+        self.assertFalse(settings.DEBUG)
+
+    def test_response_headers(self):
+        anon = Client().get("/login/")
+        authed = sign_in(Client(), make_user("hdr", Role.VIEWER)).get("/")
+        for r in (anon, authed):
+            csp = r["Content-Security-Policy"]
+            self.assertNotIn("unsafe-inline", csp)
+            self.assertNotIn("unsafe-eval", csp)
+            self.assertIn("frame-ancestors 'none'", csp)
+            self.assertIn("default-src 'self'", csp)
+            self.assertEqual(r["X-Content-Type-Options"], "nosniff")
+            self.assertEqual(r["Referrer-Policy"], "same-origin")
+            self.assertEqual(r["X-Frame-Options"], "DENY")
+            self.assertEqual(r["Cache-Control"], "no-store")
+            self.assertIn("camera=()", r["Permissions-Policy"])
+            self.assertEqual(r["Cross-Origin-Opener-Policy"], "same-origin")
+
+    def test_templates_have_no_inline_script_style_or_handlers(self):
+        for dirpath, _, files in os.walk(os.path.join(ROOT, "clinixmr", "web", "templates")):
+            for f in files:
+                text = open(os.path.join(dirpath, f), encoding="utf-8").read()
+                self.assertNotRegex(text, r"<script|\sstyle\s*=|\son[a-z]+\s*=|javascript:", f)
+                self.assertNotRegex(text, r"\|\s*safe\b|mark_safe|autoescape\s+off", f)
+
+    def test_signed_in_pages_are_not_cacheable(self):
+        c = sign_in(Client(), make_user("cache", Role.COORDINATOR))
+        for path in ("/", "/cases/", "/cases/new/", "/account/password/"):
+            self.assertEqual(c.get(path)["Cache-Control"], "no-store", path)
+
+    def test_error_pages_do_not_echo_the_request(self):
+        c = sign_in(Client(), make_user("err", Role.VIEWER))
+        r = c.get("/cases/00000000-0000-0000-0000-00000000dead/")
+        self.assertEqual(r.status_code, 404)
+        self.assertNotIn(b"dead", r.content)
+
+
+class PipelineBoundary(SimpleTestCase):
+    """The web platform does not duplicate or reach into the intelligence pipeline: only clinixmr.clinical imports imedrecon, and imedrecon never imports Django or clinixmr."""
+
+    def imports(self, path):
+        tree = ast.parse(open(path, encoding="utf-8").read())
+        mods = set()
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Import):
+                mods |= {a.name for a in n.names}
+            elif isinstance(n, ast.ImportFrom) and n.level == 0:
+                mods.add(n.module or "")
+        return mods
+
+    def test_only_the_clinical_adapter_imports_imedrecon(self):
+        for dirpath, _, files in os.walk(os.path.join(ROOT, "clinixmr")):
+            for f in files:
+                if f.endswith(".py"):
+                    path = os.path.join(dirpath, f)
+                    uses = any(m == "imedrecon" or m.startswith("imedrecon.") for m in self.imports(path))
+                    if uses:
+                        self.assertTrue(path.replace("\\", "/").endswith("clinixmr/clinical/service.py"), path)
+
+    def test_the_intelligence_package_does_not_depend_on_the_web_platform(self):
+        for dirpath, _, files in os.walk(os.path.join(ROOT, "src", "imedrecon")):
+            for f in files:
+                if f.endswith(".py"):
+                    bad = {m for m in self.imports(os.path.join(dirpath, f)) if m.split(".")[0] in ("django", "clinixmr", "psycopg")}
+                    self.assertFalse(bad, (f, bad))
+
+    def test_the_pipeline_is_reachable_through_the_adapter(self):
+        from clinixmr.clinical import service
+        info = service.pipeline_info()
+        self.assertEqual(info["schema_version"], __import__("imedrecon").SCHEMA_VERSION)
+        self.assertFalse(info["analysis_available"])

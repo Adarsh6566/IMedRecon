@@ -4,3 +4,6 @@ build/
 dist/
 *.egg-info/
 .venv/
+dev.sqlite3
+staticfiles/
+*.sqlite3

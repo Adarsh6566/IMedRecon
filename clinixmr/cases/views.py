@@ -1,0 +1,74 @@
+"""Thin views: parse input, call authz and services, render. No clinical logic."""
+from django.contrib.auth import get_user_model
+from django.core.exceptions import PermissionDenied
+from django.http import Http404
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_http_methods, require_POST
+
+from clinixmr.clinical import service as clinical
+
+from . import services
+from .authz import admin_case_view, allowed_actions, case_view, require_global
+from .forms import CaseEditForm, CaseForm, GrantForm
+from .models import Case, CaseAccess
+
+
+def case_list(request):
+    cases = Case.objects.for_user(request.user).select_related("created_by")
+    return render(request, "web/cases/list.html", {"cases": cases, "can_create": request.user.role == "coordinator"})
+
+
+@require_http_methods(["GET", "POST"])
+def case_create(request):
+    require_global(request.user, "create_case")
+    form = CaseForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        case = services.create_case(request.user, form.cleaned_data["label"])
+        return redirect("cases:detail", case_id=case.pk)
+    return render(request, "web/cases/form.html", {"form": form, "title": "New case", "submit": "Create case"})
+
+
+@case_view("view")
+def case_detail(request, case):
+    actions = allowed_actions(request.user, case)
+    members = CaseAccess.objects.filter(case=case).select_related("user").order_by("user__username")
+    return render(request, "web/cases/detail.html", {"case": case, "can_edit": "edit" in actions, "members": members, "pipeline": clinical.pipeline_info()})
+
+
+@case_view("edit")
+@require_http_methods(["GET", "POST"])
+def case_edit(request, case):
+    form = CaseEditForm(request.POST or None, instance=case, initial={"label": case.label, "status": case.status})
+    if request.method == "POST" and form.is_valid():
+        services.update_case(request.user, case, form.cleaned_data["label"], form.cleaned_data["status"])
+        return redirect("cases:detail", case_id=case.pk)
+    return render(request, "web/cases/form.html", {"form": form, "title": "Edit case", "submit": "Save", "case": case})
+
+
+@admin_case_view
+@require_http_methods(["GET", "POST"])
+def case_members(request, case):
+    """Administrators grant and revoke membership. They see user names and roles, never case content."""
+    form = GrantForm(request.POST or None, case=case)
+    if request.method == "POST" and form.is_valid():
+        services.grant_access(request.user, case, form.cleaned_data["user"])
+        return redirect("cases:members", case_id=case.pk)
+    members = CaseAccess.objects.filter(case=case).select_related("user").order_by("user__username")
+    return render(request, "web/cases/members.html", {"case": case, "members": members, "form": form})
+
+
+@admin_case_view
+@require_POST
+def case_member_revoke(request, case, user_id):
+    user = get_user_model().objects.filter(pk=user_id).first()
+    if user is None:
+        raise Http404
+    services.revoke_access(request.user, case, user)
+    return redirect("cases:members", case_id=case.pk)
+
+
+def access_overview(request):
+    """Administrator: all cases by label with member counts, to reach the membership screens. No case content exists in this list."""
+    require_global(request.user, "manage_access")
+    from django.db.models import Count
+    return render(request, "web/cases/access_overview.html", {"cases": Case.objects.annotate(n=Count("access")).order_by("label")})
