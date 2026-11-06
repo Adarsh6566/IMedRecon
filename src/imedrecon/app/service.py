@@ -25,7 +25,8 @@ from ..ingest.history import read_history
 from ..ingest.pipeline import IngestPipeline, RecognizedEncounter
 from ..reconcile import Outcome, reconcile
 from ..reconcile.model import POSSIBLE_RECOGNITION_ERROR
-from ..review.fingerprint import fingerprint, is_current
+from ..review.fingerprint import fingerprint
+from ..review.keys import assign_keys
 from ..schema import HISTORY, Status, to_jsonable
 
 DOC_SUFFIXES = (".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".pdf")
@@ -217,11 +218,25 @@ class _View:
         return m.identity if m else event_id
 
     # ---- findings
+    def family_of(self, kind, step):
+        """Which question a finding answers (see review/keys.py). Derived from the kind of finding, never from its values."""
+        if kind in ("field_agreement", "field_contradiction", "insufficient_evidence", "history_change"):
+            return "field"
+        if kind == "unevidenced_difference":
+            return "step" if step else "field"
+        if kind in ("value_change", "status_transition"):
+            return "step"
+        if kind in ("field_missing_in_source", "silent_encounter"):
+            return kind
+        return "case:" + kind
+
     def finding(self, kind, group, subject, field, enc, title, summary, machine, evidence, warnings=None, routine=False, **extra):
-        fid = hashlib.sha1(("|".join([self.a.patient_id, kind, subject, field or "", enc or "", extra.get("key", "")])).encode("utf-8")).hexdigest()[:12]
-        f = {"id": fid, "kind": kind, "group": group, "subject": subject, "field": field, "encounter": enc, "title": title, "summary": summary, "machine": machine,
-             "evidence": evidence, "warnings": warnings or [], "routine": routine, "candidates": extra.get("candidates", [])}
-        f["fingerprint"] = fingerprint(f)             # the machine result this finding states; reviews are bound to it
+        step = extra.get("key") if kind in ("value_change", "status_transition", "unevidenced_difference") else None
+        parts = {"patient": self.a.patient_id, "family": self.family_of(kind, step), "identity": self.med_label(subject), "encounter": enc, "field": field,
+                 "scope": (self._enc_of(step) or "") if step else ""}
+        f = {"id": None, "kind": kind, "group": group, "subject": subject, "field": field, "encounter": enc, "title": title, "summary": summary, "machine": machine,
+             "evidence": evidence, "warnings": warnings or [], "routine": routine, "candidates": extra.get("candidates", []), "key_parts": parts}
+        f["fingerprint"] = fingerprint(f)             # the machine result this finding states; reviews are bound to it. `id` (set in build) is the semantic key: which question, not which answer
         return f
 
     def build(self):
@@ -302,6 +317,7 @@ class _View:
                         evs += self.event_evidence(e.event_id)
                 out.append(self.finding(kind, "unresolved", lineage, None, c.encounter_id, "%s - no evidence in %s" % (lineage.replace("L-SYS-", ""), c.encounter_id),
                                         c.detail + ". Not treated as a stop.", {"outcome": "unresolved", "detail": c.detail}, evs))
+        assign_keys(out)
         order = {g: i for i, g in enumerate(GROUPS)}
         seen, uniq = set(), []
         for f in out:
@@ -385,7 +401,43 @@ class ReviewStore:
 
     def _apply(self, e):
         self.entries.append(e)
-        self.current[e["finding_id"]] = e
+        if e.get("entry_type", "decision") == "decision":
+            self.current[e["finding_id"]] = e
+
+    def decisions(self) -> list:
+        return [e for e in self.entries if e.get("entry_type", "decision") == "decision"]
+
+    def _append(self, entry: dict) -> dict:
+        entry["audit_id"], entry["prev_hash"] = len(self.entries) + 1, self.entries[-1]["hash"] if self.entries else "0" * 64
+        entry["hash"] = hashlib.sha256(json.dumps(entry, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+        if self.path:
+            with open(self.path, "a", encoding="utf-8", newline="\n") as fh:
+                fh.write(json.dumps(entry, sort_keys=True, ensure_ascii=False) + "\n")
+        self._apply(entry)
+        return entry
+
+    def record_supersessions(self, findings: list) -> list:
+        """After an analysis: for every active decision whose finding (same semantic key) now has a different machine-result fingerprint, append a `superseded` event; for every active
+        decision whose key no longer exists, append an `orphaned` event. The decision itself is never edited or removed. An event is written once per (decision, new fingerprint)."""
+        by_key = {f["id"]: f for f in findings}
+        written = []
+        with self.lock:
+            for key, d in list(self.current.items()):
+                f = by_key.get(key)
+                if f is not None and f["fingerprint"] == d.get("fingerprint"):
+                    continue
+                kind = "superseded" if f is not None else "orphaned"
+                new_fp = f["fingerprint"] if f is not None else None
+                if any(e.get("entry_type") == kind and e["finding_id"] == key and e["decision_audit_id"] == d["audit_id"] and e["fingerprint_new"] == new_fp for e in self.entries):
+                    continue
+                written.append(self._append({"entry_type": kind, "finding_id": key, "title": d["title"], "group": d["group"], "decision_audit_id": d["audit_id"], "decision_action": d["action"],
+                                             "fingerprint_old": d.get("fingerprint"), "fingerprint_new": new_fp, "timestamp": self.clock(),
+                                             "reason": "machine result changed since the decision was made" if f is not None else "no finding with this key in the current analysis"}))
+        return written
+
+    def orphaned(self, findings: list) -> list:
+        keys = {f["id"] for f in findings}
+        return [dict(action=d["action"], finding_id=k, title=d["title"], reviewer=d["reviewer"], timestamp=d["timestamp"], audit_id=d["audit_id"]) for k, d in self.current.items() if k not in keys]
 
     def verify(self) -> bool:
         prev = "0" * 64
@@ -420,7 +472,7 @@ class ReviewStore:
             prev = self.current.get(finding["id"])
             machine_text = machine_text_of(finding)
             previous_value = (prev["corrected_value"] if prev and prev["action"] == "correct" else machine_text)
-            entry = {"audit_id": len(self.entries) + 1, "finding_id": finding["id"], "group": finding["group"], "title": finding["title"], "action": action, "reviewer": reviewer,
+            entry = {"audit_id": len(self.entries) + 1, "entry_type": "decision", "finding_id": finding["id"], "group": finding["group"], "title": finding["title"], "action": action, "reviewer": reviewer,
                      "timestamp": self.clock(), "previous_value": previous_value, "corrected_value": corrected if action == "correct" else None, "note": note,
                      "machine_value": machine_text, "machine_result": finding["machine"], "fingerprint": finding["fingerprint"], "previous_review": prev["action"] if prev else None,
                      "resolves_contradiction": bool(action == "correct" and finding["group"] in ("contradictions", "recognition_errors")),
@@ -517,6 +569,7 @@ class Case:
             raise
         with self.lock:
             self.analysis, self._view = a, None
+        self.reviews.record_supersessions(self.findings())          # explicit, hash-chained record of reviews whose machine result has changed or whose finding is gone
         self.status = {"state": "done", "message": "%d source(s) read, %d error(s)" % (len(a.files), len(a.errors))}
         return a
 
@@ -551,7 +604,7 @@ class Case:
                      "ingest_problems": self.analysis.result.report.validation_problems,
                      "reviewed": {"confirmed": sum(1 for f in out if f["review"]["state"] == "confirmed"), "corrected": sum(1 for f in out if f["review"]["state"] == "corrected"),
                                   "rejected": sum(1 for f in out if f["review"]["state"] == "rejected")},
-                     "audit_ok": self.reviews.verify()})
+                     "orphaned_reviews": self.reviews.orphaned(findings), "audit_ok": self.reviews.verify()})
         return base
 
     def source_file(self, source_id: str):

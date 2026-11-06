@@ -56,6 +56,18 @@ class Server:
         raise AssertionError("analysis did not finish")
 
 
+def replay_copy(source, documents=None, dictations=None):
+    """Replay engines with their own copy of the recorded recognition output (the demo's module-level dicts must never be mutated), with some entries replaced."""
+    engines = getattr(source, "demo_engines", source)
+    docs = {k: list(v) for k, v in engines.documents.items()}
+    dicts = {k: list(v) for k, v in engines.dictations.items()}
+    docs.update(documents or {})
+    dicts.update(dictations or {})
+    eng = ReplayEngines(docs, dicts)
+    eng.label = "replay"
+    return eng
+
+
 def demo_server(tmp):
     app = App(tmp, demo_mode="replay", clock=lambda: FIXED)
     app.start_demo(wait=True)
@@ -520,14 +532,15 @@ class FingerprintBinding(unittest.TestCase):
         self.assertEqual(self.post()[0], 200)
         before = next(f for f in case.view()["findings"] if f["id"] == self.f["id"])
         self.assertEqual(before["review"]["state"], "confirmed")
-        case.demo_engines.documents["e2_clinic_note.png"] = ["Tab. Aspirin 150 mg once daily"]       # same finding id, different recognised evidence
+        case.demo_engines = replay_copy(case, documents={"e2_clinic_note.png": ["Tab. Aspirin 150 mg once daily"]})       # same finding key, different recognised evidence
         case.run(case.demo_engines)
         after = next(f for f in case.view()["findings"] if f["id"] == self.f["id"])
         self.assertNotEqual(after["fingerprint"], self.f["fingerprint"])
         self.assertEqual(after["review"]["state"], "superseded")
         self.assertEqual(after["origin"], "machine")                                             # not shown as human-reviewed any more
         self.assertEqual(after["review"]["superseded_decision"]["action"], "confirm")            # the old decision stays visible
-        self.assertEqual(len(case.reviews.entries), 1)                                           # and nothing in the audit trail was changed
+        self.assertEqual(len(case.reviews.decisions()), 1)                                       # the decision itself was not changed or removed
+        self.assertEqual([e["entry_type"] for e in case.reviews.entries], ["decision", "superseded"])   # and the supersession is an explicit audit event
         self.assertTrue(case.reviews.verify())
         self.assertEqual(case.view()["reviewed"], {"confirmed": 0, "corrected": 0, "rejected": 0})
         code, _ = self.srv.post("/api/review", {"finding_id": self.f["id"], "fingerprint": self.f["fingerprint"], "action": "confirm", "reviewer": "Dr Test", "note": "x" * 12})
@@ -543,6 +556,110 @@ class FingerprintBinding(unittest.TestCase):
         store._apply(entry)
         self.assertEqual(store.state_of("abc", "sha256:" + "1" * 64)["state"], "superseded")
         self.assertEqual(store.state_of("abc")["state"], "confirmed")                            # no current fingerprint supplied: raw lookup only
+
+
+class SemanticKeySupersession(unittest.TestCase):
+    """The same underlying finding keeps its key when its machine claim changes; its earlier review becomes explicitly superseded. Unrelated findings never inherit a review."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        app = App(self.tmp, demo_mode="replay", clock=lambda: FIXED)
+        app.start_demo(wait=True)
+        self.case = app.case
+        self.original = self.case.demo_engines
+        self.base = {f["id"]: f for f in self.case.findings()}
+        self.asp = next(f for f in self.base.values() if f["title"] == "aspirin - strength (E2)")
+        self.case.review(self.asp["id"], "confirm", "Dr Test", None, "checked against the source image", self.asp["fingerprint"])
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def rerun(self, **kw):
+        self.case.demo_engines = replay_copy(self.original, **kw)           # always starts from the original recorded output
+        self.case.run(self.case.demo_engines)
+        return {f["id"]: f for f in self.case.findings()}
+
+    def state(self, fid):
+        return next(f for f in self.case.view()["findings"] if f["id"] == fid)["review"]["state"]
+
+    def events(self):
+        return [e for e in self.case.reviews.entries if e["entry_type"] != "decision"]
+
+    def test_keys_are_unique_unambiguous_and_hold_no_machine_result(self):
+        self.assertEqual(len(self.base), 46)
+        self.assertFalse(any(f["key_ambiguous"] for f in self.base.values()))
+        blob = json.dumps([f["key_parts"] for f in self.base.values()])
+        for leaked in ("150", "75", "contradiction", "EV-SYS", "M-SYS", ".png", ".wav"):
+            self.assertNotIn(leaked, blob)
+
+    def test_a_rerun_with_the_same_machine_result_keeps_the_decision_and_writes_nothing(self):
+        self.rerun()
+        self.assertEqual(self.state(self.asp["id"]), "confirmed")
+        self.assertEqual(self.events(), [])
+
+    def test_changed_values_keep_the_key_and_supersede_the_review_explicitly(self):
+        new = self.rerun(dictations={"e2_dictation_b.wav": ["Start aspirin one hundred and fifty milligram once daily."]})
+        self.assertIn(self.asp["id"], new)                                               # same question, same key
+        self.assertNotEqual(new[self.asp["id"]]["fingerprint"], self.asp["fingerprint"])  # another answer
+        self.assertEqual(self.state(self.asp["id"]), "superseded")
+        (ev,) = self.events()
+        self.assertEqual((ev["entry_type"], ev["finding_id"], ev["decision_audit_id"]), ("superseded", self.asp["id"], 1))
+        self.assertEqual((ev["fingerprint_old"], ev["fingerprint_new"]), (self.asp["fingerprint"], new[self.asp["id"]]["fingerprint"]))
+        self.assertEqual(self.case.reviews.entries[0]["action"], "confirm")               # history intact
+        self.assertTrue(self.case.reviews.verify())
+        self.rerun(dictations={"e2_dictation_b.wav": ["Start aspirin one hundred and fifty milligram once daily."]})
+        self.assertEqual(len(self.events()), 1)                                           # one event per (decision, new fingerprint), not one per run
+
+    def test_returning_to_the_reviewed_machine_result_makes_the_decision_current_again(self):
+        self.rerun(dictations={"e2_dictation_b.wav": ["Start aspirin one hundred and fifty milligram once daily."]})
+        self.assertEqual(self.state(self.asp["id"]), "superseded")
+        self.rerun()
+        self.assertEqual(self.state(self.asp["id"]), "confirmed")                         # derived from key + fingerprint, nothing was rewritten
+        self.assertEqual(len(self.events()), 1)
+
+    def test_changed_event_ids_do_not_change_the_key_and_do_not_attach_the_review_elsewhere(self):
+        before_subject = self.asp["subject"]
+        new = self.rerun(documents={"e1_prescription.png": ["Tab. Ramipril 5 mg OD"] + list(self.original.documents["e1_prescription.png"])})
+        moved = new[self.asp["id"]]
+        # an unrelated medication was added to E1; whether or not internal event ids shifted, the aspirin question has the same key
+        self.assertEqual(moved["key_parts"], self.asp["key_parts"])
+        self.assertTrue(any(f["key_parts"]["identity"] == "ramipril" for f in new.values()))
+        touched = [f["id"] for f in self.case.view()["findings"] if f["review"]["state"] != "machine"]
+        self.assertEqual(touched, [self.asp["id"]])                                         # the aspirin review is still attached to the aspirin question, and to nothing else
+        for f in self.case.view()["findings"]:
+            if f["key_parts"]["identity"] == "ramipril":
+                self.assertEqual(f["review"]["state"], "machine")                           # the new, unrelated findings are unreviewed
+        if moved["subject"] != before_subject:                                              # event id changed: conservative supersession, never a silent loss or carry-over
+            self.assertEqual(self.state(self.asp["id"]), "superseded")
+
+    def test_a_vanished_finding_leaves_an_explicit_orphaned_event_and_no_other_finding_inherits_it(self):
+        new = self.rerun(documents={"e2_clinic_note.png": ["Tab. Losartan 50 mg OD"]}, dictations={"e2_dictation_b.wav": ["Start losartan twenty five milligram once daily."]})
+        self.assertNotIn(self.asp["id"], new)
+        los = [f for f in new.values() if f["key_parts"]["identity"] == "losartan"]
+        self.assertTrue(los)
+        self.assertNotIn(self.asp["id"], {f["id"] for f in los})
+        view = self.case.view()
+        self.assertTrue(all(f["review"]["state"] == "machine" for f in view["findings"]))   # nothing was attached to the new losartan findings
+        self.assertEqual([o["finding_id"] for o in view["orphaned_reviews"]], [self.asp["id"]])
+        (ev,) = self.events()
+        self.assertEqual((ev["entry_type"], ev["fingerprint_new"]), ("orphaned", None))
+        self.assertEqual(view["reviewed"], {"confirmed": 0, "corrected": 0, "rejected": 0})
+        self.assertTrue(view["audit_ok"])
+
+    def test_a_decision_on_one_field_never_supersedes_or_covers_another_field_of_the_same_drug(self):
+        sibling = [f for f in self.base.values() if f["key_parts"]["identity"] == "aspirin" and f["id"] != self.asp["id"]]
+        self.rerun(dictations={"e2_dictation_b.wav": ["Start aspirin one hundred and fifty milligram once daily."]})
+        for f in sibling:
+            self.assertEqual(self.state(f["id"]), "machine")
+        self.assertEqual({e["finding_id"] for e in self.events()}, {self.asp["id"]})
+
+    def test_the_audit_page_data_lists_events_after_decisions(self):
+        self.rerun(dictations={"e2_dictation_b.wav": ["Start aspirin one hundred and fifty milligram once daily."]})
+        self.assertEqual([e.get("entry_type", "decision") for e in self.case.reviews.entries], ["decision", "superseded"])
+        reloaded = ReviewStore(self.case.reviews.path)                                       # persisted and re-read
+        self.assertTrue(reloaded.verify())
+        self.assertEqual(len(reloaded.entries), 2)
+        self.assertEqual(reloaded.state_of(self.asp["id"], "sha256:" + "2" * 64)["state"], "superseded")
 
 
 if __name__ == "__main__":

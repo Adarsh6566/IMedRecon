@@ -279,7 +279,9 @@ function renderAudit(m){
     h("p",{},h("span",{class:"badge "+(a.verified?"b-green":"b-red")},a.verified?"hash chain verified":"CHAIN BROKEN")," Append-only. Each entry keeps the machine result as it was when reviewed."));
   if(!a.entries.length) card.append(h("p",{class:"mute"},"No review actions yet."));
   else card.append(h("table",{},h("tr",{},["#","time (UTC)","reviewer","action","finding","previous value","corrected value","note"].map(x=>h("th",{},x))),
-    a.entries.map(e=>h("tr",{},h("td",{},e.audit_id),h("td",{},e.timestamp),h("td",{},e.reviewer),h("td",{},e.action),h("td",{},e.title),h("td",{class:"mono"},e.previous_value),
+    a.entries.map(e=>e.entry_type&&e.entry_type!=="decision"
+      ?h("tr",{},h("td",{},e.audit_id),h("td",{},e.timestamp),h("td",{},"system"),h("td",{},e.entry_type),h("td",{},e.title),h("td",{class:"mono"},"decision #"+e.decision_audit_id+" ("+e.decision_action+")"),h("td",{class:"mono"},""),h("td",{},e.reason))
+      :h("tr",{},h("td",{},e.audit_id),h("td",{},e.timestamp),h("td",{},e.reviewer),h("td",{},e.action),h("td",{},e.title),h("td",{class:"mono"},e.previous_value),
       h("td",{class:"mono"},e.corrected_value||""),h("td",{},e.note)))));
   m.append(card);
 }
