@@ -32,7 +32,7 @@ def case_create(request):
 def case_detail(request, case):
     actions = allowed_actions(request.user, case)
     members = CaseAccess.objects.filter(case=case).select_related("user").order_by("user__username")
-    return render(request, "web/cases/detail.html", {"case": case, "can_edit": "edit" in actions, "members": members, "pipeline": clinical.pipeline_info()})
+    return render(request, "web/cases/detail.html", {"case": case, "can_edit": "edit" in actions, "members": members, "pipeline": clinical.pipeline_info(), "document_count": case.documents.count()})
 
 
 @case_view("edit")

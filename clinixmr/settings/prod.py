@@ -11,6 +11,10 @@ if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
     raise ImproperlyConfigured("CLINIXMR_ALLOWED_HOSTS must list the exact host names")
 if not CSRF_TRUSTED_ORIGINS or any(not o.startswith("https://") for o in CSRF_TRUSTED_ORIGINS):
     raise ImproperlyConfigured("CLINIXMR_CSRF_TRUSTED_ORIGINS must list https:// origins")
+from .base import PRIVATE_STORAGE_ROOT  # noqa: E402
+import os as _os  # noqa: E402
+if not _os.environ.get("CLINIXMR_STORAGE_ROOT") or not _os.path.isabs(PRIVATE_STORAGE_ROOT):
+    raise ImproperlyConfigured("CLINIXMR_STORAGE_ROOT must be an absolute path to a private directory outside the code tree")
 DATABASES = {"default": postgres_from_env()}
 if DATABASES["default"]["OPTIONS"]["sslmode"] not in ("require", "verify-ca", "verify-full"):
     raise ImproperlyConfigured("CLINIXMR_DB_SSLMODE must be require, verify-ca or verify-full")

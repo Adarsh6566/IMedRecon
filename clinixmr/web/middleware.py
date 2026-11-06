@@ -1,9 +1,10 @@
 """Private by default, session lifetime, security headers."""
+import re
 import time
 
 from django.conf import settings
 from django.contrib.auth import logout
-from django.http import HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse
 from django.utils.http import urlencode
 
@@ -68,3 +69,31 @@ class SecurityHeadersMiddleware:
             response["Cache-Control"] = "no-store"
             response["Pragma"] = "no-cache"
         return response
+
+
+UPLOAD_PATH = re.compile(r"^/cases/[0-9a-f-]{36}/documents/upload/$")
+
+
+class RequestSizeLimitMiddleware:
+    """Refuse oversized request bodies BEFORE they are parsed (the CSRF check would otherwise parse a multipart body into temporary files first). Only the upload route may carry a
+    large body, and it must declare a length. Per-file limits by type are enforced again while the file is streamed (documents.validation)."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.method in ("POST", "PUT", "PATCH"):
+            raw = request.META.get("CONTENT_LENGTH", "")
+            try:
+                length = int(raw) if raw != "" else None
+            except ValueError:
+                return HttpResponse("Bad request.", status=400, content_type="text/plain")
+            if UPLOAD_PATH.match(request.path):
+                if length is None:
+                    return HttpResponse("A content length is required.", status=411, content_type="text/plain")
+                limit = settings.MAX_UPLOAD_REQUEST_BYTES
+            else:
+                limit = settings.MAX_FORM_REQUEST_BYTES
+            if length is not None and length > limit:
+                return HttpResponse("The request is too large.", status=413, content_type="text/plain")
+        return self.get_response(request)

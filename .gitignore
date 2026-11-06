@@ -5,5 +5,6 @@ dist/
 *.egg-info/
 .venv/
 dev.sqlite3
+private_storage/
 staticfiles/
 *.sqlite3

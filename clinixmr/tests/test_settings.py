@@ -17,7 +17,8 @@ from .helpers import make_user, sign_in
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GOOD = {"DJANGO_SECRET_KEY": "k" * 12 + "unique-production-secret-0123456789-abcdefghijklmnop", "CLINIXMR_ALLOWED_HOSTS": "app.example.org",
         "CLINIXMR_CSRF_TRUSTED_ORIGINS": "https://app.example.org", "CLINIXMR_DB_NAME": "imedrecon", "CLINIXMR_DB_USER": "imedrecon_app", "CLINIXMR_DB_PASSWORD": "db-secret-value",
-        "CLINIXMR_DB_HOST": "db.internal", "CLINIXMR_DB_SSLMODE": "verify-full"}
+        "CLINIXMR_DB_HOST": "db.internal", "CLINIXMR_DB_SSLMODE": "verify-full",
+        "CLINIXMR_STORAGE_ROOT": os.path.join(os.path.abspath(os.sep), "srv", "clinixmr-private")}
 
 
 def load_prod(**env):
@@ -50,7 +51,7 @@ class ProductionSettingsFailClosed(SimpleTestCase):
         for label, env in (("no secret", {"DJANGO_SECRET_KEY": None}), ("short secret", {"DJANGO_SECRET_KEY": "short"}), ("insecure prefix", {"DJANGO_SECRET_KEY": "django-insecure-" + "a" * 60}),
                            ("test key", {"DJANGO_SECRET_KEY": "test-only-key-" + "a" * 60}), ("no hosts", {"CLINIXMR_ALLOWED_HOSTS": None}), ("wildcard host", {"CLINIXMR_ALLOWED_HOSTS": "*"}),
                            ("no origins", {"CLINIXMR_CSRF_TRUSTED_ORIGINS": None}), ("http origin", {"CLINIXMR_CSRF_TRUSTED_ORIGINS": "http://app.example.org"}),
-                           ("no db name", {"CLINIXMR_DB_NAME": None}), ("no db password", {"CLINIXMR_DB_PASSWORD": None}), ("no tls to the database", {"CLINIXMR_DB_SSLMODE": "disable"})):
+                           ("no storage root", {"CLINIXMR_STORAGE_ROOT": None}), ("relative storage root", {"CLINIXMR_STORAGE_ROOT": "private"}), ("no db name", {"CLINIXMR_DB_NAME": None}), ("no db password", {"CLINIXMR_DB_PASSWORD": None}), ("no tls to the database", {"CLINIXMR_DB_SSLMODE": "disable"})):
             with self.subTest(label), self.assertRaises(ImproperlyConfigured):
                 load_prod(**env)
 

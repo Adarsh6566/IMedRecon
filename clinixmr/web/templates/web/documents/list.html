@@ -1,0 +1,32 @@
+{% extends "web/base.html" %}
+{% block title %}Documents - {{ case.label }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Documents: {{ case.label }}</h1><a class="btn" href="{% url 'cases:detail' case_id=case.pk %}">Back to case</a></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if can_upload %}
+<section class="card narrow">
+  <h2>Upload a file</h2>
+  <form method="post" action="{% url 'documents:upload' case_id=case.pk %}" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% include "web/_form.html" %}
+    <button class="btn primary" type="submit">Upload</button>
+  </form>
+  <p class="help">Files are stored privately and are never served by a public address. Nothing is recognised or analysed yet.</p>
+</section>
+{% elif archived %}
+<p class="notice" role="status">This case is archived. Reopen it to upload files.</p>
+{% endif %}
+<section class="card">
+  <h2>Stored files</h2>
+  {% if documents %}
+  <table class="table">
+    <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Size</th><th scope="col">Uploaded</th><th scope="col">By</th><th scope="col">SHA-256</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+    <tbody>{% for d in documents %}
+      <tr><th scope="row">{{ d.original_name }}</th><td>{{ d.file_type|upper }} <span class="mute">{{ d.get_kind_display }}</span></td><td>{{ d.size|filesizeformat }}</td>
+      <td>{{ d.uploaded_at|date:"Y-m-d H:i" }} UTC</td><td>{{ d.uploaded_by.display_name }}</td><td class="mono">{{ d.sha256|slice:":12" }}</td>
+      <td>{% if can_download %}<a class="btn" href="{% url 'documents:download' case_id=case.pk document_id=d.pk %}">Download</a>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p class="mute">No files yet.</p>{% endif %}
+</section>
+{% endblock %}

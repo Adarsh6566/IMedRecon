@@ -45,12 +45,14 @@ INSTALLED_APPS = [                       # no admin site, no messages framework,
     "clinixmr.audit",
     "clinixmr.accounts",
     "clinixmr.cases",
+    "clinixmr.documents",
     "clinixmr.clinical",
     "clinixmr.web",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "clinixmr.web.middleware.RequestSizeLimitMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -110,7 +112,17 @@ PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1 << 20
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 200
 
-# there is deliberately no MEDIA_ROOT / MEDIA_URL: uploaded clinical files are never served by Django's static or media machinery
+# there is deliberately no MEDIA_ROOT / MEDIA_URL: uploaded clinical files are never served by Django's static or media machinery.
+# They live under PRIVATE_STORAGE_ROOT, a directory outside the code and static trees, reachable only through authorised views (clinixmr.documents).
+PRIVATE_STORAGE_ROOT = env("CLINIXMR_STORAGE_ROOT") or str(BASE_DIR / "private_storage")
+FILE_UPLOAD_HANDLERS = ["django.core.files.uploadhandler.TemporaryFileUploadHandler"]          # stream to disk, never hold a file in memory
+FILE_UPLOAD_TEMP_DIR = str(Path(PRIVATE_STORAGE_ROOT) / "incoming")                              # request temp files stay inside the private area, not in the shared system temp
+FILE_UPLOAD_PERMISSIONS = 0o600
+FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o700
+MAX_FORM_REQUEST_BYTES = 1 << 20                  # any POST that is not an upload
+MAX_UPLOAD_REQUEST_BYTES = (100 << 20) + (1 << 20)  # largest permitted file plus multipart overhead (per-type caps are in clinixmr.documents.validation)
+DOCUMENT_QUOTA_BYTES_PER_CASE = 2 << 30
+DOCUMENT_MAX_FILES_PER_CASE = 500
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 

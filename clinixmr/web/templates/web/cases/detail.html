@@ -13,9 +13,10 @@
   <section class="card"><h2>Members</h2>
     <ul class="plain">{% for m in members %}<li>{{ m.user.display_name }} <span class="badge">{{ m.user.get_role_display }}</span></li>{% endfor %}</ul>
   </section>
-  <section class="card"><h2>Documents and analysis</h2>
-    <p class="mute">Uploading documents and running the analysis arrive in the next milestone. Nothing clinical is stored in this case yet.</p>
-    <p class="help">Analysis engine data contract: {{ pipeline.schema_version }}.</p>
+  <section class="card"><h2>Documents</h2>
+    <p><strong>{{ document_count }}</strong> stored file{{ document_count|pluralize }}.</p>
+    <p><a class="btn" href="{% url 'documents:list' case_id=case.pk %}">Open documents</a></p>
+    <p class="mute">Recognition and analysis arrive in the next milestone. Analysis engine data contract: {{ pipeline.schema_version }}.</p>
   </section>
 </div>
 {% endblock %}
