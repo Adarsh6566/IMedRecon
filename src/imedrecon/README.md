@@ -342,6 +342,22 @@ for 300 of 353 (the code-switched dictations are mostly unreadable to an English
 * `possible_identity_link`: an unresolved written name one character (swap / substitution / insertion, at least 5 letters) from another name of the same encounter is reported as a case and as `unresolved` `identity_link` pairs. The two stay different medications; two resolved events are never linked.
 * Limits: values that differ because of a recognition error still look like contradictions (the flag is only advice); misspelled names stay unresolved; no drug-class reasoning.
 
+## Review application (local, human review)
+
+`app/` is a small local web application over the existing pipeline: standard library only (`http.server` plus one static HTML page), no new dependency, bound to 127.0.0.1. There was no frontend before.
+
+```
+PYTHONPATH=src python -m imedrecon.app                     # http://127.0.0.1:8765, demonstration preloaded
+PYTHONPATH=src python -m imedrecon.app --no-demo           # empty case: upload your own files
+PYTHONPATH=src python -m imedrecon.app --demo-mode replay  # demonstration without OCR / ASR engines
+```
+
+Workflow: upload images / PDFs, audio and history CSV/JSON per encounter -> run (the existing ingestion + IMR-DrugLex + reconciliation) -> *Extracted events* (original recognized text per source) -> *Timeline* -> *Findings & review* (Agreements, Contradictions, Possible recognition errors, Temporal changes, Unresolved findings, Missing information; routine omissions behind a checkbox) -> click a finding for its evidence (source file, page box / audio span / history cell, recognized text with the evidence highlighted, evidence quality, confidence, audio player or image box when the original file exists) -> confirm, correct or reject.
+
+Safeguards (enforced in `app/service.py`): the machine result is regenerated from the analysis and never edited; a review is a separate record. `confirm` on a contradiction confirms only that the finding is accurate; resolving needs an explicit corrected value and a reason, and the machine contradiction stays shown with both values. Omissions and silent encounters are never turned into a stop; a reviewer may enter a status (one of the defined statuses) only through a noted correction. Every action is appended to `audit.jsonl` (hash-chained: reviewer, UTC timestamp, previous value, corrected value, note, snapshot of the machine result). Machine-generated and human-reviewed findings carry different badges. The application has no function that suggests or prescribes treatment.
+
+The demonstration (`app/demo.py`) reuses the ingestion demo inputs plus an extra E2 clinic note and dictation: metformin 500 -> 1000 mg, amlodipine stopped, aspirin 150 mg vs 75 mg (genuine contradiction, two sources), omeprazole 40 mg vs 20 mg (possible recognition error), unresolved omeprazole status and metformin omission. Real mode needs Windows OCR, Ghostscript, faster-whisper and Pillow; otherwise it replays the recognised text. Limits: one case at a time, in memory plus files under `--workdir`; no accounts or authentication (localhost research use); reviewer names are typed, not verified.
+
 ## Policy decisions and open specification points
 
 The specification (5.1, 5.2, 6 rules 7 and 8, 2 rule 5) and the protocol (3.6, 5.3) now state the behaviour below for A5, A6, A7, A10 and A14; this

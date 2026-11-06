@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClinixMR - medication reconciliation review (research prototype)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2430;--mute:#667085;--line:#d9dee7;--blue:#1d5fd1;--red:#b42318;--amber:#a15c00;--green:#157347;--purple:#6941c6;--grey:#475467}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#101828;color:#fff;padding:10px 18px}header h1{margin:0;font-size:17px}header .sub{font-size:12px;opacity:.85}
+.banner{background:#fff4e5;border-bottom:1px solid #f1c27d;color:#6b4200;padding:6px 18px;font-size:12.5px}
+nav{display:flex;gap:4px;padding:8px 18px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+nav button{border:1px solid var(--line);border-bottom:none;background:#e9ecf2;padding:7px 14px;border-radius:6px 6px 0 0;cursor:pointer;font-size:13px}
+nav button.on{background:var(--card);font-weight:600}
+main{padding:14px 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px}h3{font-size:13px;margin:10px 0 4px;color:var(--grey)}
+button.btn{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-size:13px}
+button.btn.sec{background:#e4e7ec;color:var(--ink)}button.btn.red{background:var(--red)}button.btn.green{background:var(--green)}button.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;padding:5px 7px;border:1px solid var(--line);border-radius:5px;background:#fff}textarea{width:100%;min-height:54px}
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11.5px;font-weight:600;color:#fff;background:var(--grey);white-space:nowrap}
+.b-machine{background:#667085}.b-human{background:var(--purple)}.b-red{background:var(--red)}.b-amber{background:var(--amber)}.b-green{background:var(--green)}.b-blue{background:var(--blue)}
+.b-clear{background:var(--green)}.b-degraded{background:var(--amber)}.b-destroyed,.b-absent{background:var(--red)}
+.split{display:grid;grid-template-columns:minmax(300px,34%) 1fr;gap:14px;align-items:start}
+.list .g{font-weight:700;margin:12px 0 4px;display:flex;justify-content:space-between;cursor:pointer}
+.list .item{border:1px solid var(--line);border-left-width:5px;border-radius:6px;background:var(--card);padding:6px 9px;margin:4px 0;cursor:pointer}
+.list .item.sel{outline:2px solid var(--blue)}.list .item small{color:var(--mute);display:block}
+.gc-agreements{border-left-color:var(--green)!important}.gc-contradictions{border-left-color:var(--red)!important}.gc-recognition_errors{border-left-color:var(--amber)!important}
+.gc-temporal_changes{border-left-color:var(--blue)!important}.gc-unresolved{border-left-color:var(--purple)!important}.gc-missing{border-left-color:#98a2b3!important}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{background:#eef1f6;font-size:12.5px}
+.ev{border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;background:#fcfcfd}.ev .t{font-family:Consolas,monospace;background:#f2f4f7;padding:4px 6px;border-radius:4px;white-space:pre-wrap}
+mark{background:#ffe27a}.mute{color:var(--mute)}.mono{font-family:Consolas,monospace}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.imgwrap{position:relative;display:inline-block;max-width:100%;border:1px solid var(--line)}.imgwrap img{max-width:100%;display:block}.bbox{position:absolute;border:2px solid #e11d48;background:#e11d4822}
+.cell{cursor:pointer}.cell:hover{background:#eef4ff}.mach{border-left:4px solid var(--grey);padding-left:9px}.hum{border-left:4px solid var(--purple);padding-left:9px;background:#f7f3ff}
+.warn{background:#fff4e5;border:1px solid #f1c27d;padding:6px 8px;border-radius:6px;margin:6px 0}.err{color:var(--red)}
+</style>
+</head>
+<body>
+<header><h1>ClinixMR - medication reconciliation review <span class="badge b-amber">research prototype</span></h1>
+<div class="sub" id="caseLabel">no case loaded</div></header>
+<div class="banner" id="disclaimer"></div>
+<nav id="tabs"></nav>
+<main id="main"></main>
+<script>
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (k==="class") e.className=v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v!==false && v!==null && v!==undefined) e.setAttribute(k, v===true?"":v);
+  }
+  for (const c of kids.flat()){ if (c===null||c===undefined||c===false) continue; e.append(c.nodeType?c:document.createTextNode(String(c))); }
+  return e;
+}
+const TABS = [["case","Case & upload"],["events","Extracted events"],["timeline","Timeline"],["findings","Findings & review"],["audit","Audit trail"]];
+const S = {tab:"case", view:null, sel:null, showRoutine:false, hidden:{}, polling:null, audit:null, selCell:null};
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(()=>({error:"bad response"}));
+  if (!r.ok) throw new Error(j.error||r.statusText);
+  return j;
+}
+async function refresh(){
+  S.view = await api("/api/view"); S.audit = null;
+  $("#caseLabel").textContent = "case: " + S.view.label + (S.view.analysed ? "" : " (not analysed yet)");
+  $("#disclaimer").textContent = S.view.disclaimer;
+  const busy = S.view.busy || S.view.status.state==="running";
+  if (busy && !S.polling) S.polling = setInterval(refresh, 1500);
+  if (!busy && S.polling){ clearInterval(S.polling); S.polling=null; if (S.view.analysed && S.tab==="case") S.tab="findings"; }
+  if (S.view.analysed && !S.seen){ S.seen=true; S.tab="findings"; }
+  render();
+}
+function renderTabs(){
+  const nav=$("#tabs"); nav.replaceChildren();
+  for (const [id,label] of TABS){
+    const n = id==="findings" && S.view && S.view.findings ? " ("+S.view.findings.filter(f=>!f.routine&&f.group!=="agreements").length+" to review)" : "";
+    nav.append(h("button",{class:S.tab===id?"on":"",onclick:()=>{S.tab=id; if(id==="audit") loadAudit(); render();}},label+n));
+  }
+}
+function render(){
+  renderTabs();
+  const m=$("#main"); m.replaceChildren();
+  if (!S.view) return;
+  ({case:renderCase, events:renderEvents, timeline:renderTimeline, findings:renderFindings, audit:renderAudit})[S.tab](m);
+}
+const need = (m) => { m.append(h("div",{class:"card"},"Run an analysis first (Case & upload tab).")); };
+
+// ------------------------------------------------------------ case
+function renderCase(m){
+  const v=S.view, busy=v.busy||v.status.state==="running";
+  m.append(h("div",{class:"card"},
+    h("h2",{},"1. Load inputs"),
+    h("p",{class:"mute"},"Prescription images or PDFs, audio dictations (.wav .mp3 .m4a ...) and historical medication records (.csv / .json), grouped by encounter. Or start the preloaded demonstration."),
+    h("div",{class:"row"},
+      h("button",{class:"btn",disabled:busy,onclick:()=>act("/api/demo")},"Load preloaded demonstration"),
+      h("button",{class:"btn sec",disabled:busy,onclick:async()=>{await act("/api/reset");}},"New empty case")),
+    h("h3",{},"Add files to an encounter"),
+    h("div",{class:"row"},
+      h("label",{},"Encounter ",h("input",{id:"encId",size:8,placeholder:"E1",value:v.encounters.length?"":"E1"})),
+      h("label",{},"Date ",h("input",{id:"encDate",type:"date"})),
+      h("input",{id:"files",type:"file",multiple:true}),
+      h("button",{class:"btn sec",disabled:busy,onclick:upload},"Upload"))));
+  const enc = h("div",{class:"card"},h("h2",{},"Encounters and files"));
+  if (!v.encounters.length) enc.append(h("p",{class:"mute"},"No files yet."));
+  for (const e of v.encounters){
+    enc.append(h("div",{},h("b",{},e.id)," ",h("span",{class:"mute"},e.date||"no date")),
+      h("ul",{},e.files.map(f=>h("li",{},f.name," ",h("span",{class:"badge"},f.kind)))));
+  }
+  enc.append(h("div",{class:"row"},h("button",{class:"btn green",disabled:busy||!v.encounters.length,onclick:()=>act("/api/run")},"2. Run extraction, timeline and reconciliation")));
+  m.append(enc);
+  const st = h("div",{class:"card"},h("h2",{},"Status"),h("div",{},h("span",{class:"badge "+(v.status.state==="error"?"b-red":v.status.state==="done"?"b-green":"b-blue")},v.status.state)," ",v.status.message));
+  if (v.engine) st.append(h("div",{class:"mute"},"engines: "+v.engine+(v.ingest_problems&&v.ingest_problems.length?" | schema problems: "+v.ingest_problems.length:"")));
+  for (const e of (v.errors||[])) st.append(h("div",{class:"err"},"Not read: "+e.file+" ("+e.encounter+"): "+e.error+" - left out, nothing was guessed."));
+  if (busy) st.append(h("div",{class:"mute"},"Running OCR / speech recognition can take a minute..."));
+  m.append(st);
+}
+async function act(path){
+  try { await api(path,{method:"POST"}); } catch(e){ alert(e.message); }
+  S.sel=null; await refresh();
+}
+async function upload(){
+  const files=$("#files").files, enc=$("#encId").value.trim(), date=$("#encDate").value;
+  if(!enc){alert("Enter an encounter label (for example E1)");return;}
+  if(!files.length){alert("Choose one or more files");return;}
+  for (const f of files){
+    try { await api("/api/upload",{method:"POST",headers:{"X-Encounter":encodeURIComponent(enc),"X-Date":encodeURIComponent(date),"X-Filename":encodeURIComponent(f.name)},body:f}); }
+    catch(e){ alert(f.name+": "+e.message); }
+  }
+  await refresh();
+}
+
+// ------------------------------------------------------------ events
+function srcLabel(s){ return s.name+" ("+(s.modality||"?")+(s.engine?", "+s.engine:"")+")"; }
+function renderEvents(m){
+  if(!S.view.analysed) return need(m);
+  const by={}; for(const e of S.view.events) (by[e.encounter]=by[e.encounter]||[]).push(e);
+  for (const enc of Object.keys(by)){
+    const card=h("div",{class:"card"},h("h2",{},"Encounter "+enc));
+    for (const e of by[enc]){
+      card.append(h("div",{class:"mach"},
+        h("div",{},h("b",{},e.identity)," ",h("span",{class:"badge b-machine"},"machine"),
+          " status: ",h("b",{},e.status)," ",h("span",{class:"mute"},"("+(e.status_basis||"")+")"),
+          e.identity_resolved===false?h("span",{class:"badge b-amber"},"identity unresolved"):null,
+          e.origin==="history_only"?h("span",{class:"badge b-blue"},"history record only"):null),
+        Object.keys(e.disputed||{}).length?h("div",{class:"warn"},"Disputed (kept, not chosen): "+Object.entries(e.disputed).map(([k,v])=>k+": "+v.join(" | ")).join("; ")):null,
+        h("table",{},h("tr",{},h("th",{},"Source"),h("th",{},"Original recognized text"),h("th",{},"Extracted fields (evidence quality)")),
+          e.mentions.map(mm=>h("tr",{},h("td",{},srcLabel(mm.source)),h("td",{class:"mono"},mm.recognized_text),
+            h("td",{},Object.entries(mm.fields).map(([f,[val,st]])=>h("span",{style:"margin-right:8px"},f+"="+val+" ",h("span",{class:"badge b-"+st},st)))))))));
+    }
+    m.append(card);
+  }
+}
+
+// ------------------------------------------------------------ timeline
+const SC={started:"b-green",active:"b-green",changed:"b-blue",stopped:"b-red",held:"b-amber",historical:"b-machine",unknown:"b-purple"};
+function renderTimeline(m){
+  if(!S.view.analysed) return need(m);
+  const t=S.view.timeline, card=h("div",{class:"card"},h("h2",{},"Longitudinal medication timeline"),h("p",{class:"mute"},"One column per encounter ("+t.order_basis+" order). Each cell is what that encounter's own sources say; nothing is carried forward, and an empty cell is an absence of evidence, not a stop. Click a cell for its sources."));
+  const tab=h("table",{},h("tr",{},h("th",{},"Medication"),t.columns.map(c=>h("th",{},c.encounter+(c.date?" ("+c.date+")":"")))));
+  for (const r of t.rows){
+    tab.append(h("tr",{},h("td",{},h("b",{},r.medication)),t.columns.map(c=>{
+      const x=r.cells[c.encounter];
+      if(!x) return h("td",{class:"mute"},"no evidence");
+      return h("td",{class:"cell",onclick:()=>{S.selCell=x.event_id;render();}},
+        h("span",{class:"badge "+(SC[x.status]||"")},x.status), x.origin==="history_only"?h("span",{class:"badge b-blue"},"history only"):null,
+        h("div",{},[x.strength,x.frequency,x.dose_quantity,x.duration].filter(Boolean).join(" | ")||h("span",{class:"mute"},"no values")),
+        x.previous_values?h("div",{class:"mute"},"previous: "+JSON.stringify(x.previous_values)):null);
+    })));
+  }
+  card.append(tab);
+  card.append(h("h3",{},"Transitions between encounters (E2 rules)"),
+    h("ul",{},t.transitions.map(x=>h("li",{},x.lineage.replace("L-SYS-","")+": "+x.earlier+" -> "+x.later+" : "+x.from+" -> "+x.to+" ",
+      h("span",{class:"badge "+(x.supported?"b-green":"b-amber")},x.kind+(x.supported?"":" (not supported)"))))));
+  if(t.issues.length) card.append(h("h3",{},"Timeline issues"),h("ul",{},t.issues.map(i=>h("li",{},i.code+" - "+i.subject+" "+i.detail))));
+  m.append(card);
+  if(S.selCell){
+    const ev=S.view.events.find(e=>e.event_id===S.selCell);
+    const fs=S.view.findings.filter(f=>f.subject===S.selCell&&!f.routine&&f.group!=="agreements");
+    if(ev) m.append(h("div",{class:"card"},h("h2",{},ev.identity+" in "+ev.encounter+" - sources"),
+      h("table",{},ev.mentions.map(mm=>h("tr",{},h("td",{},srcLabel(mm.source)),h("td",{class:"mono"},mm.recognized_text)))),
+      fs.length?h("div",{},h("h3",{},"Findings about this event"),fs.map(f=>h("div",{},h("a",{href:"#",onclick:(e)=>{e.preventDefault();S.sel=f.id;S.tab="findings";render();}},f.title+" - "+f.summary)))):null));
+  }
+}
+
+// ------------------------------------------------------------ findings
+const GC={agreements:"b-green",contradictions:"b-red",recognition_errors:"b-amber",temporal_changes:"b-blue",unresolved:"b-purple",missing:"b-machine"};
+function renderFindings(m){
+  if(!S.view.analysed) return need(m);
+  const v=S.view;
+  const top=h("div",{class:"card row"},
+    v.groups.map(g=>h("span",{},h("span",{class:"badge "+GC[g.id]},v.counts[g.id]),"  "+g.title)),
+    h("label",{style:"margin-left:auto"},h("input",{type:"checkbox",checked:S.showRoutine,onchange:(e)=>{S.showRoutine=e.target.checked;render();}})," show routine omissions ("+v.counts.missing_routine+")"),
+    h("span",{class:"mute"},"reviewed: "+v.reviewed.confirmed+" confirmed, "+v.reviewed.corrected+" corrected, "+v.reviewed.rejected+" rejected"));
+  m.append(top);
+  const left=h("div",{class:"list"}), right=h("div",{});
+  for (const g of v.groups){
+    const items=v.findings.filter(f=>f.group===g.id&&(S.showRoutine||!f.routine));
+    const collapsed=S.hidden[g.id]===undefined?(g.id==="agreements"||g.id==="missing"):S.hidden[g.id];
+    left.append(h("div",{class:"g",onclick:()=>{S.hidden[g.id]=!collapsed;render();}},h("span",{},(collapsed?"+ ":"- ")+g.title),h("span",{class:"badge "+GC[g.id]},items.length)));
+    if(collapsed) continue;
+    if(!items.length) left.append(h("div",{class:"mute"},"none"));
+    for (const f of items) left.append(h("div",{class:"item gc-"+g.id+(S.sel===f.id?" sel":""),onclick:()=>{S.sel=f.id;render();}},
+      h("div",{},f.title," ",f.review.state==="machine"?h("span",{class:"badge b-machine"},"machine"):f.review.state==="superseded"?h("span",{class:"badge b-machine"},"machine result changed: earlier review superseded"):h("span",{class:"badge b-human"},"human: "+f.review.state)),
+      h("small",{},f.summary)));
+  }
+  m.append(h("div",{class:"split"},left,right));
+  const f=v.findings.find(x=>x.id===S.sel);
+  if(!f){ right.append(h("div",{class:"card mute"},"Select a finding to inspect its evidence and review it.")); return; }
+  renderDetail(right,f);
+}
+function evCard(e){
+  const s=e.source, card=h("div",{class:"ev"});
+  card.append(h("div",{class:"row"},h("b",{},e.role),h("span",{},srcLabel(s)),e.evidence_state?h("span",{class:"badge b-"+e.evidence_state},"evidence: "+e.evidence_state):null,
+    e.confidence!==null&&e.confidence!==undefined?h("span",{class:"badge"},"recognition confidence "+e.confidence.toFixed(2)):h("span",{class:"mute"},"no recognition confidence reported")));
+  if(e.field) card.append(h("div",{},"field ",h("b",{},e.field),": ",h("b",{},e.value??"")));
+  const t=e.recognized_text, sp=e.span, line=h("div",{class:"t"});
+  if(sp&&sp[1]<=t.length) line.append(t.slice(0,sp[0]),h("mark",{},t.slice(sp[0],sp[1])),t.slice(sp[1])); else line.append(t);
+  card.append(h("div",{class:"mute"},"original recognized text"+(e.line_index!==undefined?" (unit "+e.line_index+")":"")+":"),line);
+  if(e.location) card.append(h("div",{class:"mute"},"location: "+e.location));
+  if(e.flags&&e.flags.length) card.append(h("div",{class:"mute"},"flags: "+e.flags.join(", ")));
+  if(s.has_file){
+    const url="/api/file/"+encodeURIComponent(s.source_id), name=s.name.toLowerCase(), loc=e.locator;
+    if(loc&&loc.kind==="span") card.append(h("audio",{controls:true,preload:"none",src:url+"#t="+loc.t_start.toFixed(2)+","+loc.t_end.toFixed(2)}));
+    else if(/\.(png|jpe?g|bmp)$/.test(name)&&loc&&loc.kind==="box"){
+      const img=h("img",{src:url}), box=h("div",{class:"bbox"}), w=h("div",{class:"imgwrap"},img,box);
+      img.onload=()=>{const [x,y,bw,bh]=loc.bbox; Object.assign(box.style,{left:(100*x/img.naturalWidth)+"%",top:(100*y/img.naturalHeight)+"%",width:(100*bw/img.naturalWidth)+"%",height:(100*bh/img.naturalHeight)+"%"});};
+      card.append(w);
+    } else if(name.endsWith(".pdf")) card.append(h("a",{href:url+(loc&&loc.page?"#page="+loc.page:""),target:"_blank"},"open original PDF"+(loc&&loc.page?" (page "+loc.page+")":"")));
+  } else card.append(h("div",{class:"mute"},s.kind==="history"?"history record cell (the file is the evidence)":"original media not available (recognised text was replayed)"));
+  return card;
+}
+function renderDetail(el,f){
+  el.append(h("div",{class:"card"},
+    h("div",{class:"row"},h("h2",{style:"margin:0"},f.title),h("span",{class:"badge "+GC[f.group]},f.group.replace("_"," ")),
+      f.review.state==="machine"?h("span",{class:"badge b-machine"},"machine-generated, not reviewed"):f.review.state==="superseded"?h("span",{class:"badge b-machine"},"machine result changed since the earlier review ("+f.review.superseded_decision.action+" by "+f.review.superseded_decision.reviewer+"): review again"):h("span",{class:"badge b-human"},"human-reviewed: "+f.review.state)),
+    h("p",{},f.summary),
+    f.warnings.includes("possible_recognition_error")?h("div",{class:"warn"},"Possible recognition error: "+(f.machine.detail||[]).join("; ")+". This is advice only - the disagreement is unchanged and no value was chosen."):null,
+    f.group==="contradictions"||f.group==="recognition_errors"?h("div",{class:"warn"},"Unresolved contradiction: the sources disagree. The system does not choose between them."):null,
+    f.kind.indexOf("omission")>=0||f.kind==="silent_encounter"||f.kind==="no_current_evidence"?h("div",{class:"warn"},"An omission is not a stop: absence from a source says nothing about whether the medication continues."):null,
+    h("details",{class:"mach"},h("summary",{},"Machine result (never modified) - raw"),h("pre",{class:"mono",style:"white-space:pre-wrap;margin:0"},JSON.stringify(f.machine,null,1))),
+    h("h3",{},"Supporting evidence ("+f.evidence.length+")"),
+    f.evidence.length?f.evidence.map(evCard):h("div",{class:"mute"},"No stated evidence: the value could not be established from the sources."),
+  ));
+  renderReview(el,f);
+}
+function renderReview(el,f){
+  const r=f.review, box=h("div",{class:"card"},h("h2",{},"Human review"));
+  if(r.state!=="machine") box.append(h("div",{class:"hum"},"Current decision: ",h("b",{},r.state)," by ",h("b",{},r.reviewer)," at ",r.timestamp,
+    r.corrected_value?h("div",{},"Corrected value: ",h("b",{},r.corrected_value)):null,h("div",{},"Note: "+r.note),
+    r.resolves_contradiction?h("div",{class:"mute"},"The reviewer chose this value; the machine contradiction above is unchanged."):null));
+  const who=h("input",{id:"rvName",placeholder:"reviewer name",value:localStorage.getItem("reviewer")||""}),
+        val=h("input",{id:"rvVal",list:"cands",size:24,placeholder:f.field==="status"?"started|active|changed|held|stopped|historical|unknown":"corrected value"}),
+        note=h("textarea",{id:"rvNote",placeholder:"reason (required for correct and reject, at least 10 characters)"});
+  box.append(h("datalist",{id:"cands"},(f.candidates||[]).map(c=>h("option",{value:c}))),
+    h("div",{class:"row"},"Reviewer ",who," Corrected value ",val),note,
+    h("div",{class:"row"},
+      h("button",{class:"btn green",onclick:()=>submit(f,"confirm")},"Confirm finding"),
+      h("button",{class:"btn",onclick:()=>submit(f,"correct")},"Correct with value"),
+      h("button",{class:"btn red",onclick:()=>submit(f,"reject")},"Reject finding")),
+    h("div",{class:"mute"},"Confirm = the finding is accurate as described (a contradiction stays a contradiction). Correct = you supply the value; the machine result is kept beside it. Reject = the finding is wrong. Every action is written to the audit trail."),
+    h("div",{id:"rvErr",class:"err"}));
+  el.append(box);
+}
+async function submit(f,action){
+  const name=$("#rvName").value.trim(); localStorage.setItem("reviewer",name);
+  try{
+    await api("/api/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({finding_id:f.id,fingerprint:f.fingerprint,action,reviewer:name,corrected_value:$("#rvVal").value,note:$("#rvNote").value})});
+    await refresh();
+  }catch(e){ $("#rvErr").textContent=e.message; }
+}
+
+// ------------------------------------------------------------ audit
+async function loadAudit(){ S.audit = await api("/api/audit"); render(); }
+function renderAudit(m){
+  if(!S.audit){ loadAudit(); return; }
+  const a=S.audit, card=h("div",{class:"card"},h("h2",{},"Audit trail"),
+    h("p",{},h("span",{class:"badge "+(a.verified?"b-green":"b-red")},a.verified?"hash chain verified":"CHAIN BROKEN")," Append-only. Each entry keeps the machine result as it was when reviewed."));
+  if(!a.entries.length) card.append(h("p",{class:"mute"},"No review actions yet."));
+  else card.append(h("table",{},h("tr",{},["#","time (UTC)","reviewer","action","finding","previous value","corrected value","note"].map(x=>h("th",{},x))),
+    a.entries.map(e=>h("tr",{},h("td",{},e.audit_id),h("td",{},e.timestamp),h("td",{},e.reviewer),h("td",{},e.action),h("td",{},e.title),h("td",{class:"mono"},e.previous_value),
+      h("td",{class:"mono"},e.corrected_value||""),h("td",{},e.note)))));
+  m.append(card);
+}
+refresh();
+</script>
+</body>
+</html>
