@@ -27,7 +27,7 @@ Status: **hardened prototype. Not production-ready.** Synthetic or de-identified
 | Network namespace (`unshare --net`) when the host allows unprivileged namespaces | Linux | connection attempt from the child (test skips where namespaces are unavailable) |
 | Controls in force **and gaps** returned with every run; the job audit event records `isolation=process` and the failure reason (`sandbox_timeout`, ...) | all | audit assertions |
 
-Verified on this machine (Windows): all Windows controls above, and the real Windows OCR and Ghostscript readers working **inside** the job. Not verified here: the Linux controls (they run in the CI job on Ubuntu; the network-namespace test depends on what the runner allows).
+Verified on this machine (Windows): all Windows controls above, and the real Windows OCR and Ghostscript readers working **inside** the job. Linux: the rlimit controls (file size, address space, CPU, scratch quota, tree kill, scrubbed environment) pass on the hosted Ubuntu runner. The network-namespace test was **skipped there**: GitHub's Ubuntu runner does not allow unprivileged network namespaces, so **network isolation has never been exercised on any machine**.
 
 **Not enforced, and said so in `Outcome.not_enforced`:**
 * **Network on Windows**: a Job Object cannot cut network access. Needs a firewall rule per worker account or an AppContainer.
@@ -86,11 +86,11 @@ Migration caveat: on SQLite, altering a guarded table rebuilds it and drops its 
 | Claim | Status |
 |---|---|
 | Decoders no longer run in a process that has the DB credentials/secret key | **Verified** (Windows, real OCR/Ghostscript inside the job; env scrub test) |
-| Resource limits kill runaway/over-allocating/forking children | **Verified on Windows**; **POSIX paths untested here** (CI Linux runs them) |
-| Network isolation of the decoder | **Not enforced on Windows**; Linux only where `unshare` works; **unverified here** |
+| Resource limits kill runaway/over-allocating/forking children | **Verified on Windows** (all) and on hosted Linux (rlimits, scratch quota, tree kill); process count on Linux needs a container limit and is untested |
+| Network isolation of the decoder | **Not enforced on Windows**; Linux only where `unshare` works; **never exercised** (skipped on the hosted runner) |
 | File-read isolation of the decoder | **Not enforced** |
-| Triggers fire and block tampering | **Verified on SQLite** (and 16 tests mutation-checked); **PostgreSQL syntax/behaviour verified only by the CI job result recorded in the commit log** |
-| Least-privilege roles | **PostgreSQL CI only** |
+| Triggers fire and block tampering | **Verified on SQLite (mutation-checked) and on PostgreSQL 16 in CI** (all 301 tests ran there, including TRUNCATE refusal) |
+| Least-privilege roles | **Verified on PostgreSQL 16 in CI** (privilege matrix plus real denied statements) on throw-away roles; **not** verified as the roles of a real deployment, and the full app was not run under them |
 | TOTP/recovery logic | **Verified** (unit + integration) with a hand-built cipher for secrets at rest (**not an audited primitive**) |
 | Admin-assisted recovery, notifications, per-source rate limits | **Not built** |
 | Production readiness | **Not claimed** |
