@@ -91,11 +91,10 @@ def mfa_home(request):
 
 
 def _password_ok(request, form):
-    """Re-entering the password is part of changing the second factor; a wrong one is audited."""
-    if request.user.check_password(form.cleaned_data["password"]):
+    """Re-entering the password is part of changing the second factor; wrong guesses count toward the account lockout (accounts.mfa.check_password_for_change)."""
+    if mfa.check_password_for_change(request.user, form.cleaned_data["password"]):
         return True
-    audit.record("mfa.password_check_failed", actor=request.user)
-    form.add_error("password", "That password is not correct.")
+    form.add_error("password", "That password is not correct, or the account is temporarily locked.")
     return False
 
 

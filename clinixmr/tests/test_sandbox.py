@@ -238,3 +238,47 @@ class WorkerUsesTheSandbox(TestCase):
         self.assertEqual((doc.state, doc.status_detail), (Document.State.FAILED, "recognition_failed"))
         ev = AuditEvent.objects.filter(type="document.not_recognised").latest("seq")
         self.assertEqual(ev.payload["isolation"], "process:sandbox_timeout")
+
+
+class ChildControlsItsScratchDirectory(SimpleTestCase):
+    """The child can replace any file in its scratch directory. The parent must not follow a link, block on a pipe, or accept a non-file as the answer."""
+
+    def test_a_directory_in_place_of_the_result_is_no_result(self):
+        out = child("import os; os.mkdir(os.environ['CLINIXMR_RESULT'])")
+        self.assertEqual((out.ok, out.reason), (False, "no_result"))
+
+    @skipIf(WIN, "creating links needs a privilege on Windows")
+    def test_a_symlink_in_place_of_the_result_is_not_followed(self):
+        secret = os.path.join(tempfile.gettempdir(), "sbx-secret-%d.txt" % os.getpid())
+        with open(secret, "w") as fh:
+            fh.write('{"status": "ok", "dump": {}}')
+        self.addCleanup(os.remove, secret)
+        out = child("import os; os.symlink(%r, os.environ['CLINIXMR_RESULT'])" % secret)
+        self.assertEqual((out.ok, out.reason, out.result), (False, "no_result", b""))
+
+    @skipIf(WIN, "named pipes are POSIX")
+    def test_a_named_pipe_in_place_of_the_result_does_not_block_the_parent(self):
+        t = time.monotonic()
+        out = child("import os; os.mkfifo(os.environ['CLINIXMR_RESULT'])")
+        self.assertEqual((out.ok, out.reason), (False, "no_result"))
+        self.assertLess(time.monotonic() - t, 10)
+
+    @skipIf(WIN, "creating links needs a privilege on Windows")
+    def test_a_symlinked_stderr_file_is_not_read(self):
+        secret = os.path.join(tempfile.gettempdir(), "sbx-secret2-%d.txt" % os.getpid())
+        with open(secret, "w") as fh:
+            fh.write("TOP-SECRET-CONTENT")
+        self.addCleanup(os.remove, secret)
+        out = child("import os; os.remove('stderr.txt'); os.symlink(%r, 'stderr.txt'); raise SystemExit(3)" % secret)
+        self.assertNotIn("TOP-SECRET", out.stderr_tail)
+
+    def test_read_regular_file_refuses_what_is_not_a_small_plain_file(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        f = os.path.join(d, "f")
+        with open(f, "wb") as fh:
+            fh.write(b"abc")
+        self.assertEqual(sandbox.read_regular_file(f, 10), b"abc")
+        self.assertIsNone(sandbox.read_regular_file(f, 2))
+        self.assertIsNone(sandbox.read_regular_file(d, 10))
+        self.assertIsNone(sandbox.read_regular_file(os.path.join(d, "missing"), 10))

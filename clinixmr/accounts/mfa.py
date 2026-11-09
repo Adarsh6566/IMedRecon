@@ -72,17 +72,43 @@ def pending_user(request):
     return user
 
 
+def count_failure(user, reason):
+    """One more wrong secret for this account (a password, an authenticator code, a recovery code), wherever it was typed: the same exponential lockout as at sign-in. The counter is
+    incremented in the database (not on a possibly stale object), so concurrent guesses cannot undercount."""
+    from django.db.models import F
+    get_user_model().objects.filter(pk=user.pk).update(failed_attempts=F("failed_attempts") + 1)
+    fresh = get_user_model().objects.get(pk=user.pk)
+    secs = lock_seconds(fresh.failed_attempts)
+    if secs:
+        fresh.locked_until = timezone.now() + datetime.timedelta(seconds=secs)
+        fresh.save(update_fields=["locked_until"])
+    user.failed_attempts, user.locked_until = fresh.failed_attempts, fresh.locked_until
+    audit.record("mfa.failed", actor=user, reason=reason, failed_attempts=fresh.failed_attempts)
+    if secs:
+        audit.record("login.locked", actor=user, seconds=secs)
+
+
+def is_locked(user):
+    locked = get_user_model().objects.filter(pk=user.pk).values_list("locked_until", flat=True).first()
+    return bool(locked and locked > timezone.now())
+
+
+def check_password_for_change(user, password):
+    """Re-entering the password is part of changing the second factor. A locked account cannot try, and a wrong password counts like a wrong password at sign-in."""
+    if is_locked(user):
+        audit.record("mfa.refused_locked", actor=user)
+        return False
+    if user.check_password(password):
+        return True
+    count_failure(user, "bad_password_on_mfa_change")
+    return False
+
+
 def _fail(request, user, reason):
     p = request.session.get(SESSION_PENDING) or {}
     p["tries"] = p.get("tries", 0) + 1
     request.session[SESSION_PENDING] = p
-    user.failed_attempts += 1
-    secs = lock_seconds(user.failed_attempts)
-    user.locked_until = timezone.now() + datetime.timedelta(seconds=secs) if secs else None
-    user.save(update_fields=["failed_attempts", "locked_until"])
-    audit.record("mfa.failed", actor=user, reason=reason, failed_attempts=user.failed_attempts)
-    if secs:
-        audit.record("login.locked", actor=user, seconds=secs)
+    count_failure(user, reason)
 
 
 def _dummy_recovery_check(code):
@@ -97,7 +123,10 @@ def _consume_totp(user, device, code):
     step = totp.verify(secret_of(device), code, device.last_used_step)
     if step is None:
         return False
-    return bool(MfaDevice.objects.filter(pk=device.pk, last_used_step__lt=step).update(last_used_step=step))
+    fields = {"last_used_step": step}
+    if crypto.needs_rewrite(device.secret_enc):                            # an old format or key: move this user's secret to the current one now that it has just been proved good
+        fields["secret_enc"] = crypto.reencrypt(device.secret_enc, _aad(user))
+    return bool(MfaDevice.objects.filter(pk=device.pk, last_used_step__lt=step, secret_enc=device.secret_enc).update(**fields))
 
 
 def _consume_recovery(user, text):
@@ -191,11 +220,11 @@ def issue_recovery_codes(user):
 def confirm_enrolment(request, user, code):
     """Prove the pending secret with a code, make it the active authenticator and issue a fresh set of recovery codes. Returns the codes, or None if the code is wrong."""
     secret = pending_secret(user)
-    if secret is None:
+    if secret is None or is_locked(user):
         return None
     step = totp.verify(secret, code, 0)
     if step is None:
-        audit.record("mfa.enrolment_failed", actor=user)
+        count_failure(user, "bad_code_on_enrolment")
         return None
     with transaction.atomic():
         device = MfaDevice.objects.select_for_update().get(user=user)
@@ -211,8 +240,10 @@ def confirm_enrolment(request, user, code):
 def regenerate_codes(user, code):
     """Needs a current TOTP code. Returns new codes or None."""
     device = device_of(user)
-    if device is None or not _consume_totp(user, device, code):
-        audit.record("mfa.recovery_codes_refused", actor=user)
+    if device is None or is_locked(user):
+        return None
+    if not _consume_totp(user, device, code):
+        count_failure(user, "bad_code_on_regeneration")
         return None
     return issue_recovery_codes(user)
 

@@ -17,6 +17,7 @@ with no network and a read-only root, or bubblewrap / AppContainer); this module
 import dataclasses
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -75,10 +76,28 @@ def _tree_size(path):
     for root, _dirs, files in os.walk(path):
         for f in files:
             try:
-                total += os.path.getsize(os.path.join(root, f))
+                total += os.lstat(os.path.join(root, f)).st_size                  # lstat: a link the child planted is not followed
             except OSError:
                 pass
     return total
+
+
+def read_regular_file(path, limit):
+    """Bytes of `path` if it is a plain file of at most `limit` bytes; None if it is missing, a link, a pipe, a device, a directory or too large. The child can replace anything in its
+    scratch directory, so the parent never follows links and never opens a pipe (which would block forever). Called only after the child has exited."""
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return None
+    if not stat.S_ISREG(st.st_mode) or st.st_size > limit:
+        return None
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+    try:
+        fd = os.open(path, flags)
+    except OSError:
+        return None
+    with os.fdopen(fd, "rb") as fh:
+        return fh.read(limit + 1) if os.fstat(fh.fileno()).st_size <= limit else None
 
 
 # ------------------------------------------------------------------ Windows: Job Object
@@ -233,13 +252,19 @@ def run(argv, limits=None, extra_env=None, result_name="result.json"):
         if not reason:
             if proc.returncode != 0:
                 reason = "exit_nonzero"
-            elif not os.path.isfile(result_path):
-                reason = "no_result"
-            elif os.path.getsize(result_path) > limits.max_result_bytes:
-                reason = "result_too_large"
             else:
-                with open(result_path, "rb") as fh:
-                    data = fh.read()
+                try:
+                    size = os.lstat(result_path).st_size
+                except OSError:
+                    size = None
+                if size is None:
+                    reason = "no_result"
+                elif size > limits.max_result_bytes:
+                    reason = "result_too_large"
+                else:
+                    data = read_regular_file(result_path, limits.max_result_bytes)
+                    if data is None:
+                        reason = "no_result"
         return Outcome(not reason, reason, proc.returncode, data, _tail(stderr_path), tuple(controls), tuple(not_enforced), time.monotonic() - started)
     finally:
         if proc is not None and proc.poll() is None:
@@ -269,10 +294,5 @@ def _kill_tree(proc, job):
 
 
 def _tail(path, n=1500):
-    try:
-        with open(path, "rb") as fh:
-            fh.seek(0, os.SEEK_END)
-            fh.seek(max(0, fh.tell() - n))
-            return fh.read().decode("utf-8", "replace")
-    except OSError:
-        return ""
+    data = read_regular_file(path, 8 << 20)
+    return (data or b"")[-n:].decode("utf-8", "replace")

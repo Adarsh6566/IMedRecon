@@ -66,46 +66,174 @@ class TotpAlgorithm(SimpleTestCase):
             self.assertTrue(totp.looks_like_recovery(c.upper().replace("-", " ")))
 
 
+K1 = "BwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSY"
+K2 = "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXphYmNkZWZnaGk"
+UID = b"11111111-1111-1111-1111-111111111111"
+# produced by the Day-3 (version 1) implementation with K1 and UID, kept as a frozen vector: a deployment that enrolled users before the upgrade holds tokens like this
+V1_TOKEN = "v1.6NUZU3YJgGfKrlklkpakQyNRQYdplnf1Gfnbw3ONMQld3BY6xJu8S7s5WhnDICFhnB1urSso9SwgMwUTSJnf9FAXaggSvv-RwibYqluIizc"
+V1_PLAIN = b"JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+
+
+def flip(token, index):
+    import base64
+    head, kid, blob = token.split(".", 2)
+    raw = bytearray(crypto._b64d(blob))
+    raw[index] ^= 1
+    return "%s.%s.%s" % (head, kid, base64.urlsafe_b64encode(bytes(raw)).decode().rstrip("="))
+
+
+@override_settings(FIELD_ENCRYPTION_KEYS=[K1])
 class FieldEncryption(SimpleTestCase):
-    def test_round_trip_and_nondeterministic(self):
-        a, b = crypto.encrypt(b"JBSWY3DPEHPK3PXP", b"u1"), crypto.encrypt(b"JBSWY3DPEHPK3PXP", b"u1")
-        self.assertNotEqual(a, b)
-        self.assertEqual(crypto.decrypt(a, b"u1"), b"JBSWY3DPEHPK3PXP")
-        self.assertNotIn("JBSWY3DPEHPK3PXP", a)
+    def test_round_trip_format_and_no_plaintext_in_the_token(self):
+        t = crypto.encrypt(b"JBSWY3DPEHPK3PXP", UID)
+        version, kid, blob = t.split(".", 2)
+        self.assertEqual(version, "v2")
+        self.assertEqual(kid, crypto.key_id(crypto.configured_keys()[0]))
+        self.assertEqual(len(crypto._b64d(blob)), 12 + len(b"JBSWY3DPEHPK3PXP") + 16)          # nonce + ciphertext + GCM tag
+        self.assertEqual(crypto.decrypt(t, UID), b"JBSWY3DPEHPK3PXP")
+        self.assertNotIn("JBSWY3DPEHPK3PXP", t)
 
-    def test_bound_to_the_user_and_tamper_evident(self):
-        tok = crypto.encrypt(b"secret-value", b"user-1")
+    def test_every_encryption_uses_a_fresh_nonce(self):
+        tokens = [crypto.encrypt(b"same plaintext", UID) for _ in range(500)]
+        nonces = {crypto._b64d(t.split(".", 2)[2])[:12] for t in tokens}
+        self.assertEqual(len(nonces), 500)
+        self.assertEqual(len(set(tokens)), 500)
+
+    def test_the_nonce_comes_from_the_operating_system_generator(self):
+        with mock.patch("clinixmr.accounts.crypto.os.urandom", return_value=b"\x07" * 12) as rnd:
+            t = crypto.encrypt(b"x" * 20, UID)
+        rnd.assert_called_once_with(12)
+        self.assertEqual(crypto._b64d(t.split(".", 2)[2])[:12], b"\x07" * 12)
+
+    def test_any_modified_byte_is_detected(self):
+        t = crypto.encrypt(b"JBSWY3DPEHPK3PXP", UID)
+        n = len(crypto._b64d(t.split(".", 2)[2]))
+        for i in range(n):
+            with self.assertRaises(crypto.DecryptionError, msg=i):
+                crypto.decrypt(flip(t, i), UID)
+
+    def test_metadata_is_authenticated_user_purpose_key_id_and_version(self):
+        t = crypto.encrypt(b"secret-value-1234", UID)
         with self.assertRaises(crypto.DecryptionError):
-            crypto.decrypt(tok, b"user-2")                                          # a secret copied to another user's row is useless
-        raw = bytearray(crypto._b64d(tok.split(".", 1)[1]))
-        for i in range(0, len(raw), 7):
-            bad = bytearray(raw)
-            bad[i] ^= 1
-            import base64
-            forged = "v1." + base64.urlsafe_b64encode(bytes(bad)).decode().rstrip("=")
-            with self.assertRaises(crypto.DecryptionError):
-                crypto.decrypt(forged, b"user-1")
-        for junk in ("", "v1.", "v2.AAAA", "nodot", None):
-            with self.assertRaises(crypto.DecryptionError):
-                crypto.decrypt(junk, b"user-1")
+            crypto.decrypt(t, b"another-user")                                                  # copied to another user's row
+        with self.assertRaises(crypto.DecryptionError):
+            crypto.decrypt(t, UID, purpose="something-else")                                    # used for another purpose
+        _, kid, blob = t.split(".", 2)
+        with self.assertRaises(crypto.DecryptionError):
+            crypto.decrypt("v2.%s.%s" % ("00000000", blob), UID)                                # a different key id (unknown key)
+        for junk in ("", "v2.", "v2..", "v2.abc", "v3.%s.%s" % (kid, blob), "nodot", None, "v2.%s.AAAA" % kid):
+            with self.assertRaises(crypto.DecryptionError, msg=junk):
+                crypto.decrypt(junk, UID)
 
-    def test_key_rotation_new_key_encrypts_old_key_still_decrypts_unknown_key_fails(self):
-        old, new = crypto.generate_key(), crypto.generate_key()
-        with override_settings(FIELD_ENCRYPTION_KEYS=[old]):
-            tok_old = crypto.encrypt(b"x" * 20, b"u")
-        with override_settings(FIELD_ENCRYPTION_KEYS=[new, old]):
-            self.assertEqual(crypto.decrypt(tok_old, b"u"), b"x" * 20)
-            tok_new = crypto.encrypt(b"y" * 20, b"u")
-        with override_settings(FIELD_ENCRYPTION_KEYS=[old]), self.assertRaises(crypto.DecryptionError):
-            crypto.decrypt(tok_new, b"u")
-        with override_settings(FIELD_ENCRYPTION_KEYS=[crypto.generate_key()]), self.assertRaises(crypto.DecryptionError):
-            crypto.decrypt(tok_old, b"u")
+    def test_a_wrong_key_never_decrypts(self):
+        t = crypto.encrypt(b"x" * 20, UID)
+        with override_settings(FIELD_ENCRYPTION_KEYS=[K2]), self.assertRaises(crypto.DecryptionError):
+            crypto.decrypt(t, UID)
+
+    def test_key_rotation_new_key_encrypts_old_key_still_decrypts_and_rewrite_moves_it(self):
+        old_token = crypto.encrypt(b"y" * 20, UID)
+        with override_settings(FIELD_ENCRYPTION_KEYS=[K2, K1]):
+            self.assertEqual(crypto.decrypt(old_token, UID), b"y" * 20)
+            self.assertTrue(crypto.needs_rewrite(old_token))
+            new_token = crypto.reencrypt(old_token, UID)
+            self.assertFalse(crypto.needs_rewrite(new_token))
+            self.assertEqual(crypto.decrypt(new_token, UID), b"y" * 20)
+            self.assertEqual(new_token.split(".")[1], crypto.key_id(crypto.configured_keys()[0]))
+        with override_settings(FIELD_ENCRYPTION_KEYS=[K2]):                                    # the old key may now be retired
+            self.assertEqual(crypto.decrypt(new_token, UID), b"y" * 20)
+            with self.assertRaises(crypto.DecryptionError):
+                crypto.decrypt(old_token, UID)
+
+    def test_the_same_key_listed_twice_and_bad_keys_are_configuration_errors(self):
+        for keys in ([K1, K1], ["c2hvcnQ"], ["!!!"]):
+            with override_settings(FIELD_ENCRYPTION_KEYS=keys), self.assertRaises(ImproperlyConfigured):
+                crypto.encrypt(b"x")
 
     def test_a_missing_key_fails_closed_when_the_derived_dev_key_is_not_allowed(self):
         with override_settings(FIELD_ENCRYPTION_KEYS=[], ALLOW_DERIVED_FIELD_KEY=False), self.assertRaises(ImproperlyConfigured):
             crypto.encrypt(b"x")
-        with override_settings(FIELD_ENCRYPTION_KEYS=["c2hvcnQ"]), self.assertRaises(ImproperlyConfigured):
-            crypto.encrypt(b"x")
+
+
+@override_settings(FIELD_ENCRYPTION_KEYS=[K1])
+class MigrationFromVersionOne(TestCase):
+    """Authenticators enrolled under the Day-3 cipher keep working, are upgraded in place without a new enrolment, and an unreadable token is reported, never deleted."""
+
+    def setUp(self):
+        import uuid
+        from django.utils import timezone
+        self.user = make_user("legacy", Role.COORDINATOR)
+        self.user.pk  # noqa: B018
+        type(self.user).objects.filter(pk=self.user.pk).update(id=uuid.UUID(UID.decode()))
+        self.user = type(self.user).objects.get(username="legacy")
+        self.secret = V1_PLAIN.decode()
+        self.device = MfaDevice.objects.create(user=self.user, secret_enc=V1_TOKEN, confirmed_at=timezone.now())
+
+    def test_the_frozen_version_one_token_still_decrypts(self):
+        self.assertEqual(crypto.decrypt(V1_TOKEN, UID), V1_PLAIN)
+        self.assertTrue(crypto.needs_rewrite(V1_TOKEN))
+        self.assertEqual(mfa.secret_of(self.device), self.secret)
+
+    def test_version_one_tampering_and_wrong_context_still_fail(self):
+        with self.assertRaises(crypto.DecryptionError):
+            crypto.decrypt(V1_TOKEN, b"someone-else")
+        with self.assertRaises(crypto.DecryptionError):
+            crypto.decrypt(V1_TOKEN[:-3] + "AAA", UID)
+
+    def test_signing_in_with_a_version_one_secret_works_and_upgrades_it(self):
+        with clock():
+            step = STEP
+            self.assertTrue(mfa._consume_totp(self.user, self.device, code_for(self.secret, step)))
+        self.device.refresh_from_db()
+        self.assertTrue(self.device.secret_enc.startswith("v2."))
+        self.assertEqual(mfa.secret_of(self.device), self.secret)
+        self.assertEqual(self.device.last_used_step, STEP)
+        with clock(NOW + 30):                                                                    # the same authenticator keeps producing accepted codes
+            self.assertTrue(mfa._consume_totp(self.user, self.device, code_for(self.secret, STEP + 1)))
+
+    def test_a_wrong_code_does_not_rewrite_anything(self):
+        with clock():
+            self.assertFalse(mfa._consume_totp(self.user, self.device, "000000"))
+        self.device.refresh_from_db()
+        self.assertEqual(self.device.secret_enc, V1_TOKEN)
+
+    def test_rotate_field_keys_upgrades_everything_and_check_reports_what_is_left(self):
+        from io import StringIO
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        with self.assertRaises(CommandError):
+            call_command("rotate_field_keys", "--check", stdout=StringIO())
+        out = StringIO()
+        call_command("rotate_field_keys", stdout=out)
+        self.assertIn("rewritten: 1", out.getvalue())
+        self.device.refresh_from_db()
+        self.assertTrue(self.device.secret_enc.startswith("v2."))
+        self.assertEqual(mfa.secret_of(self.device), self.secret)
+        call_command("rotate_field_keys", "--check", stdout=StringIO())                          # clean now
+        call_command("rotate_field_keys", stdout=StringIO())                                       # idempotent
+
+    def test_a_key_rotation_followed_by_the_command_keeps_the_authenticator_valid(self):
+        from io import StringIO
+        from django.core.management import call_command
+        call_command("rotate_field_keys", stdout=StringIO())
+        with override_settings(FIELD_ENCRYPTION_KEYS=[K2, K1]):
+            call_command("rotate_field_keys", stdout=StringIO())
+            self.device.refresh_from_db()
+            self.assertEqual(self.device.secret_enc.split(".")[1], crypto.key_id(crypto.configured_keys()[0]))
+            self.assertEqual(mfa.secret_of(self.device), self.secret)
+        with override_settings(FIELD_ENCRYPTION_KEYS=[K2]):
+            self.assertEqual(mfa.secret_of(self.device), self.secret)
+
+    def test_an_unreadable_token_is_reported_and_left_alone(self):
+        from io import StringIO
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        with override_settings(FIELD_ENCRYPTION_KEYS=[K2]):
+            err = StringIO()
+            with self.assertRaises(CommandError):
+                call_command("rotate_field_keys", stdout=StringIO(), stderr=err)
+            self.assertIn("left unchanged", err.getvalue())
+        self.device.refresh_from_db()
+        self.assertEqual(self.device.secret_enc, V1_TOKEN)
 
 
 @override_settings(MFA_REQUIRED=True)
@@ -377,3 +505,54 @@ class NotRequiredByDefault(TestCase):
         r = c.post("/login/", {"username": "erin", "password": PASSWORD})
         self.assertEqual(r["Location"], "/")
         self.assertEqual(c.get("/").status_code, 200)
+
+
+@override_settings(MFA_REQUIRED=True)
+class SecondFactorChangesAreRateLimited(TestCase):
+    """Re-entering the password or a code to change the second factor is a guessing oracle for someone with a stolen session; it counts toward the same lockout as sign-in."""
+
+    def setUp(self):
+        self.user = make_user("frank", Role.COORDINATOR)
+        self.client = sign_in(Client(), self.user)
+        self.client.get("/account/mfa/enrol/")
+        self.secret = mfa.pending_secret(self.user)
+
+    def fresh(self):
+        self.user.refresh_from_db()
+        return self.user
+
+    def test_wrong_passwords_on_enrolment_lock_the_account_and_a_locked_account_cannot_try(self):
+        for _ in range(5):
+            self.client.post("/account/mfa/enrol/", {"password": "not the password at all", "code": "000000"})
+        self.assertGreaterEqual(self.fresh().failed_attempts, 5)
+        self.assertIsNotNone(self.fresh().locked_until)
+        with clock():
+            r = self.client.post("/account/mfa/enrol/", {"password": PASSWORD, "code": code_for(self.secret)})
+        self.assertContains(r, "temporarily locked")
+        self.assertFalse(mfa.has_mfa(self.user))
+        self.assertTrue(AuditEvent.objects.filter(type="mfa.refused_locked").exists())
+
+    def test_wrong_codes_on_enrolment_count(self):
+        with clock():
+            for _ in range(5):
+                self.client.post("/account/mfa/enrol/", {"password": PASSWORD, "code": "000000"})
+        self.assertGreaterEqual(self.fresh().failed_attempts, 5)
+        with clock():
+            self.assertIsNone(mfa.confirm_enrolment(mock.Mock(session={}), self.user, code_for(self.secret)))     # locked: even the right code is refused
+
+    def test_wrong_codes_on_regeneration_count_and_lock(self):
+        with clock():
+            self.client.post("/account/mfa/enrol/", {"password": PASSWORD, "code": code_for(self.secret)})
+        type(self.user).objects.filter(pk=self.user.pk).update(failed_attempts=0, locked_until=None)
+        with clock(NOW + 60):
+            for _ in range(5):
+                self.client.post("/account/mfa/recovery-codes/", {"password": PASSWORD, "code": "000000"})
+        self.assertGreaterEqual(self.fresh().failed_attempts, 5)
+        self.assertIsNone(mfa.regenerate_codes(self.user, code_for(self.secret, (NOW + 60) // 30)))
+        self.assertEqual(mfa.remaining_codes(self.user), 10)
+
+    def test_a_correct_password_alone_does_not_reset_the_counter(self):
+        self.client.post("/account/mfa/enrol/", {"password": "not the password at all", "code": "000000"})
+        n = self.fresh().failed_attempts
+        self.client.post("/account/mfa/enrol/", {"password": PASSWORD, "code": "000000"})
+        self.assertGreaterEqual(self.fresh().failed_attempts, n)

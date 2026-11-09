@@ -62,7 +62,7 @@ Migration caveat: on SQLite, altering a guarded table rebuilds it and drops its 
 
 * **TOTP** RFC 6238 (checked against the RFC vectors), 6 digits, 30 s, +/-1 step; the newest accepted step is stored and anything not newer is refused (replay), with the update conditional so two concurrent submissions of one code succeed once.
 * **Sign-in is two steps**: a correct password creates only a short-lived (5 min, 5 tries) pending state, not a session. Wrong second-step attempts feed the same account lockout; a correct password does not reset the counter. Failures are uniform and never reveal whether an account has a second factor.
-* **Secret at rest**: encrypted with `CLINIXMR_FIELD_KEYS` (rotation: first key encrypts, all decrypt), bound to the user id so a copied value does not decrypt, tamper-evident. **Caveat:** no `cryptography` package is approved for this project, so `crypto.py` is a hand-assembled encrypt-then-MAC (HMAC-SHA256 keystream + MAC). It is reasonable under the PRF assumption but is *not* a reviewed AEAD; replace it with AES-GCM/Fernet when the dependency is approved (one function pair).
+* **Secret at rest**: AES-256-GCM (`cryptography`, pinned) with a fresh random 96-bit nonce per message, a per-key HKDF-derived key, and authenticated metadata (format version, key id, purpose, user id), so a token moved to another user, purpose or key fails. Token format `v2.<key id>.<base64(nonce|ciphertext|tag)>`. Keys come from `CLINIXMR_FIELD_KEYS` (first encrypts, all decrypt). Rotation: put the new key first, deploy, run `manage.py rotate_field_keys` (it verifies each rewrite and never deletes an unreadable token), check with `--check`, then drop the old key; a successful sign-in also upgrades that user's own token. Tokens written by the Day-3 hand-built cipher (v1) stay readable until rewritten, so no enrolled authenticator is invalidated by the upgrade (frozen test vector). The AES-GCM random-nonce limit (about 2^32 messages per key) is far above this use; rotate long before.
 * **Recovery codes**: 10, 16 symbols (about 79 bits), shown once, stored only as salted scrypt hashes, single use (conditional update), accepted in any case/separators, a new set revokes the old. Signing in with one forces choosing a new authenticator before anything else and gives a session that `fresh_mfa()` never accepts (recovery grants sign-in only; no approvals or exports, once those exist).
 * **Enrolment and changes** need the password again; a secret shown at enrolment is not active until a code from it is proved.
 * **Mandatory**: `CLINIXMR_MFA_REQUIRED=true` (production refuses to start without it); every route except enrolment, password change and sign-out redirects to enrolment until done (route-enumeration test over every URL and both GET and POST).
@@ -71,6 +71,17 @@ Migration caveat: on SQLite, altering a guarded table rebuilds it and drops its 
 * `manage.py reset_mfa` is a **break-glass operator command** (needs shell access): removes device and codes, ends sessions, forces a new password and enrolment, audited.
 
 **Not built:** the architecture's admin-assisted recovery with a second administrator's approval and out-of-band token; email/SMS notifications of recovery use; per-source rate limiting in front of sign-in; WebAuthn; a "fresh MFA" re-prompt for sensitive actions (the helper exists, nothing calls it yet because approvals and exports do not exist).
+
+### Review of the Day-3 implementation (findings fixed in the follow-up)
+
+* **MFA enforcement**: no bypass found. Every route except enrolment, password change and sign-out redirects until an authenticator exists (route-enumeration test, GET and POST); a correct password alone creates no session; the pending state expires and is limited to five tries.
+* **Found and fixed: unlimited guessing while signed in.** Re-entering the password to enrol or change the second factor, and the codes typed to confirm enrolment or regenerate recovery codes, did not count toward the lockout, so a stolen session could guess the password or a 6-digit code without limit. They now count (database-side increment) and a locked account cannot try.
+* **Recovery codes**: reuse is impossible by construction (conditional single-row update; revoked and used rows are excluded); they are not accepted for fresh-MFA; regenerating revokes the old set. No flaw found.
+* **Found and fixed: the sandbox trusted files the child controls.** The child could replace its result or stderr file with a symlink (the parent would read an arbitrary file) or a named pipe (the parent would block forever). The parent now uses `lstat`, refuses anything but a small regular file and opens with `O_NOFOLLOW`/non-blocking.
+* **Found and fixed: a duplicated field key** was only rejected at the first sign-in; production now refuses it at start-up.
+* **Database roles**: the web role could not have been shown sufficient; CI now runs the whole upload, processing, review and re-analysis flow with the web actions as the web role and the worker as the worker role, plus tries to forge results as the web role and to touch accounts/audit as the worker role.
+* **Audit integrity, open**: the hash chain is unkeyed. Triggers and roles prevent edits, but anyone holding the table-owner credentials can rewrite the table and recompute every hash. Keyed checkpoints (HMAC with a key outside the database) or periodic export of the chain head are required before the trail can be called tamper-proof against an insider with owner access.
+* `manage.py reset_mfa` deletes the device row, so it must run under the owner/administrative database role, never the web or worker role.
 
 ## 4. Secure configuration and secrets
 
@@ -90,7 +101,7 @@ Migration caveat: on SQLite, altering a guarded table rebuilds it and drops its 
 | Network isolation of the decoder | **Not enforced on Windows**; Linux only where `unshare` works; **never exercised** (skipped on the hosted runner) |
 | File-read isolation of the decoder | **Not enforced** |
 | Triggers fire and block tampering | **Verified on SQLite (mutation-checked) and on PostgreSQL 16 in CI** (all 301 tests ran there, including TRUNCATE refusal) |
-| Least-privilege roles | **Verified on PostgreSQL 16 in CI** (privilege matrix plus real denied statements) on throw-away roles; **not** verified as the roles of a real deployment, and the full app was not run under them |
-| TOTP/recovery logic | **Verified** (unit + integration) with a hand-built cipher for secrets at rest (**not an audited primitive**) |
+| Least-privilege roles | **Verified on PostgreSQL 16 in CI**: privilege matrix, real denied statements, and the application flow running under the web and worker roles. Not verified as roles of a real deployment (logins, pooling, connection settings) |
+| TOTP/recovery logic | **Verified** (unit + integration, RFC vectors, replay, lockout, rate-limited changes); secrets at rest use **AES-256-GCM** with a tested rotation and v1 migration path |
 | Admin-assisted recovery, notifications, per-source rate limits | **Not built** |
 | Production readiness | **Not claimed** |

@@ -57,6 +57,7 @@ class ProductionSettingsFailClosed(SimpleTestCase):
                            ("mfa not required", {"CLINIXMR_MFA_REQUIRED": "false"}), ("mfa unset", {"CLINIXMR_MFA_REQUIRED": None}), ("no field keys", {"CLINIXMR_FIELD_KEYS": None}),
                            ("short field key", {"CLINIXMR_FIELD_KEYS": "c2hvcnQ"}), ("field key is not base64", {"CLINIXMR_FIELD_KEYS": "!!!not base64!!!"}),
                            ("field key equals the secret key", {"CLINIXMR_FIELD_KEYS": "k" * 12 + "unique-production-secret-0123456789-abcdefghijklmnop"}),
+                           ("field key listed twice", {"CLINIXMR_FIELD_KEYS": "BwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSY,BwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSY"}),
                            ("worker isolation off", {"CLINIXMR_WORKER_ISOLATION": "none"})):
             with self.subTest(label), self.assertRaises(ImproperlyConfigured):
                 load_prod(**env)

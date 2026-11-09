@@ -388,3 +388,66 @@ class LeastPrivilegeRoles(TestCase):
 def transaction_atomic():
     from django.db import transaction
     return transaction.atomic()
+
+
+def _three_base():
+    from .test_orchestration import Three
+    return Three
+
+
+@needs_pg
+class ApplicationRunsUnderLeastPrivilege(_three_base()):
+    """The grants of clinixmr.dbroles are only worth something if the application still works with exactly them. The web actions run as the web role and the worker as the worker role
+    (SET LOCAL ROLE on the test connection); a missing privilege fails the test, an excess one is caught by LeastPrivilegeRoles."""
+
+    def setUp(self):
+        super().setUp()
+        from clinixmr import dbroles
+        with connection.cursor() as cur:
+            for role in ("cmx_run_web", "cmx_run_worker"):
+                cur.execute("CREATE ROLE %s NOLOGIN" % role)
+            for sql in dbroles.grant_statements("cmx_run_web", "cmx_run_worker"):
+                cur.execute(sql)
+        self.addCleanup(self.reset_role)
+
+    def as_role(self, role):
+        with connection.cursor() as cur:
+            cur.execute("RESET ROLE")
+            cur.execute("SET LOCAL ROLE %s" % role)
+
+    def reset_role(self):
+        with connection.cursor() as cur:
+            cur.execute("RESET ROLE")
+
+    def test_upload_process_review_retry_and_reanalyse_with_only_the_granted_privileges(self):
+        from django.urls import reverse
+        from clinixmr.documents.models import Document
+        from clinixmr.processing.models import AnalysisRun
+        from .test_processing import engines_for_fixtures
+        self.as_role("cmx_run_web")
+        self.upload_three()                                                          # sign-in session, upload, job queueing, audit: all as the web role
+        self.as_role("cmx_run_worker")
+        self.work(engines_for_fixtures())                                            # claim, read, store artefacts, write the run and findings, lease handling: as the worker role
+        self.as_role("cmx_run_web")
+        self.assertEqual(AnalysisRun.objects.count(), 1)
+        page = self.client_coord.get(reverse("processing:findings", kwargs={"case_id": self.case.pk}))
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(self.client_coord.get(reverse("processing:status", kwargs={"case_id": self.case.pk})).status_code, 200)
+        r = self.client_coord.post(reverse("processing:reanalyse", kwargs={"case_id": self.case.pk}))
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(Document.objects.filter(state="recognised").count(), 3)
+        self.assertTrue(audit.verify_chain())
+
+    def test_the_web_role_cannot_forge_a_result_even_through_the_orm(self):
+        from django.db import ProgrammingError, transaction
+        from clinixmr.processing.models import AnalysisRun
+        self.as_role("cmx_run_web")
+        with self.assertRaises(ProgrammingError), transaction.atomic():
+            AnalysisRun.objects.create(case=self.case, number=1, inputs_hash="0" * 64, pipeline={}, snapshot={}, finding_count=0)
+
+    def test_the_worker_role_cannot_touch_accounts_or_the_audit_history(self):
+        from django.db import ProgrammingError, transaction
+        self.as_role("cmx_run_worker")
+        for sql in ("UPDATE accounts_user SET role = 'admin'", "DELETE FROM django_session", "UPDATE audit_auditevent SET type = 'x'", "INSERT INTO accounts_mfadevice (user_id) VALUES (gen_random_uuid())"):
+            with self.subTest(sql), self.assertRaises(ProgrammingError), transaction.atomic(), connection.cursor() as cur:
+                cur.execute(sql)

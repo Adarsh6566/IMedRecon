@@ -6,3 +6,7 @@ psycopg-binary==3.2.13
 sqlparse==0.6.1
 typing_extensions==4.16.0
 tzdata==2026.6
+# Second factor: AES-256-GCM for TOTP secrets at rest (Day 3 follow-up). cffi and pycparser are its only dependencies on this platform.
+cffi==2.1.1
+cryptography==50.0.2
+pycparser==3.12

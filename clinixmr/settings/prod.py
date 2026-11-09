@@ -27,6 +27,8 @@ for _k in FIELD_ENCRYPTION_KEYS:  # noqa: F821
             raise ValueError
     except Exception:
         raise ImproperlyConfigured("each CLINIXMR_FIELD_KEYS entry must be urlsafe base64 of at least 32 bytes")
+if len(set(FIELD_ENCRYPTION_KEYS)) != len(FIELD_ENCRYPTION_KEYS):  # noqa: F821
+    raise ImproperlyConfigured("CLINIXMR_FIELD_KEYS lists the same key twice")
 if SECRET_KEY in FIELD_ENCRYPTION_KEYS:  # noqa: F821
     raise ImproperlyConfigured("CLINIXMR_FIELD_KEYS must differ from DJANGO_SECRET_KEY")
 if WORKER_ISOLATION != "process":  # noqa: F821
