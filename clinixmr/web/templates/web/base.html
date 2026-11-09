@@ -21,6 +21,7 @@
   <div class="who">
     <span class="who-name">{{ user.display_name }} <span class="badge">{{ user.get_role_display }}</span></span>
     <a href="{% url 'accounts:password' %}">Password</a>
+    <a href="{% url 'accounts:mfa' %}">Two-step</a>
     <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="link">Sign out</button></form>
   </div>
   {% endif %}

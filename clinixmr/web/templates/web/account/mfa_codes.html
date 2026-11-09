@@ -1,0 +1,11 @@
+{% extends "web/base.html" %}
+{% block title %}Recovery codes{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Your recovery codes</h1>
+  {% if first %}<p class="notice" role="status">Your authenticator is set up.</p>{% endif %}
+  <p class="error" role="alert">These codes are shown only now. Save them somewhere safe, away from this device. Each one works once. Earlier codes no longer work.</p>
+  <ul class="codes">{% for c in codes %}<li><code>{{ c }}</code></li>{% endfor %}</ul>
+  <p><a class="btn primary" href="{% url 'web:dashboard' %}">I have saved them</a></p>
+</section>
+{% endblock %}

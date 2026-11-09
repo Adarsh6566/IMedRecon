@@ -1,0 +1,9 @@
+{% extends "web/base.html" %}
+{% block title %}New recovery codes{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>New recovery codes</h1>
+  <p>You have {{ remaining }} unused code{{ remaining|pluralize }}. Making a new set stops every earlier code from working.</p>
+  <form method="post" novalidate>{% csrf_token %}{% include "web/_form.html" %}<button class="btn primary" type="submit">Make new codes</button></form>
+</section>
+{% endblock %}

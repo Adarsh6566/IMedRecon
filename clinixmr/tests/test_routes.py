@@ -33,7 +33,7 @@ class RouteEnumeration(TestCase):
 
     def test_every_route_is_private_by_default(self):
         public = {route for route, p in ROUTES if getattr(p.callback, "is_public", False)}
-        self.assertEqual(public, {"login/"})                          # the only public view
+        self.assertEqual(public, {"login/", "mfa/verify/"})            # the only public views (sign-in and its second step; the latter needs a pending password check)
         c = Client()
         for route, p in ROUTES:
             if route in public:

@@ -11,7 +11,7 @@ from .models import AuditEvent
 log = logging.getLogger("clinixmr.audit")
 GENESIS = "0" * 64
 AUDIT_LOCK_KEY = 0x636C696E69784D52         # arbitrary constant: "clinixMR"; the PostgreSQL advisory lock that serialises audit writers
-FORBIDDEN_PAYLOAD_KEYS = frozenset({"label", "name", "filename", "original_name", "content", "text", "value", "password", "token", "note"})
+FORBIDDEN_PAYLOAD_KEYS = frozenset({"label", "name", "filename", "original_name", "content", "text", "value", "password", "token", "note", "secret", "code", "otp", "recovery_code", "key"})
 
 
 def _digest(prev_hash, created_at, type_, actor_id, case_id, payload):

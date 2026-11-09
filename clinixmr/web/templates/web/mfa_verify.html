@@ -1,0 +1,14 @@
+{% extends "web/base.html" %}
+{% block title %}Second step{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Second step</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="field"><label for="id_code">{{ form.code.label }}</label>{{ form.code }}</div>
+    <button type="submit" class="btn primary">Continue</button>
+  </form>
+  <p class="help">Enter the 6-digit code from your authenticator app, or one of your recovery codes (each works once). This step expires after a few minutes.</p>
+</section>
+{% endblock %}

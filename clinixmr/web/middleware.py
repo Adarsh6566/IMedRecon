@@ -15,6 +15,12 @@ def public(view):
     return view
 
 
+def allow_during_mfa_enrolment(view):
+    """Views reachable while the user still has to set up (or replace) the authenticator."""
+    view.allow_during_mfa_enrolment = True
+    return view
+
+
 def allow_during_password_change(view):
     """Views a user with `must_change_password` may still use (the change form, sign-out)."""
     view.allow_during_password_change = True
@@ -51,6 +57,10 @@ class PrivateByDefaultMiddleware:
             return HttpResponseRedirect("%s?%s" % (settings.LOGIN_URL, urlencode({"next": request.get_full_path()})))
         if request.user.must_change_password and not getattr(view_func, "allow_during_password_change", False):
             return HttpResponseRedirect(reverse("accounts:password"))
+        if not getattr(view_func, "allow_during_mfa_enrolment", False) and not getattr(view_func, "allow_during_password_change", False):
+            from clinixmr.accounts import mfa
+            if mfa.needs_enrolment(request):                               # mandatory second factor not set up yet, or a recovery-code sign-in that must choose a new authenticator
+                return HttpResponseRedirect(reverse("accounts:mfa_enrol"))
         return None
 
 

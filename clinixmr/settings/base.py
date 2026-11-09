@@ -14,8 +14,31 @@ from django.core.exceptions import ImproperlyConfigured
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
+def _secret_from_file(name):
+    """`NAME_FILE=/run/secrets/x` reads the value from a file (container and secret-manager mounts), so the secret is not in the process environment of every child, in `docker inspect`
+    or in a crash dump of the environment. A file must be a regular, non-empty file; on POSIX it must not be readable by group or others. Setting both NAME and NAME_FILE is refused."""
+    path = os.environ.get(name + "_FILE")
+    if not path:
+        return None
+    if os.environ.get(name):
+        raise ImproperlyConfigured("set either %s or %s_FILE, not both" % (name, name))
+    try:
+        st = os.stat(path)
+        if not os.path.isfile(path):
+            raise ImproperlyConfigured("%s_FILE must name a regular file" % name)
+        if os.name == "posix" and st.st_mode & 0o077:
+            raise ImproperlyConfigured("%s_FILE must not be readable by group or others (mode 0600 or 0400)" % name)
+        with open(path, encoding="utf-8") as fh:
+            value = fh.read().strip()
+    except OSError:
+        raise ImproperlyConfigured("%s_FILE cannot be read" % name)
+    if not value:
+        raise ImproperlyConfigured("%s_FILE is empty" % name)
+    return value
+
+
 def env(name, default=None, required=False):
-    value = os.environ.get(name, default)
+    value = _secret_from_file(name) or os.environ.get(name, default)
     if required and not value:
         raise ImproperlyConfigured("environment variable %s is required" % name)
     return value
@@ -124,6 +147,15 @@ MAX_FORM_REQUEST_BYTES = 1 << 20                  # any POST that is not an uplo
 MAX_UPLOAD_REQUEST_BYTES = (100 << 20) + (1 << 20)  # largest permitted file plus multipart overhead (per-type caps are in clinixmr.documents.validation)
 DOCUMENT_QUOTA_BYTES_PER_CASE = 2 << 30
 DOCUMENT_MAX_FILES_PER_CASE = 500
+# second factor: TOTP (accounts.totp). MFA_REQUIRED makes it mandatory for every account (production requires it). The TOTP secret is encrypted at rest with
+# CLINIXMR_FIELD_KEYS (comma separated urlsafe-base64 keys of at least 32 bytes, newest first, for rotation); without keys, development derives one from SECRET_KEY.
+MFA_REQUIRED = env_bool("CLINIXMR_MFA_REQUIRED", False)
+FIELD_ENCRYPTION_KEYS = [x.strip() for x in (env("CLINIXMR_FIELD_KEYS", "") or "").split(",") if x.strip()]
+ALLOW_DERIVED_FIELD_KEY = True
+MFA_PENDING_SECONDS = 300
+MFA_MAX_TRIES = 5
+MFA_FRESH_SECONDS = 600
+
 # the reader of an uploaded file runs in a restricted child process ("process"); "none" reads in the worker itself and is refused in production (settings.prod)
 WORKER_ISOLATION = env("CLINIXMR_WORKER_ISOLATION", "process")
 STATIC_URL = "/static/"

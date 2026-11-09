@@ -319,3 +319,72 @@ class ConcurrentWorkersOnPostgres(PurgeableTransactionTestCase):
         t2.join(30)
         self.assertEqual(result["n"], 0)                                                              # it found nothing left to reclaim
         self.assertEqual(Job.objects.get(pk=job.pk).outcome, "recognised")
+
+
+@needs_pg
+class LeastPrivilegeRoles(TestCase):
+    """The grants of clinixmr.dbroles, applied to throw-away roles inside the test transaction and then checked with the database's own privilege functions and by really trying."""
+
+    def setUp(self):
+        from clinixmr import dbroles
+        self.dbroles = dbroles
+        with connection.cursor() as cur:
+            for role in ("cmx_test_web", "cmx_test_worker"):
+                cur.execute("CREATE ROLE %s NOLOGIN" % role)
+            for sql in dbroles.grant_statements("cmx_test_web", "cmx_test_worker"):
+                cur.execute(sql)
+
+    def can(self, role, table, privilege):
+        return one("SELECT has_table_privilege(%s, %s, %s)", [role, table, privilege])[0]
+
+    def test_the_web_role_cannot_write_machine_results_or_history(self):
+        for t in self.dbroles.WRITE_ONCE_RESULTS:
+            for p in ("INSERT", "UPDATE", "DELETE", "TRUNCATE"):
+                self.assertFalse(self.can("cmx_test_web", t, p), (t, p))
+            self.assertTrue(self.can("cmx_test_web", t, "SELECT"), t)
+        self.assertTrue(self.can("cmx_test_web", "audit_auditevent", "INSERT"))
+        for p in ("UPDATE", "DELETE", "TRUNCATE"):
+            self.assertFalse(self.can("cmx_test_web", "audit_auditevent", p), p)
+
+    def test_the_web_role_deletes_only_sessions_and_access_grants_and_never_documents(self):
+        for t in self.dbroles.all_tables():
+            allowed = t in self.dbroles.WEB_DELETE
+            self.assertEqual(self.can("cmx_test_web", t, "DELETE"), allowed, t)
+            self.assertFalse(self.can("cmx_test_web", t, "TRUNCATE"), t)
+            self.assertFalse(self.can("cmx_test_web", t, "TRIGGER"), t)
+        for t in ("documents_document", "processing_job", "accounts_user", "accounts_mfadevice", "cases_case", "django_session"):
+            self.assertTrue(self.can("cmx_test_web", t, "INSERT") and self.can("cmx_test_web", t, "UPDATE"), t)
+
+    def test_the_worker_role_writes_results_and_job_state_but_not_accounts(self):
+        for t in self.dbroles.WRITE_ONCE_RESULTS + ("audit_auditevent",):
+            self.assertTrue(self.can("cmx_test_worker", t, "INSERT"), t)
+            self.assertFalse(self.can("cmx_test_worker", t, "UPDATE") or self.can("cmx_test_worker", t, "DELETE"), t)
+        for t in ("processing_job", "documents_document", "cases_case"):
+            self.assertTrue(self.can("cmx_test_worker", t, "UPDATE"), t)
+        for t in ("accounts_user", "accounts_mfadevice", "accounts_recoverycode", "django_session", "cases_caseaccess"):
+            self.assertFalse(self.can("cmx_test_worker", t, "INSERT") or self.can("cmx_test_worker", t, "UPDATE") or self.can("cmx_test_worker", t, "DELETE"), t)
+        for t in self.dbroles.all_tables():
+            self.assertFalse(self.can("cmx_test_worker", t, "DELETE"), t)
+            self.assertFalse(self.can("cmx_test_worker", t, "TRIGGER"), t)
+
+    def test_a_non_owner_role_really_cannot_drop_a_guard_or_rewrite_history(self):
+        from django.db import ProgrammingError
+        from django.db.utils import InternalError
+        user_pk = make_user("rolecheck", Role.ADMIN).pk
+        audit.record("role.test", detail="x")
+        with connection.cursor() as cur:
+            cur.execute("SET LOCAL ROLE cmx_test_web")
+            try:
+                for sql in ("DROP TRIGGER cmx_audit_auditevent_rows ON audit_auditevent", "UPDATE audit_auditevent SET type = 'x'", "DELETE FROM audit_auditevent",
+                            "INSERT INTO processing_finding (id) VALUES (gen_random_uuid())", "ALTER TABLE documents_document DISABLE TRIGGER USER", "TRUNCATE processing_analysisrun"):
+                    with self.subTest(sql), self.assertRaises((ProgrammingError, InternalError)), transaction_atomic():
+                        cur.execute(sql)
+            finally:
+                cur.execute("RESET ROLE")
+        self.assertTrue(AuditEvent.objects.filter(type="role.test").exists())
+        self.assertTrue(user_pk)
+
+
+def transaction_atomic():
+    from django.db import transaction
+    return transaction.atomic()

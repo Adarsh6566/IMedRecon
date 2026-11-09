@@ -131,7 +131,7 @@ class SuccessfulProcessing(Base):
     def test_the_worker_command_is_a_separate_entry_point(self):
         self.upload("rx1.png", fixture("rx_e1.png"), "E1", "2025-01-06")
         out = StringIO()
-        with mock.patch("clinixmr.clinical.worker.Engines", lambda model="small": engines_for_fixtures()):
+        with override_settings(WORKER_ISOLATION="none"), mock.patch("clinixmr.clinical.worker.Engines", lambda model="small": engines_for_fixtures()):     # in-process readers: the test double cannot cross a process boundary
             call_command("process_jobs", "--once", stdout=out)
         self.assertRegex(out.getvalue(), r"processed [2-9] job\(s\)")
         self.assertEqual(Document.objects.get().state, "recognised")

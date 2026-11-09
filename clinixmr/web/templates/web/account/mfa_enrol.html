@@ -1,0 +1,16 @@
+{% extends "web/base.html" %}
+{% block title %}Set up an authenticator{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Set up an authenticator</h1>
+  {% if replacing %}<p class="notice" role="status">This replaces your current authenticator and all recovery codes once confirmed.</p>{% endif %}
+  <ol>
+    <li>In an authenticator app (any app that supports time-based codes), add an account and enter this key by hand:
+      <p><code class="secret">{{ secret }}</code></p>
+      <p class="help">Type: time-based, 6 digits, 30 seconds. Some apps also accept this address: <code>{{ uri }}</code></p></li>
+    <li>Enter your password and the 6-digit code the app shows.</li>
+  </ol>
+  <form method="post" novalidate>{% csrf_token %}{% include "web/_form.html" %}<button class="btn primary" type="submit">Confirm</button></form>
+  <p class="help">Do not share this key. It is shown while you set up and is stored encrypted.</p>
+</section>
+{% endblock %}

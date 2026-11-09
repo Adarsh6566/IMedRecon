@@ -12,6 +12,7 @@ from clinixmr.audit import services as audit
 from .models import Role
 
 UNIFORM_FAILURE = "Invalid username or password."
+MFA_NEEDED = "mfa_needed"            # the password was right and a second step follows: not a failure, not yet a sign-in
 _DUMMY_HASH = None
 
 
@@ -54,6 +55,11 @@ def sign_in(request, username, password):
         if secs:
             audit.record("login.locked", actor=user, seconds=secs)
         return None, UNIFORM_FAILURE
+    from . import mfa
+    if mfa.has_mfa(ok):                                           # the failure counter is NOT reset by a correct password alone: the second factor decides
+        mfa.start_pending(request, ok)
+        audit.record("login.password_accepted", actor=ok, mfa_pending=True)
+        return None, MFA_NEEDED
     user.failed_attempts, user.locked_until = 0, None
     user.save(update_fields=["failed_attempts", "locked_until"])
     login(request, ok)                                            # rotates the session key

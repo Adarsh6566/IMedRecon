@@ -56,3 +56,28 @@ class User(AbstractBaseUser):
     @property
     def is_admin(self):
         return self.role == Role.ADMIN
+
+
+class MfaDevice(models.Model):
+    """The user's authenticator. `secret_enc` is the TOTP secret encrypted at rest (accounts.crypto) with the user id as associated data; `pending_secret_enc` is a secret shown during
+    enrolment that has not yet been proved with a code. `last_used_step` is the newest accepted time step: a code for that step or an older one is a replay and is refused."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="mfa")
+    secret_enc = models.TextField(blank=True)
+    pending_secret_enc = models.TextField(blank=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    last_used_step = models.BigIntegerField(default=0)
+    created_at = models.DateTimeField(default=timezone.now)
+
+
+class RecoveryCode(models.Model):
+    """One single-use recovery code, stored only as a salted slow hash. A set is a `batch`; making a new set revokes every earlier code."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="recovery_codes")
+    batch = models.UUIDField()
+    code_hash = models.CharField(max_length=255)
+    created_at = models.DateTimeField(default=timezone.now)
+    used_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "used_at", "revoked_at"])]

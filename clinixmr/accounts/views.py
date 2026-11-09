@@ -1,24 +1,31 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model, logout, update_session_auth_hash
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
 
 from clinixmr.audit import services as audit
 from clinixmr.cases.authz import require_global
-from clinixmr.web.middleware import allow_during_password_change, public
+from clinixmr.web.middleware import allow_during_mfa_enrolment, allow_during_password_change, public
 
 from . import services
-from .forms import LoginForm, PasswordChangeForm, RoleForm, UserCreateForm
+from . import mfa, totp
+from .forms import EnrolForm, LoginForm, MfaCodeForm, PasswordChangeForm, RegenerateForm, RoleForm, UserCreateForm
 
 
 @public
+@sensitive_post_parameters("password")
 @require_http_methods(["GET", "POST"])
 def login_view(request):
     form = LoginForm(request.POST or None)
     error = None
     if request.method == "POST" and form.is_valid():
         user, error = services.sign_in(request, form.cleaned_data["username"], form.cleaned_data["password"])
+        if error == services.MFA_NEEDED:
+            request.session["mfa_next"] = request.POST.get("next") or request.GET.get("next") or ""
+            return redirect(reverse("accounts:mfa_verify"))
         if user is not None:
             nxt = request.POST.get("next") or request.GET.get("next") or ""
             if not url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()) or not nxt.startswith("/") or nxt.startswith("//"):
@@ -27,6 +34,34 @@ def login_view(request):
     elif request.method == "POST":
         error = services.UNIFORM_FAILURE
     return render(request, "web/login.html", {"form": form, "error": error, "next": request.GET.get("next", "")}, status=200)
+
+
+def _safe_next(request, nxt):
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()) or not nxt.startswith("/") or nxt.startswith("//"):
+        return "/"
+    return nxt
+
+
+@public
+@sensitive_post_parameters("code")
+@require_http_methods(["GET", "POST"])
+def mfa_verify_view(request):
+    if mfa.pending_user(request) is None:
+        return redirect(reverse("accounts:login"))
+    form = MfaCodeForm(request.POST or None)
+    error = None
+    if request.method == "POST" and form.is_valid():
+        user, error = mfa.complete_sign_in(request, form.cleaned_data["code"])
+        if user is not None:
+            nxt = _safe_next(request, request.session.pop("mfa_next", ""))
+            if request.session.get(mfa.SESSION_REENROL):
+                return redirect(reverse("accounts:mfa_enrol"))
+            return redirect(reverse("accounts:password") if user.must_change_password else nxt)
+        if mfa.pending_user(request) is None:                       # too many tries or expired: start again from the password
+            return redirect(reverse("accounts:login"))
+    elif request.method == "POST":
+        error = services.UNIFORM_FAILURE
+    return render(request, "web/mfa_verify.html", {"form": form, "error": error})
 
 
 @allow_during_password_change
@@ -46,6 +81,52 @@ def password_view(request):
         update_session_auth_hash(request, request.user)
         return redirect("web:dashboard")
     return render(request, "web/account/password.html", {"form": form, "forced": request.user.must_change_password})
+
+
+@allow_during_password_change
+@allow_during_mfa_enrolment
+def mfa_home(request):
+    return render(request, "web/account/mfa.html", {"enrolled": mfa.has_mfa(request.user), "remaining": mfa.remaining_codes(request.user), "required": settings.MFA_REQUIRED,
+                                                   "reenrol": bool(request.session.get(mfa.SESSION_REENROL))})
+
+
+def _password_ok(request, form):
+    """Re-entering the password is part of changing the second factor; a wrong one is audited."""
+    if request.user.check_password(form.cleaned_data["password"]):
+        return True
+    audit.record("mfa.password_check_failed", actor=request.user)
+    form.add_error("password", "That password is not correct.")
+    return False
+
+
+@allow_during_password_change
+@allow_during_mfa_enrolment
+@sensitive_post_parameters("password", "code")
+@require_http_methods(["GET", "POST"])
+def mfa_enrol(request):
+    form = EnrolForm(request.POST or None)
+    if request.method == "POST" and form.is_valid() and _password_ok(request, form):
+        codes = mfa.confirm_enrolment(request, request.user, form.cleaned_data["code"])
+        if codes is not None:
+            return render(request, "web/account/mfa_codes.html", {"codes": codes, "first": True})
+        form.add_error("code", "That code did not match. Check the time on your device and try the next code.")
+    secret = mfa.pending_secret(request.user) if request.method == "POST" else None
+    if secret is None:
+        secret = mfa.begin_enrolment(request.user)
+    return render(request, "web/account/mfa_enrol.html", {"form": form, "secret": secret, "uri": totp.provisioning_uri(secret, request.user.username),
+                                                         "replacing": mfa.has_mfa(request.user)})
+
+
+@sensitive_post_parameters("password", "code")
+@require_http_methods(["GET", "POST"])
+def mfa_regenerate(request):
+    form = RegenerateForm(request.POST or None)
+    if request.method == "POST" and form.is_valid() and _password_ok(request, form):
+        codes = mfa.regenerate_codes(request.user, form.cleaned_data["code"])
+        if codes is not None:
+            return render(request, "web/account/mfa_codes.html", {"codes": codes, "first": False})
+        form.add_error("code", "That code did not match.")
+    return render(request, "web/account/mfa_regenerate.html", {"form": form, "remaining": mfa.remaining_codes(request.user)})
 
 
 def user_list(request):

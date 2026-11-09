@@ -101,6 +101,8 @@ class WriteOnceRows(Guarded):
 
     @needs_pg
     def test_truncate_is_refused_on_postgresql(self):
+        with connection.cursor() as cur:
+            cur.execute("SET CONSTRAINTS ALL IMMEDIATE")            # TRUNCATE is refused for pending deferred-constraint events otherwise, which would hide the guard
         for table in dbguards.WRITE_ONCE:
             refused(self, "TRUNCATE %s CASCADE" % table)
 

@@ -1,0 +1,16 @@
+{% extends "web/base.html" %}
+{% block title %}Two-step sign-in{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Two-step sign-in</h1>
+  {% if reenrol %}<p class="notice" role="status">You signed in with a recovery code. Set up a new authenticator now; all earlier recovery codes will stop working.</p>{% endif %}
+  {% if enrolled %}
+    <p>An authenticator is set up. Recovery codes left: <strong>{{ remaining }}</strong>.</p>
+    <p><a class="btn" href="{% url 'accounts:mfa_codes' %}">Make new recovery codes</a> <a class="btn" href="{% url 'accounts:mfa_enrol' %}">Replace the authenticator</a></p>
+    {% if remaining == 0 %}<p class="error" role="alert">You have no recovery codes left. If you lose your authenticator, an administrator must reset your account.</p>{% endif %}
+  {% else %}
+    <p>{% if required %}Two-step sign-in is required for every account.{% else %}Two-step sign-in is not set up.{% endif %}</p>
+    <p><a class="btn primary" href="{% url 'accounts:mfa_enrol' %}">Set up an authenticator</a></p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import unittest
 from unittest import mock
 
 from django.conf import settings
@@ -18,7 +19,7 @@ from .helpers import make_user, sign_in
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GOOD = {"DJANGO_SECRET_KEY": "k" * 12 + "unique-production-secret-0123456789-abcdefghijklmnop", "CLINIXMR_ALLOWED_HOSTS": "app.example.org",
         "CLINIXMR_CSRF_TRUSTED_ORIGINS": "https://app.example.org", "CLINIXMR_DB_NAME": "imedrecon", "CLINIXMR_DB_USER": "imedrecon_app", "CLINIXMR_DB_PASSWORD": "db-secret-value",
-        "CLINIXMR_DB_HOST": "db.internal", "CLINIXMR_DB_SSLMODE": "verify-full",
+        "CLINIXMR_DB_HOST": "db.internal", "CLINIXMR_DB_SSLMODE": "verify-full", "CLINIXMR_MFA_REQUIRED": "true", "CLINIXMR_FIELD_KEYS": "BwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSY",
         "CLINIXMR_STORAGE_ROOT": os.path.join(os.path.abspath(os.sep), "srv", "clinixmr-private")}
 
 
@@ -52,7 +53,11 @@ class ProductionSettingsFailClosed(SimpleTestCase):
         for label, env in (("no secret", {"DJANGO_SECRET_KEY": None}), ("short secret", {"DJANGO_SECRET_KEY": "short"}), ("insecure prefix", {"DJANGO_SECRET_KEY": "django-insecure-" + "a" * 60}),
                            ("test key", {"DJANGO_SECRET_KEY": "test-only-key-" + "a" * 60}), ("no hosts", {"CLINIXMR_ALLOWED_HOSTS": None}), ("wildcard host", {"CLINIXMR_ALLOWED_HOSTS": "*"}),
                            ("no origins", {"CLINIXMR_CSRF_TRUSTED_ORIGINS": None}), ("http origin", {"CLINIXMR_CSRF_TRUSTED_ORIGINS": "http://app.example.org"}),
-                           ("no storage root", {"CLINIXMR_STORAGE_ROOT": None}), ("relative storage root", {"CLINIXMR_STORAGE_ROOT": "private"}), ("no db name", {"CLINIXMR_DB_NAME": None}), ("no db password", {"CLINIXMR_DB_PASSWORD": None}), ("no tls to the database", {"CLINIXMR_DB_SSLMODE": "disable"})):
+                           ("no storage root", {"CLINIXMR_STORAGE_ROOT": None}), ("relative storage root", {"CLINIXMR_STORAGE_ROOT": "private"}), ("no db name", {"CLINIXMR_DB_NAME": None}), ("no db password", {"CLINIXMR_DB_PASSWORD": None}), ("no tls to the database", {"CLINIXMR_DB_SSLMODE": "disable"}),
+                           ("mfa not required", {"CLINIXMR_MFA_REQUIRED": "false"}), ("mfa unset", {"CLINIXMR_MFA_REQUIRED": None}), ("no field keys", {"CLINIXMR_FIELD_KEYS": None}),
+                           ("short field key", {"CLINIXMR_FIELD_KEYS": "c2hvcnQ"}), ("field key is not base64", {"CLINIXMR_FIELD_KEYS": "!!!not base64!!!"}),
+                           ("field key equals the secret key", {"CLINIXMR_FIELD_KEYS": "k" * 12 + "unique-production-secret-0123456789-abcdefghijklmnop"}),
+                           ("worker isolation off", {"CLINIXMR_WORKER_ISOLATION": "none"})):
             with self.subTest(label), self.assertRaises(ImproperlyConfigured):
                 load_prod(**env)
 
@@ -160,3 +165,40 @@ class PipelineBoundary(SimpleTestCase):
         info = service.pipeline_info()
         self.assertEqual(info["schema_version"], __import__("imedrecon").SCHEMA_VERSION)
         self.assertFalse(info["analysis_available"])
+
+
+class SecretsFromFiles(SimpleTestCase):
+    def tearDown(self):
+        for name in ("clinixmr.settings.prod", "clinixmr.settings.base"):
+            sys.modules.pop(name, None)
+
+    def write(self, text, mode=0o600):
+        d = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, d, True)
+        path = os.path.join(d, "secret")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.chmod(path, mode)
+        return path
+
+    def test_secrets_can_come_from_files_instead_of_the_environment(self):
+        s = load_prod(DJANGO_SECRET_KEY=None, DJANGO_SECRET_KEY_FILE=self.write(GOOD["DJANGO_SECRET_KEY"] + "\n"),
+                      CLINIXMR_DB_PASSWORD=None, CLINIXMR_DB_PASSWORD_FILE=self.write("pw-from-file"))
+        self.assertEqual(s.SECRET_KEY, GOOD["DJANGO_SECRET_KEY"])
+        self.assertEqual(s.DATABASES["default"]["PASSWORD"], "pw-from-file")
+
+    def test_both_forms_at_once_an_empty_or_missing_file_or_a_directory_are_refused(self):
+        for label, env in (("both", {"DJANGO_SECRET_KEY_FILE": self.write("x" * 60)}), ("empty", {"DJANGO_SECRET_KEY": None, "DJANGO_SECRET_KEY_FILE": self.write("  \n")}),
+                           ("missing", {"DJANGO_SECRET_KEY": None, "DJANGO_SECRET_KEY_FILE": os.path.join(tempfile.gettempdir(), "no-such-secret-file")}),
+                           ("directory", {"DJANGO_SECRET_KEY": None, "DJANGO_SECRET_KEY_FILE": tempfile.gettempdir()})):
+            with self.subTest(label), self.assertRaises(ImproperlyConfigured):
+                load_prod(**env)
+
+    @unittest.skipIf(os.name == "nt", "file modes are POSIX")
+    def test_a_secret_file_readable_by_others_is_refused(self):
+        with self.assertRaises(ImproperlyConfigured):
+            load_prod(DJANGO_SECRET_KEY=None, DJANGO_SECRET_KEY_FILE=self.write(GOOD["DJANGO_SECRET_KEY"], 0o644))
+
+    def test_a_secret_file_value_is_still_validated(self):
+        with self.assertRaises(ImproperlyConfigured):
+            load_prod(DJANGO_SECRET_KEY=None, DJANGO_SECRET_KEY_FILE=self.write("short"))

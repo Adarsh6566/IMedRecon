@@ -15,6 +15,20 @@ from .base import PRIVATE_STORAGE_ROOT  # noqa: E402
 import os as _os  # noqa: E402
 if not _os.environ.get("CLINIXMR_STORAGE_ROOT") or not _os.path.isabs(PRIVATE_STORAGE_ROOT):
     raise ImproperlyConfigured("CLINIXMR_STORAGE_ROOT must be an absolute path to a private directory outside the code tree")
+if not MFA_REQUIRED:  # noqa: F821
+    raise ImproperlyConfigured("CLINIXMR_MFA_REQUIRED must be true in production (TOTP is mandatory for every account)")
+ALLOW_DERIVED_FIELD_KEY = False
+if not FIELD_ENCRYPTION_KEYS:  # noqa: F821
+    raise ImproperlyConfigured("CLINIXMR_FIELD_KEYS is required in production (keys that encrypt TOTP secrets at rest)")
+import base64 as _b64  # noqa: E402
+for _k in FIELD_ENCRYPTION_KEYS:  # noqa: F821
+    try:
+        if len(_b64.urlsafe_b64decode(_k + "=" * (-len(_k) % 4))) < 32:
+            raise ValueError
+    except Exception:
+        raise ImproperlyConfigured("each CLINIXMR_FIELD_KEYS entry must be urlsafe base64 of at least 32 bytes")
+if SECRET_KEY in FIELD_ENCRYPTION_KEYS:  # noqa: F821
+    raise ImproperlyConfigured("CLINIXMR_FIELD_KEYS must differ from DJANGO_SECRET_KEY")
 if WORKER_ISOLATION != "process":  # noqa: F821
     raise ImproperlyConfigured("CLINIXMR_WORKER_ISOLATION must be 'process' in production")
 DATABASES = {"default": postgres_from_env()}

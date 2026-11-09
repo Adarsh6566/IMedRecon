@@ -11,6 +11,20 @@ class LoginForm(forms.Form):
     password = forms.CharField(max_length=256, strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}))
 
 
+class MfaCodeForm(forms.Form):
+    code = forms.CharField(max_length=40, strip=True, label="Authenticator code or recovery code", widget=forms.TextInput(attrs={"autocomplete": "one-time-code", "autofocus": True}))
+
+
+class EnrolForm(forms.Form):
+    password = forms.CharField(max_length=256, strip=False, label="Your password", widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}))
+    code = forms.CharField(max_length=12, strip=True, label="Code from the authenticator", widget=forms.TextInput(attrs={"autocomplete": "one-time-code", "inputmode": "numeric"}))
+
+
+class RegenerateForm(forms.Form):
+    password = forms.CharField(max_length=256, strip=False, label="Your password", widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}))
+    code = forms.CharField(max_length=12, strip=True, label="Current authenticator code", widget=forms.TextInput(attrs={"autocomplete": "one-time-code", "inputmode": "numeric"}))
+
+
 class UserCreateForm(forms.Form):
     username = forms.CharField(max_length=64, help_text="3-64 characters: lower-case letters, digits, . _ -")
     display_name = forms.CharField(max_length=80)

@@ -1,6 +1,6 @@
 # Document processing workflow (first end-to-end slice)
 
-Status: **works on localhost with SQLite; not sandboxed; not deployment-ready.** Synthetic or de-identified data only.
+Status: **works on localhost; partly isolated (see P3_SECURITY.md); not deployment-ready.** Synthetic or de-identified data only.
 
 ## What happens
 
@@ -88,7 +88,7 @@ Not verified or not built:
 
 * **Audio with a real speech engine**: faster-whisper is not installed in the web/worker environment here. Audio is verified with the package's static transcriber (a test double) and the "engine unavailable" status with the real adapter check; no real speech was recognised in this slice.
 * **Scanned PDFs** (the Ghostscript -> OCR fallback) and handwriting, other languages, multi-page layouts: not tested.
-* **Not a sandbox.** The worker runs with the application's privileges and no network/CPU/memory/time restrictions beyond each reader's own timeout. The restricted worker image of the architecture (A.7, F.6) is a later milestone; uploaded files are decoded by the worker only, but the worker is not isolated.
+* **Isolation is partial.** Since Day 3 the reader of each file runs in a restricted child process (see `P3_SECURITY.md`: scrubbed environment, limits, process-tree kill; network and file-read isolation are NOT enforced on Windows and need an operating-system sandbox).
 * **PostgreSQL**: the queue's `SKIP LOCKED` claim, the partial unique indexes and everything else here have only run on SQLite. Hosted CI has not run.
 * The immutability of machine results is enforced in Python only (no database triggers); `Document.encounter` belonging to the same case is enforced in the service, not by a composite foreign key.
 * No retry button, no job/queue administration page, no re-analysis trigger other than uploading, no deletion of documents, no human review, no export.
