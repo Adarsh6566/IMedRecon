@@ -12,6 +12,7 @@ from django.test import TestCase
 from clinixmr.accounts.models import Role, User
 from clinixmr.audit import services as audit
 from clinixmr.audit.models import AuditError, AuditEvent
+from clinixmr.dbguards import guards_suspended
 from clinixmr.cases import services
 from clinixmr.cases.models import Case, CaseAccess
 
@@ -93,13 +94,13 @@ class AuditTrail(TestCase):
 
     def test_tampering_is_detected(self):
         ev = AuditEvent.objects.order_by("seq").first()
-        with connection.cursor() as cur:
+        with guards_suspended(), connection.cursor() as cur:                    # the database refuses this (see test_security_db); the chain must still notice if it were done
             cur.execute("UPDATE audit_auditevent SET payload = %s WHERE seq = %s", [json.dumps({"forged": True}), ev.seq])
         self.assertFalse(audit.verify_chain())
 
     def test_deleting_an_event_is_detected(self):
         first = AuditEvent.objects.order_by("seq").first()
-        with connection.cursor() as cur:
+        with guards_suspended(), connection.cursor() as cur:
             cur.execute("DELETE FROM audit_auditevent WHERE seq = %s", [first.seq])
         self.assertFalse(audit.verify_chain())
 

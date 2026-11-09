@@ -10,8 +10,17 @@ from django.test import TestCase, TransactionTestCase
 from clinixmr.accounts.models import Role
 from clinixmr.audit import services as audit
 from clinixmr.audit.models import AuditEvent
+from clinixmr.dbguards import guards_suspended
 
 from .helpers import make_case, make_user
+
+class PurgeableTransactionTestCase(TransactionTestCase):
+    """A TransactionTestCase empties every table between tests with TRUNCATE, which the write-once guards refuse by design. The guards are suspended for that clean-up only."""
+
+    def _fixture_teardown(self):
+        with guards_suspended():
+            super()._fixture_teardown()
+
 
 ON_POSTGRES = connection.vendor == "postgresql"
 needs_pg = unittest.skipUnless(ON_POSTGRES, "PostgreSQL only")
@@ -73,7 +82,7 @@ class SchemaOnPostgres(TestCase):
 
 
 @needs_pg
-class AuditWritersOnPostgres(TransactionTestCase):
+class AuditWritersOnPostgres(PurgeableTransactionTestCase):
     """Concurrent writers must produce one unbroken chain: no fork, no duplicate prev_hash, no gap."""
 
     def test_the_advisory_lock_is_taken_inside_the_writing_transaction(self):
@@ -145,7 +154,7 @@ class AuditWritersOnPostgres(TransactionTestCase):
 
 
 @needs_pg
-class QueueClaimsOnPostgres(TransactionTestCase):
+class QueueClaimsOnPostgres(PurgeableTransactionTestCase):
     """Concurrent workers must never hold the same job. Not run yet: first execution is the CI postgres job."""
 
     def test_concurrent_claims_are_disjoint_and_complete(self):
@@ -201,7 +210,7 @@ class QueueSchemaOnPostgres(TestCase):
 
 
 @needs_pg
-class ConcurrentWorkersOnPostgres(TransactionTestCase):
+class ConcurrentWorkersOnPostgres(PurgeableTransactionTestCase):
     """Real parallel workers on real row locks. Not run yet: first execution is the CI postgres job."""
 
     def setUp(self):

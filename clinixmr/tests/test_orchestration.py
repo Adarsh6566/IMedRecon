@@ -11,6 +11,7 @@ from unittest import mock
 
 from clinixmr.audit.models import AuditEvent
 from clinixmr.cases import services as case_services
+from clinixmr.dbguards import guards_suspended
 from clinixmr.clinical.testing import AdapterError, FakeEngines, sha_of
 from clinixmr.documents.models import Document
 from clinixmr.processing import jobs, runner
@@ -176,7 +177,8 @@ class PartialFailureAndRetry(Three):
         d1 = self.upload("a.png", fixture("rx_e1.png"), "E1", "2025-01-06")
         d2 = self.upload("b.png", fixture("rx_e2.png"), "E2", "2025-04-07")
         d3 = self.upload("c.pdf", fixture("rx_e3.pdf"), "E3", "2025-07-14")
-        Document.objects.filter(pk=d1.pk).update(file_type="gif")
+        with guards_suspended():
+            Document.objects.filter(pk=d1.pk).update(file_type="gif")
         self.storage.delete(d2.storage_key)
         with open(self.storage.path_for(d3.storage_key), "ab") as fh:
             fh.write(b"tampered")
@@ -216,7 +218,8 @@ class PartialFailureAndRetry(Three):
     def test_retry_all_skips_what_cannot_be_retried(self):
         a = self.upload("a.png", fixture("rx_e1.png"), "E1", "2025-01-06")
         b = self.upload("b.png", fixture("rx_e2.png"), "E2", "2025-04-07")
-        Document.objects.filter(pk=a.pk).update(file_type="gif")
+        with guards_suspended():
+            Document.objects.filter(pk=a.pk).update(file_type="gif")
         self.work(self.failing_engines(sha_of(fixture("rx_e2.png")), AdapterError("x")))
         made = jobs.retry_all(self.case, self.coord)
         self.assertEqual([j.document_id for j in made], [b.pk])

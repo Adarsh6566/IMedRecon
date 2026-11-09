@@ -17,6 +17,7 @@ from django.urls import reverse
 
 from clinixmr.accounts.models import Role
 from clinixmr.audit.models import AuditEvent
+from clinixmr.dbguards import guards_suspended
 from clinixmr.cases import services as case_services
 from clinixmr.clinical import worker
 from clinixmr.clinical.testing import FakeEngines, RaisesAdapterError, real_readers_problem, sha_of, speech_engine_available
@@ -303,7 +304,8 @@ class ImmutabilityAndRuns(Base):
 class NotRead(Base):
     def test_an_unsupported_format_gets_an_explicit_status_and_no_results(self):
         d = self.upload("rx1.png", fixture("rx_e1.png"), "E1", "2025-01-06")
-        Document.objects.filter(pk=d.pk).update(file_type="gif")                            # a type that has no reading route
+        with guards_suspended():
+            Document.objects.filter(pk=d.pk).update(file_type="gif")                        # a type that has no reading route
         fake = engines_for_fixtures()
         self.work(fake)
         d.refresh_from_db()
@@ -373,7 +375,8 @@ class NotRead(Base):
     def test_a_partial_case_is_analysed_and_says_which_files_were_not_read(self):
         good = self.upload("rx1.png", fixture("rx_e1.png"), "E1", "2025-01-06")
         bad = self.upload("rx2.png", fixture("rx_e2.png"), "E2", "2025-04-07")
-        Document.objects.filter(pk=bad.pk).update(file_type="gif")
+        with guards_suspended():                                                       # the stored type is immutable in normal operation: simulate a type with no reader
+            Document.objects.filter(pk=bad.pk).update(file_type="gif")
         self.work(engines_for_fixtures())
         run = AnalysisRun.objects.get()
         self.assertEqual(set(run.snapshot["documents"]), {str(good.pk)})
