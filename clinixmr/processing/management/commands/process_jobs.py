@@ -4,7 +4,8 @@
     python manage.py process_jobs --once     # drain the queue and exit
 
 It claims jobs from the database, opens uploaded files (the only place decoders run), and writes immutable machine results. Several workers can run at once.
-This is NOT a sandbox: it runs with the application's privileges; the restricted worker image of architecture A.7 / F.6 is a later milestone.
+Uploaded files are opened by a restricted child process (clinixmr.clinical.sandbox: scrubbed environment, scratch directory, time/memory/process limits, on Linux a network
+namespace where available). The worker itself still has the database credentials; it must run inside an operating-system sandbox/container for network and file isolation.
 """
 import os
 import socket
@@ -23,9 +24,17 @@ class Command(BaseCommand):
         parser.add_argument("--whisper-model", default="small")
 
     def handle(self, *args, once, poll, max_jobs, whisper_model, **options):
-        from clinixmr.clinical.worker import Engines          # imported here: only the worker process loads the intelligence readers
+        from django.conf import settings
+        from django.core.exceptions import ImproperlyConfigured
         from clinixmr.processing import runner
-        engines = Engines(whisper_model)
+        if settings.WORKER_ISOLATION == "process":
+            from clinixmr.clinical.isolated import IsolatedEngines     # imported here: only the worker process loads the intelligence readers
+            engines = IsolatedEngines(whisper_model)                   # every uploaded file is opened by a restricted child process, not by this one
+        elif settings.WORKER_ISOLATION == "none":
+            from clinixmr.clinical.worker import Engines
+            engines = Engines(whisper_model)                           # development only: readers run inside the worker (settings.prod refuses this)
+        else:
+            raise ImproperlyConfigured("CLINIXMR_WORKER_ISOLATION must be 'process' or 'none'")
         worker_id = "%s-%d" % (socket.gethostname()[:40], os.getpid())
         total = 0
         while True:

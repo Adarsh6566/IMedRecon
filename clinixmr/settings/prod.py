@@ -15,6 +15,8 @@ from .base import PRIVATE_STORAGE_ROOT  # noqa: E402
 import os as _os  # noqa: E402
 if not _os.environ.get("CLINIXMR_STORAGE_ROOT") or not _os.path.isabs(PRIVATE_STORAGE_ROOT):
     raise ImproperlyConfigured("CLINIXMR_STORAGE_ROOT must be an absolute path to a private directory outside the code tree")
+if WORKER_ISOLATION != "process":  # noqa: F821
+    raise ImproperlyConfigured("CLINIXMR_WORKER_ISOLATION must be 'process' in production")
 DATABASES = {"default": postgres_from_env()}
 if DATABASES["default"]["OPTIONS"]["sslmode"] not in ("require", "verify-ca", "verify-full"):
     raise ImproperlyConfigured("CLINIXMR_DB_SSLMODE must be require, verify-ca or verify-full")

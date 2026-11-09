@@ -124,6 +124,8 @@ MAX_FORM_REQUEST_BYTES = 1 << 20                  # any POST that is not an uplo
 MAX_UPLOAD_REQUEST_BYTES = (100 << 20) + (1 << 20)  # largest permitted file plus multipart overhead (per-type caps are in clinixmr.documents.validation)
 DOCUMENT_QUOTA_BYTES_PER_CASE = 2 << 30
 DOCUMENT_MAX_FILES_PER_CASE = 500
+# the reader of an uploaded file runs in a restricted child process ("process"); "none" reads in the worker itself and is refused in production (settings.prod)
+WORKER_ISOLATION = env("CLINIXMR_WORKER_ISOLATION", "process")
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 

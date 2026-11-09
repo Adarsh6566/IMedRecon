@@ -54,7 +54,7 @@ def _sha256(handle):
     return h.hexdigest()
 
 
-def _settle(job, doc, state, detail, outcome, ok, error_class="", dump=None):
+def _settle(job, doc, state, detail, outcome, ok, error_class="", dump=None, sandbox=""):
     """Record the end of a recognise job: artefact (if any), document state and job outcome, atomically, and only if this worker still holds the claim."""
     with transaction.atomic():
         jobs.lock_case(job.case_id)
@@ -67,9 +67,9 @@ def _settle(job, doc, state, detail, outcome, ok, error_class="", dump=None):
         jobs.set_document_state_if(doc.pk, WAITING, state, detail)
         jobs.finish(job, ok=ok, outcome=outcome, error_class=error_class)
         if state == Document.State.RECOGNISED:
-            audit.record("document.recognised", case=job.case_id, document=str(doc.pk), engine=(dump or {}).get("engine", "stored"), units=len((dump or {}).get("units", [])))
+            audit.record("document.recognised", case=job.case_id, document=str(doc.pk), engine=(dump or {}).get("engine", "stored"), units=len((dump or {}).get("units", [])), isolation=sandbox or "none")
         else:
-            audit.record("document.not_recognised", case=job.case_id, document=str(doc.pk), reason=outcome, state=state)
+            audit.record("document.not_recognised", case=job.case_id, document=str(doc.pk), reason=outcome, state=state, isolation=sandbox or "none")
         jobs.enqueue_analyse(job.case_id)         # in the same transaction as the result: a file is never read without an analysis being queued, whatever happens next
     return job
 
@@ -98,18 +98,22 @@ def _recognise(job, engines):
                 return _settle(job, doc, Document.State.FAILED, "integrity_mismatch", "integrity_mismatch", False)
     except (StorageError, FileNotFoundError):
         return _settle(job, doc, Document.State.FAILED, "file_missing", "file_missing", False)
+    isolation = getattr(engines, "mode", "none")
     try:
         with storage.stage(doc.storage_key, route[1]) as staged:
-            source = worker.recognise(engines, staged, doc.file_type, worker.provisional_source_id(doc.pk))
+            sid = worker.provisional_source_id(doc.pk)
+            if hasattr(engines, "isolated_read"):      # the reader runs in a restricted child process; this process only receives its JSON answer
+                dump = engines.isolated_read(staged, doc.file_type, sid)
+            else:
+                dump = artifacts.dump_source(worker.recognise(engines, staged, doc.file_type, sid))
     except worker.Unsupported:
-        return _settle(job, doc, Document.State.UNSUPPORTED, "unsupported_format", "unsupported_format", False)
+        return _settle(job, doc, Document.State.UNSUPPORTED, "unsupported_format", "unsupported_format", False, sandbox=isolation)
     except worker.EngineUnavailable as exc:
-        return _settle(job, doc, Document.State.ENGINE_UNAVAILABLE, exc.code, exc.code, False)
+        return _settle(job, doc, Document.State.ENGINE_UNAVAILABLE, exc.code, exc.code, False, sandbox=isolation)
     except worker.RecognitionFailed as exc:
-        log.info("recognition failed document=%s code=%s", doc.pk, exc.code)
-        return _settle(job, doc, Document.State.FAILED, exc.code, exc.code, False, "RecognitionFailed")
-    dump = artifacts.dump_source(source)
-    return _settle(job, doc, Document.State.RECOGNISED, "" if dump["units"] else "no_text_found", "recognised", True, dump=dump)
+        log.info("recognition failed document=%s code=%s %s", doc.pk, exc.code, exc.detail if exc.detail.startswith("sandbox_") else "")
+        return _settle(job, doc, Document.State.FAILED, exc.code, exc.code, False, "RecognitionFailed", sandbox=isolation + (":" + exc.detail if exc.detail.startswith("sandbox_") else ""))
+    return _settle(job, doc, Document.State.RECOGNISED, "" if dump["units"] else "no_text_found", "recognised", True, dump=dump, sandbox=isolation)
 
 
 def _patient_id(case_id):
