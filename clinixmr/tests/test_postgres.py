@@ -183,3 +183,130 @@ class QueueClaimsOnPostgres(TransactionTestCase):
         self.assertEqual(len(got), 12)
         self.assertEqual(len(set(got)), 12, "a job was claimed by two workers")
         self.assertEqual(Job.objects.filter(state="running").count(), 12)
+
+
+@needs_pg
+class QueueSchemaOnPostgres(TestCase):
+    def test_partial_unique_indexes_exist_with_their_predicates(self):
+        for name, needle in (("job_one_active_recognise_per_document", "queued"), ("job_one_queued_analyse_per_case", "analyse")):
+            row = one("SELECT indexdef FROM pg_indexes WHERE indexname = %s", [name])
+            self.assertIsNotNone(row, name)
+            self.assertIn("unique", row[0].lower())
+            self.assertIn("where", row[0].lower())
+            self.assertIn(needle, row[0].lower())
+
+    def test_write_once_tables_and_run_uniques_exist(self):
+        for name in ("run_number_unique_per_case", "run_inputs_unique_per_case", "finding_key_unique_per_run", "artifact_unique_per_document_engine_config"):
+            self.assertIsNotNone(one("SELECT 1 FROM pg_indexes WHERE indexname = %s", [name]), name)
+
+
+@needs_pg
+class ConcurrentWorkersOnPostgres(TransactionTestCase):
+    """Real parallel workers on real row locks. Not run yet: first execution is the CI postgres job."""
+
+    def setUp(self):
+        import shutil
+        import tempfile
+        from django.test import override_settings
+        self.root = tempfile.mkdtemp(prefix="clinixmr-pg-")
+        self.addCleanup(shutil.rmtree, self.root, True)
+        ov = override_settings(PRIVATE_STORAGE_ROOT=self.root, FILE_UPLOAD_TEMP_DIR=self.root + "/incoming")
+        ov.enable()
+        self.addCleanup(ov.disable)
+        from clinixmr.documents.storage import get_storage
+        get_storage()
+
+    def make_documents(self, n):
+        import datetime
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from clinixmr.cases import services as case_services
+        from clinixmr.clinical.testing import FakeEngines, sha_of
+        from clinixmr.documents import services as doc_services
+        coord = make_user("pgw", Role.COORDINATOR)
+        case = make_case(coord, "PG-WORKERS")
+        lines = [["Tab. Metformin 500 mg BD", "Tab. Amlodipine 5 mg OD"], ["Tab. Metformin 1000 mg BD", "STOP Tab. Amlodipine 5 mg"], ["Cap. Omeprazole 20 mg OD"]]
+        texts, encounters = {}, [case_services.create_encounter(coord, case, "E%d" % k, datetime.date(2025, 1 + k, 1)) for k in range(1, 4)]
+        base = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00"
+        for i in range(n):
+            data = base + bytes([i + 1]) * (i + 1)
+            texts[sha_of(data)] = lines[i % 3]
+            doc_services.store_upload(coord, case, SimpleUploadedFile("f%d.png" % i, data), encounter=encounters[i % 3])
+        return case, FakeEngines(documents=texts)
+
+    def run_workers(self, engines, n_workers):
+        from clinixmr.processing import runner
+        errors = []
+
+        def work(k):
+            try:
+                runner.work("pg-w%d" % k, engines)
+            except Exception as exc:                       # noqa: BLE001
+                errors.append(repr(exc))
+            finally:
+                connections.close_all()
+
+        threads = [threading.Thread(target=work, args=(k,)) for k in range(n_workers)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(300)
+        return errors
+
+    def test_parallel_workers_make_one_complete_run_per_distinct_input_set_and_strand_nothing(self):
+        from clinixmr.documents.models import Document
+        from clinixmr.processing import runner
+        from clinixmr.processing.models import AnalysisRun, Job, RecognitionArtifact
+        case, engines = self.make_documents(9)
+        errors = self.run_workers(engines, 4)
+        runner.work("pg-final", engines)                       # anything a worker left behind when the queue looked empty
+        self.assertEqual(errors, [])
+        self.assertFalse(Job.objects.filter(state__in=["queued", "running"]).exists())
+        self.assertEqual(Document.objects.filter(case=case, state="recognised").count(), 9)
+        self.assertEqual(RecognitionArtifact.objects.count(), 9)                                   # one artefact per file
+        runs = list(AnalysisRun.objects.filter(case=case).order_by("number"))
+        self.assertEqual([r.number for r in runs], list(range(1, len(runs) + 1)))
+        self.assertEqual(len({r.inputs_hash for r in runs}), len(runs), "two runs were made from the same inputs")
+        self.assertEqual(len(runs[-1].snapshot["documents"]), 9, "the latest run does not include every file")
+        for earlier in runs[:-1]:
+            self.assertTrue(set(earlier.snapshot["documents"]) < set(runs[-1].snapshot["documents"]))   # earlier runs are older, smaller input sets, never a rival "latest"
+
+    def test_a_reclaim_waits_for_a_settling_worker_and_then_changes_nothing(self):
+        import datetime
+        from django.db import transaction
+        from django.utils import timezone
+        from clinixmr.processing import jobs
+        from clinixmr.processing.models import Job
+        case, engines = self.make_documents(1)
+        job = jobs.claim_next("slow")
+        Job.objects.filter(pk=job.pk).update(lease_until=timezone.now() - datetime.timedelta(seconds=1))      # its lease is over, but it is about to settle
+        holding, release, result = threading.Event(), threading.Event(), {}
+
+        def settle():
+            try:
+                with transaction.atomic():
+                    jobs.lock_case(case.pk)
+                    assert jobs.owns(job)
+                    holding.set()
+                    release.wait(30)
+                    jobs.finish(job, ok=True, outcome="recognised")
+            finally:
+                connections.close_all()
+
+        def reclaim():
+            try:
+                holding.wait(30)
+                result["n"] = jobs.reclaim_expired()
+            finally:
+                connections.close_all()
+
+        t1, t2 = threading.Thread(target=settle), threading.Thread(target=reclaim)
+        t1.start()
+        t2.start()
+        holding.wait(30)
+        t2.join(1.5)
+        self.assertTrue(t2.is_alive(), "the reclaim did not wait for the worker that was settling")      # blocked on the case row lock
+        release.set()
+        t1.join(30)
+        t2.join(30)
+        self.assertEqual(result["n"], 0)                                                              # it found nothing left to reclaim
+        self.assertEqual(Job.objects.get(pk=job.pk).outcome, "recognised")

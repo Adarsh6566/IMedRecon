@@ -10,6 +10,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from clinixmr.audit import services as audit
+from clinixmr.cases.models import Case
 from clinixmr.documents.models import Document
 
 from .models import Job
@@ -63,6 +64,12 @@ def enqueue_analyse(case_id, requested_by=None):
             return Job.objects.create(kind=Job.Kind.ANALYSE, case_id=case_id, requested_by=requested_by)
     except IntegrityError:                         # an analysis is already waiting for this case and will see everything recognised by the time it runs
         return Job.objects.filter(kind=Job.Kind.ANALYSE, case_id=case_id, state="queued").first()
+
+
+def lock_case(case_id):
+    """Serialise the decisions that must not interleave for one case: a file finishing (and queueing the analysis), and an analysis deciding whether the case is settled or committing a
+    run. A row lock on the case on PostgreSQL (a no-op on SQLite, which serialises writers anyway). Call inside a transaction."""
+    Case.objects.select_for_update().get(pk=case_id)
 
 
 def case_unsettled(case_id):
@@ -129,6 +136,7 @@ def reclaim_expired(now=None):
     n = 0
     for job in Job.objects.filter(state="running", lease_until__lt=now):
         with transaction.atomic():
+            lock_case(job.case_id)                      # lock order everywhere: the case row first, then job rows (no deadlock between a reclaim and a settling worker)
             if job.attempts >= job.max_attempts:
                 moved = Job.objects.filter(pk=job.pk, state="running", locked_by=job.locked_by, attempts=job.attempts).update(
                     state="failed", outcome="lease_expired", error_class="LeaseExpired", finished_at=now, lease_until=None)
@@ -136,6 +144,14 @@ def reclaim_expired(now=None):
                     set_document_state_if(job.document_id, [Document.State.RECOGNISING, Document.State.QUEUED], Document.State.FAILED, "worker_lost")
                 if moved:
                     audit.record("job.failed", case=job.case_id, job=str(job.pk), kind=job.kind, reason="lease_expired")
+                    if job.kind == Job.Kind.RECOGNISE:
+                        enqueue_analyse(job.case_id)               # an analysis that deferred because of this file must not be the last word
+            elif job.kind == Job.Kind.ANALYSE and Job.objects.filter(kind=Job.Kind.ANALYSE, case_id=job.case_id, state="queued").exists():
+                # another analysis is already waiting for this case (only one may be queued): this abandoned one is redundant, and requeueing it would break that rule
+                moved = Job.objects.filter(pk=job.pk, state="running", locked_by=job.locked_by, attempts=job.attempts).update(
+                    state="succeeded", outcome="superseded", finished_at=now, lease_until=None)
+                if moved:
+                    audit.record("job.superseded", case=job.case_id, job=str(job.pk), kind=job.kind, reason="lease_expired")
             else:
                 moved = Job.objects.filter(pk=job.pk, state="running", locked_by=job.locked_by, attempts=job.attempts).update(state="queued", locked_by="", lease_until=None)
                 if moved and job.document_id:
