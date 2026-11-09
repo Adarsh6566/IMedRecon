@@ -27,8 +27,11 @@ def _reject(user, case, exc):
     return exc
 
 
-def store_upload(user, case, uploaded):
-    """`uploaded` is a Django UploadedFile. Returns the new Document or raises UploadRejected."""
+def store_upload(user, case, uploaded, encounter=None, new_encounter=None):
+    """`uploaded` is a Django UploadedFile. `encounter` is an existing Encounter of this case, or `new_encounter` = (label, date) is created together with the document (and only if the
+    upload is accepted). Returns the new Document or raises UploadRejected. A document with an encounter is queued for reading by the worker; nothing is decoded here."""
+    if encounter is not None and encounter.case_id != case.pk:
+        raise _reject(user, case, V.UploadRejected("bad_encounter", "That encounter belongs to another case.", 400))
     if case.status != "open":
         raise _reject(user, case, V.UploadRejected("case_archived", "This case is archived; reopen it before uploading.", 409))
     storage = get_storage()
@@ -65,9 +68,14 @@ def store_upload(user, case, uploaded):
         committed = True
         try:
             with transaction.atomic():
-                doc = Document.objects.create(case=case, kind=V.KIND[ftype], file_type=ftype, media_type=V.MEDIA_TYPE[ftype], original_name=display, size=size, sha256=sha,
+                if new_encounter is not None:
+                    from clinixmr.cases import services as case_services
+                    encounter = case_services.create_encounter(user, case, new_encounter[0], new_encounter[1])
+                doc = Document.objects.create(case=case, encounter=encounter, kind=V.KIND[ftype], file_type=ftype, media_type=V.MEDIA_TYPE[ftype], original_name=display, size=size, sha256=sha,
                                               declared_media_type=(getattr(uploaded, "content_type", "") or "")[:100], storage_key=key, uploaded_by=user)
                 audit.record("document.uploaded", actor=user, case=case, document=str(doc.pk), size=size, file_type=ftype)
+                from clinixmr.processing import jobs
+                jobs.enqueue_recognise(doc, requested_by=user)
         except IntegrityError:
             storage.delete(key)
             raise V.UploadRejected("duplicate", "This exact file is already in the case.", 409)

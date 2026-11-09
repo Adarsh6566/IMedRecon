@@ -46,6 +46,7 @@ INSTALLED_APPS = [                       # no admin site, no messages framework,
     "clinixmr.accounts",
     "clinixmr.cases",
     "clinixmr.documents",
+    "clinixmr.processing",
     "clinixmr.clinical",
     "clinixmr.web",
 ]

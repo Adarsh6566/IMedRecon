@@ -51,3 +51,21 @@ class CaseAccess(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["case", "user"], name="case_access_unique")]
         indexes = [models.Index(fields=["user", "case"])]
+
+
+class Encounter(models.Model):
+    """A visit or episode of a case. Documents belong to an encounter; the order of encounters (by date, then label) is the order the timeline and reconciliation see."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    case = models.ForeignKey(Case, on_delete=models.PROTECT, related_name="encounters")
+    label = models.CharField(max_length=40, help_text="A short label such as E1 or Visit-2025-01. No patient identifiers.")
+    date = models.DateField()
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["date", "label"]
+        constraints = [models.UniqueConstraint(fields=["case", "label"], name="encounter_label_unique_per_case")]
+        indexes = [models.Index(fields=["case", "date"])]
+
+    def __str__(self):
+        return "%s (%s)" % (self.label, self.date)

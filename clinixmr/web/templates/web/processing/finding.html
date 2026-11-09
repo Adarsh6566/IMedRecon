@@ -1,0 +1,53 @@
+{% extends "web/base.html" %}
+{% block title %}{{ f.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ f.title }}</h1><a class="btn" href="{% url 'processing:findings' case_id=case.pk %}">All findings</a></div>
+<p class="notice" role="note">Machine-generated, unreviewed (run {{ run.number }}). Human review is separate and is not available yet.</p>
+<section class="card">
+  <h2>{{ group_title }}</h2>
+  <p>{{ p.summary }}</p>
+  {% if p.warnings %}<p class="error" role="alert">Warning: {% for w in p.warnings %}{{ w }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  <dl>
+    <dt>Outcome</dt><dd>{{ p.machine.outcome }}{% if p.machine.reason %} ({{ p.machine.reason }}){% endif %}</dd>
+    {% if p.machine.weak %}<dt>Evidence quality</dt><dd>weak: at least one source is degraded or unconfirmed</dd>{% endif %}
+    <dt>Encounter</dt><dd>{{ p.encounter|default:"-" }}</dd>
+    <dt>Field</dt><dd>{{ p.field|default:"-" }}</dd>
+  </dl>
+  {% if p.machine.values %}
+  <table class="table">
+    <thead><tr><th scope="col">Value</th><th scope="col">Source</th><th scope="col">Role</th><th scope="col">Evidence</th></tr></thead>
+    <tbody>{% for v in p.machine.values %}<tr><th scope="row">{{ v.value }}</th><td>{{ v.source }}</td><td>{{ v.role }}</td><td>{{ v.evidence_state }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+  {% if p.machine.earlier %}<p>Earlier: <strong>{{ p.machine.earlier|join:", " }}</strong> &rarr; later: <strong>{{ p.machine.later|join:", " }}</strong></p>{% endif %}
+  {% if p.candidates %}<p class="help">Values seen: {{ p.candidates|join:", " }}. No value is chosen by the system.</p>{% endif %}
+</section>
+<h2>Supporting evidence</h2>
+{% for c in cards %}
+<section class="card evidence">
+  <h3>{{ c.document_name }} <span class="badge">{{ c.ev.role }}</span></h3>
+  <dl>
+    <dt>Encounter</dt><dd>{{ c.encounter|default:"-" }}</dd>
+    <dt>Where</dt><dd>{{ c.ev.location|default:"not located" }}</dd>
+    <dt>Read by</dt><dd>{{ c.engine|default:"-" }}{% if c.engine_version %} {{ c.engine_version }}{% endif %}</dd>
+    <dt>Field</dt><dd>{{ c.ev.field|default:"identity" }}: {{ c.ev.value|default:"-" }}</dd>
+    <dt>Evidence state</dt><dd>{{ c.ev.evidence_state|default:"-" }}</dd>
+    <dt>Confidence</dt><dd>{% if c.ev.confidence is not None %}{{ c.ev.confidence|floatformat:2 }}{% else %}none reported by the reader{% endif %}</dd>
+    {% if c.ev.flags %}<dt>Flags</dt><dd>{{ c.ev.flags|join:", " }}</dd>{% endif %}
+  </dl>
+  <p class="recognised"><span class="mute">Recognised text:</span> {{ c.before }}{% if c.hit %}<mark>{{ c.hit }}</mark>{% endif %}{{ c.after }}</p>
+  {% if can_download and c.document_id %}<p><a class="btn" href="{% url 'documents:download' case_id=case.pk document_id=c.document_id %}">Download the original</a></p>{% endif %}
+</section>
+{% empty %}<p class="mute">No evidence items are attached to this finding.</p>{% endfor %}
+<section class="card">
+  <h2>Provenance</h2>
+  <dl>
+    <dt>Analysis run</dt><dd>{{ run.number }}, {{ run.created_at|date:"Y-m-d H:i" }} UTC</dd>
+    <dt>Finding key</dt><dd class="mono">{{ f.key }}</dd>
+    <dt>Machine-result fingerprint</dt><dd class="mono">{{ f.fingerprint }}</dd>
+    <dt>Inputs hash</dt><dd class="mono">{{ run.inputs_hash }}</dd>
+    <dt>Pipeline</dt><dd>contract {{ pipeline.schema }}, ingestion {{ pipeline.ingest }}, reconciliation {{ pipeline.reconcile }}, lexicon {{ pipeline.lexicon }}</dd>
+  </dl>
+  <p class="help">The key says which question this answers; the fingerprint says what the machine answered. A later review is bound to both and a changed answer supersedes it.</p>
+</section>
+{% endblock %}

@@ -53,3 +53,4 @@ python scripts/verify_build.py                   # clean clone -> wheel -> fresh
 `.github/workflows/ci.yml` runs the same two steps; it has not run on a hosted runner yet (no git remote). The benchmark harness `imrbench/` is repository tooling, not part of the wheel.
 
 The web platform (Django, milestone P-1; localhost only, not deployable yet): see [docs/platform/P1_SETUP.md](docs/platform/P1_SETUP.md). Its dependencies are pinned in `requirements/web.txt`.
+The document workflow (upload -> separate worker -> findings with evidence): [docs/platform/P2_PROCESSING.md](docs/platform/P2_PROCESSING.md).

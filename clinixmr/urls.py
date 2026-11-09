@@ -7,6 +7,7 @@ urlpatterns = [
     path("", include("clinixmr.accounts.urls")),
     path("cases/", include("clinixmr.cases.urls")),
     path("cases/", include("clinixmr.documents.urls")),
+    path("cases/", include("clinixmr.processing.urls")),
 ]
 handler403 = "clinixmr.web.errors.forbidden"
 handler404 = "clinixmr.web.errors.not_found"

@@ -21,7 +21,7 @@ def walk(patterns, prefix=""):
 
 
 def concrete(route):
-    return "/" + re.sub(r"<uuid:\w+>", lambda m: str(uuid.uuid4()), route)
+    return "/" + re.sub(r"<str:\w+>", "0123456789abcdef", re.sub(r"<uuid:\w+>", lambda m: str(uuid.uuid4()), route))
 
 
 ROUTES = list(walk(get_resolver().url_patterns))
@@ -57,7 +57,7 @@ class RouteEnumeration(TestCase):
             if "case_id" not in route:
                 continue
             url = "/" + re.sub(r"<uuid:case_id>", str(case.pk), route)
-            url = re.sub(r"<uuid:\w+>", str(uuid.uuid4()), url)
+            url = re.sub(r"<str:\w+>", "0123456789abcdef", re.sub(r"<uuid:\w+>", str(uuid.uuid4()), url))
             for method in ("get", "post"):
                 r = getattr(stranger, method)(url)
                 self.assertIn(r.status_code, (403, 404, 405), (method, url))

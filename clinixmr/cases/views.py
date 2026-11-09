@@ -1,16 +1,26 @@
 """Thin views: parse input, call authz and services, render. No clinical logic."""
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
+from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from clinixmr.clinical import service as clinical
+from clinixmr.processing.models import AnalysisRun
 
 from . import services
 from .authz import admin_case_view, allowed_actions, case_view, require_global
 from .forms import CaseEditForm, CaseForm, GrantForm
 from .models import Case, CaseAccess
+
+
+def _finding_groups(case):
+    from clinixmr.processing.models import AnalysisRun, Finding
+    run = AnalysisRun.objects.filter(case=case).first()
+    if run is None:
+        return []
+    return list(Finding.objects.filter(run=run, routine=False).values("group").annotate(n=Count("id")).order_by("group"))
 
 
 def case_list(request):
@@ -32,7 +42,9 @@ def case_create(request):
 def case_detail(request, case):
     actions = allowed_actions(request.user, case)
     members = CaseAccess.objects.filter(case=case).select_related("user").order_by("user__username")
-    return render(request, "web/cases/detail.html", {"case": case, "can_edit": "edit" in actions, "members": members, "pipeline": clinical.pipeline_info(), "document_count": case.documents.count()})
+    return render(request, "web/cases/detail.html", {"case": case, "can_edit": "edit" in actions, "members": members, "pipeline": clinical.pipeline_info(), "document_count": case.documents.count(),
+                                                                 "doc_states": list(case.documents.values("state").annotate(n=Count("id")).order_by("state")), "run": AnalysisRun.objects.filter(case=case).first(),
+                                                                 "finding_groups": _finding_groups(case)})
 
 
 @case_view("edit")

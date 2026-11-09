@@ -36,3 +36,10 @@ def revoke_access(actor, case, user):
     if n:
         audit.record("case.access_revoked", actor=actor, case=case, user=str(user.pk))
     return bool(n)
+
+
+def create_encounter(actor, case, label, date):
+    from .models import Encounter
+    enc = Encounter.objects.create(case=case, label=label, date=date, created_by=actor)
+    audit.record("encounter.created", actor=actor, case=case, encounter=str(enc.pk))
+    return enc

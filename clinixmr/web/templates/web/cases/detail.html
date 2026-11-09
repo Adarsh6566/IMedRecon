@@ -15,8 +15,16 @@
   </section>
   <section class="card"><h2>Documents</h2>
     <p><strong>{{ document_count }}</strong> stored file{{ document_count|pluralize }}.</p>
+    {% if doc_states %}<ul class="plain">{% for s in doc_states %}<li>{{ s.state }}: {{ s.n }}</li>{% endfor %}</ul>{% endif %}
     <p><a class="btn" href="{% url 'documents:list' case_id=case.pk %}">Open documents</a></p>
-    <p class="mute">Recognition and analysis arrive in the next milestone. Analysis engine data contract: {{ pipeline.schema_version }}.</p>
+  </section>
+  <section class="card"><h2>Medication findings</h2>
+    {% if run %}
+    <p>Analysis run <strong>{{ run.number }}</strong>, {{ run.created_at|date:"Y-m-d H:i" }} UTC: {{ run.finding_count }} finding{{ run.finding_count|pluralize }}.</p>
+    <ul class="plain">{% for g in finding_groups %}<li>{{ g.group }}: {{ g.n }}</li>{% endfor %}</ul>
+    {% else %}<p class="mute">No analysis has run yet. A separate worker reads uploaded files and analyses the case.</p>{% endif %}
+    <p><a class="btn" href="{% url 'processing:findings' case_id=case.pk %}">Open findings</a></p>
+    <p class="mute">Analysis engine data contract: {{ pipeline.schema_version }}.</p>
   </section>
 </div>
 {% endblock %}

@@ -1,0 +1,39 @@
+{% extends "web/base.html" %}
+{% block title %}Findings - {{ case.label }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Medication findings: {{ case.label }}</h1><a class="btn" href="{% url 'cases:detail' case_id=case.pk %}">Back to case</a></div>
+<p class="notice" role="note">Machine-generated, unreviewed. These are what the sources say and where they disagree; nothing here is a clinical recommendation, and no human review has been applied.</p>
+{% if not run %}
+<section class="card"><p>No analysis has run for this case yet.</p>
+  <p class="mute">Upload documents on the <a href="{% url 'documents:list' case_id=case.pk %}">Documents</a> page. A separate worker reads them and runs the analysis; refresh this page when the files show as read.</p></section>
+{% else %}
+<section class="card">
+  <h2>Analysis run {{ run.number }}</h2>
+  <dl>
+    <dt>Created</dt><dd>{{ run.created_at|date:"Y-m-d H:i" }} UTC</dd>
+    <dt>Findings</dt><dd>{{ total }}</dd>
+    <dt>Pipeline</dt><dd>data contract {{ pipeline.schema }}, ingestion {{ pipeline.ingest }}, reconciliation {{ pipeline.reconcile }}, lexicon {{ pipeline.lexicon }}</dd>
+    <dt>Inputs</dt><dd class="mono">{{ run.inputs_hash|slice:":16" }}</dd>
+  </dl>
+  <p class="help">A run is a fixed snapshot of the machine result and is never edited. Uploading or changing files creates a new run.</p>
+  {% if excluded %}
+  <p class="error" role="alert">This run is incomplete: {{ excluded|length }} file{{ excluded|length|pluralize }} could not be used.</p>
+  <ul class="plain">{% for e in excluded %}<li>{{ e.name }}: {{ e.state }}{% if e.detail %} ({{ e.detail }}){% endif %}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% for group, title, items in by_group %}
+<section class="card">
+  <h2>{{ title }} <span class="badge">{{ items|length }}</span></h2>
+  {% if items %}
+  <table class="table">
+    <thead><tr><th scope="col">Finding</th><th scope="col">What the machine says</th><th scope="col">Evidence</th></tr></thead>
+    <tbody>{% for f in items %}
+      <tr><th scope="row"><a href="{% url 'processing:finding' case_id=case.pk key=f.key %}">{{ f.title }}</a></th><td>{{ f.payload.summary }}</td><td>{{ f.payload.evidence|length }} item{{ f.payload.evidence|length|pluralize }}{% if f.payload.machine.weak %} <span class="badge">weak</span>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p class="mute">None.</p>{% endif %}
+</section>
+{% endfor %}
+{% if routine_count %}<p class="help">{% if show_routine %}Routine omissions are shown. <a href="?">Hide them</a>.{% else %}{{ routine_count }} routine omission{{ routine_count|pluralize }} hidden. <a href="?routine=1">Show them</a>.{% endif %}</p>{% endif %}
+{% endif %}
+{% endblock %}

@@ -5,9 +5,11 @@ Layout under PRIVATE_STORAGE_ROOT:  incoming/<random>  (quarantine while an uplo
 A key is validated against a strict pattern and the resulting path is checked to lie inside `objects/` before any file operation, so a crafted key cannot leave the directory.
 The root must not be inside the code tree, the static tree or any app's static directory. Files are created 0600 and directories 0700 (a no-op on Windows).
 """
+import contextlib
 import os
 import re
 import secrets
+import shutil
 import tempfile
 
 from django.conf import settings
@@ -42,7 +44,8 @@ class PrivateStorage:
         self.root = root
         self.incoming = os.path.join(root, "incoming")
         self.objects = os.path.join(root, "objects")
-        for d in (self.root, self.incoming, self.objects):
+        self.work = os.path.join(root, "work")
+        for d in (self.root, self.incoming, self.objects, self.work):
             os.makedirs(d, mode=0o700, exist_ok=True)
 
     def new_incoming(self):
@@ -85,6 +88,21 @@ class PrivateStorage:
 
     def open(self, key):
         return open(self.path_for(key), "rb")
+
+    @contextlib.contextmanager
+    def stage(self, key, extension):
+        """A private scratch copy of a stored file with a fixed, safe extension (readers choose by suffix; stored files have none). The extension comes from the detected file
+        type, never from the client. The scratch directory is removed on exit, also on error."""
+        if not re.fullmatch(r"\.[a-z0-9]{2,5}", extension):
+            raise StorageError("invalid staging extension")
+        scratch = tempfile.mkdtemp(prefix="job-", dir=self.work)
+        try:
+            dest = os.path.join(scratch, "input" + extension)
+            with self.open(key) as src, open(dest, "wb") as out:
+                shutil.copyfileobj(src, out, 1 << 20)
+            yield dest
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
 
     def exists(self, key):
         return os.path.isfile(self.path_for(key))

@@ -73,7 +73,7 @@ Verified by the SQLite-run web tests (120 executed; 10 PostgreSQL-only tests ski
 
 ## Secure uploads (first vertical slice after P-1)
 
-`/cases/<id>/documents/` lists a case's files and, for coordinators of an open case, uploads one file at a time. Recognition is not part of this slice: a stored file is only stored.
+`/cases/<id>/documents/` lists a case's files and, for coordinators of an open case, uploads one file at a time. Reading the files is a separate worker process: see [P2_PROCESSING.md](P2_PROCESSING.md). An upload now also needs an encounter, and queues the file for that worker.
 
 * **Private storage**: files go to `PRIVATE_STORAGE_ROOT` (`CLINIXMR_STORAGE_ROOT`; required and absolute in production; `private_storage/` in development, git-ignored), under `objects/ab/cd/<32 hex>`. The key is random, not derived from the name or content, never shown, never part of a URL. The root may not lie inside the code package, `STATIC_ROOT` or any app's `static/` directory (refused at start-up). Django's own upload temp files are redirected into `incoming/` inside the private root. Files are written 0600 and directories 0700 where the platform has modes.
 * **Never a public URL**: no `MEDIA_URL`/`MEDIA_ROOT`, no static route to the files. The only way to read a file is `documents:download`, which needs a session, case membership and the `download_original` right (coordinator, reviewer; not viewer or auditor), looks the document up by id **within the case in the URL** (another case's id is a 404), and answers with `attachment`, `application/octet-stream`, `nosniff`, `Content-Security-Policy: sandbox` and `no-store`. The page and the audit trail never show the storage key or path.

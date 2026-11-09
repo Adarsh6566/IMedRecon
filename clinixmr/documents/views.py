@@ -16,7 +16,7 @@ from .validation import UploadRejected
 
 def _page(request, case, form, error=None, status=200):
     actions = allowed_actions(request.user, case)
-    docs = Document.objects.filter(case=case).select_related("uploaded_by")
+    docs = Document.objects.filter(case=case).select_related("uploaded_by", "encounter")
     return render(request, "web/documents/list.html", {"case": case, "documents": docs, "form": form, "error": error, "can_upload": "upload" in actions and case.status == "open",
                                                        "can_download": "download_original" in actions, "archived": case.status != "open"}, status=status)
 
@@ -24,19 +24,20 @@ def _page(request, case, form, error=None, status=200):
 @case_view("view")
 @require_GET
 def document_list(request, case):
-    return _page(request, case, UploadForm())
+    return _page(request, case, UploadForm(case=case))
 
 
 @case_view("upload")
 @require_POST
 def document_upload(request, case):
-    form = UploadForm(request.POST, request.FILES)
+    form = UploadForm(request.POST, request.FILES, case=case)
     if not form.is_valid():
         return _page(request, case, form, status=400)
     try:
-        services.store_upload(request.user, case, form.cleaned_data["file"])
+        new = None if form.cleaned_data.get("encounter") else (form.cleaned_data["new_label"], form.cleaned_data["new_date"])
+        services.store_upload(request.user, case, form.cleaned_data["file"], encounter=form.cleaned_data.get("encounter"), new_encounter=new)
     except UploadRejected as exc:
-        return _page(request, case, UploadForm(), error=exc.message, status=exc.status)
+        return _page(request, case, UploadForm(case=case), error=exc.message, status=exc.status)
     return redirect("documents:list", case_id=case.pk)
 
 

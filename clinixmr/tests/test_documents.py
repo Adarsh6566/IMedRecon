@@ -80,7 +80,9 @@ class Base(TestCase):
 
     def upload(self, user, name, content, case=None, content_type="application/octet-stream", client=None):
         c = client or self.as_user(user)
-        return c.post(reverse("documents:upload", kwargs={"case_id": (case or self.case).pk}), {"file": SimpleUploadedFile(name, content, content_type=content_type)})
+        self._n = getattr(self, "_n", 0) + 1
+        return c.post(reverse("documents:upload", kwargs={"case_id": (case or self.case).pk}), {"file": SimpleUploadedFile(name, content, content_type=content_type),
+                                                                                                  "new_label": "E%d" % self._n, "new_date": "2025-01-%02d" % (1 + self._n % 27)})
 
     def stored_files(self):
         found = []
@@ -110,7 +112,8 @@ class ValidUploads(Base):
             self.assertEqual(r.status_code, 302, name)
             doc = Document.objects.get(sha256=hashlib.sha256(content).hexdigest())
             self.assertEqual((doc.file_type, doc.kind), EXPECT[name], name)
-            self.assertEqual((doc.size, doc.case_id, doc.uploaded_by_id, doc.original_name, doc.state), (len(content), self.case.pk, self.coord.pk, name, "stored"), name)
+            self.assertEqual((doc.size, doc.case_id, doc.uploaded_by_id, doc.original_name, doc.state), (len(content), self.case.pk, self.coord.pk, name, "queued"), name)
+            self.assertIsNotNone(doc.encounter_id)
             self.assertEqual(doc.media_type, V.MEDIA_TYPE[doc.file_type])
             self.assertEqual(doc.declared_media_type, "application/x-wrong")            # the client's claim is recorded, never trusted
             with self.storage.open(doc.storage_key) as fh:
@@ -401,7 +404,7 @@ class PathSafety(Base):
             self.assertEqual((len(rel), len(rel[0]), len(rel[1]), len(rel[2])), (3, 2, 2, 32))
         # nothing was written outside the storage root's own directories
         top = sorted(os.listdir(self.root))
-        self.assertEqual(top, ["incoming", "objects"])
+        self.assertEqual(top, ["incoming", "objects", "work"])
 
     def test_safe_display_name_cases(self):
         f = V.safe_display_name

@@ -1,0 +1,60 @@
+# Document processing workflow (first end-to-end slice)
+
+Status: **works on localhost with SQLite; not sandboxed; not deployment-ready.** Synthetic or de-identified data only.
+
+## What happens
+
+1. A coordinator uploads a file to a case and picks (or creates) the **encounter** it belongs to. The web process validates and stores the file privately (see `P1_SETUP.md`), creates a `Job` (`recognise`) and sets the document to **queued**. It decodes nothing.
+2. A **separate worker process** (`python manage.py process_jobs`) claims the job, verifies the stored file against its SHA-256, copies it to a private scratch directory with a safe extension taken from the *detected* type, and reads it with the existing readers:
+   * PNG / JPEG: Windows OCR; PDF: Ghostscript text layer, with the OCR fallback the reader already has; CSV / JSON history: the existing history reader; audio: faster-whisper.
+3. The reading is stored as an immutable **`RecognitionArtifact`** (text units, token spans, locators, confidences, engine and version). The document becomes **recognised**.
+4. The worker queues an **`analyse`** job for the case. It loads the stored artefacts (not the files), and calls the existing `IngestPipeline.ingest_recognized` -> timeline -> `reconcile` and the application's finding builder (IMR-DrugLex, event generation, E2 timeline and reconciliation are the unchanged `imedrecon` modules). The result is an immutable **`AnalysisRun`** (versions, engines per document, events, timeline, excluded documents, inputs hash) with its **`Finding`** rows (semantic key, fingerprint, group, evidence).
+5. The case pages show the document statuses, the latest run, the findings grouped as in the review prototype, and for each finding its values, uncertainty and every supporting evidence item (document, encounter, page box / audio span / history cell, recognised text with the evidence marked, evidence state, confidence or "none reported by the reader", flags, reader and version) plus run provenance.
+
+Same inputs give the same run (inputs hash), so repeating a job creates nothing. New or changed inputs create run N+1 and leave run N untouched.
+
+## Explicit non-results
+
+| Situation | Document status | Result |
+|---|---|---|
+| File type with no reading route | `unsupported` / `unsupported_format` | nothing stored |
+| Engine not installed on the worker (`ocr_unavailable`, `pdf_engine_unavailable`, `asr_unavailable`) | `engine_unavailable` | nothing stored |
+| Reader raises on this file | `failed` / `recognition_failed` or `unreadable_input` | nothing stored; message is not persisted |
+| Stored file altered or missing | `failed` / `integrity_mismatch` or `file_missing` | never read |
+| Unexpected error | `failed` / `internal_error` | job failed, class name recorded |
+| Reader found no text | `recognised` / `no_text_found` | artefact with zero units, no findings |
+| Worker died | requeued up to 3 attempts, then `failed` / `worker_lost` | |
+
+An analysis over a partly-read case runs on what was read and says which files were not (`excluded_documents`, shown as "This run is incomplete"). Nothing is guessed, filled in or copied from another source.
+
+## Running it
+
+```
+.\.venv\Scripts\python manage.py runserver 127.0.0.1:8000          # web
+.\.venv\Scripts\python manage.py process_jobs                       # worker, polls until stopped
+.\.venv\Scripts\python manage.py process_jobs --once                # drain the queue and exit
+```
+
+The worker process needs the readers: Windows OCR and Ghostscript are operating-system components; speech recognition needs `faster-whisper` and a cached model in the worker's environment (`requirements/engines.txt`), which the web requirements deliberately do not include. Several workers can run at once (jobs are claimed with `SKIP LOCKED` on PostgreSQL).
+
+## Boundaries that are tested
+
+* The web process never imports the pipeline, a reader or the runner (fresh-interpreter test over settings, URL table and every view module).
+* Only `clinixmr/clinical` imports `imedrecon`; `imedrecon` imports nothing from the platform.
+* Machine results are write-once in Python (`ImmutableError` on save-after-create, delete, queryset update/delete). Human review does not exist yet and is a separate record bound to (finding key, fingerprint).
+* Findings are scoped by case on every view; a non-member, an administrator without a grant and a user of another case get 404, indistinguishable from a missing finding.
+
+## Verified, and not
+
+Verified on this machine: the web suite (including a run with the **real** Windows OCR and Ghostscript readers on synthetic PNG and PDF files), and a live run over real HTTP with the web server and a separate worker process: 3 files queued by the web process, read by the worker in under 2 s, 4 jobs, findings with box locators and recognised text shown to the case members and 404 to others.
+
+Not verified or not built:
+
+* **Audio with a real speech engine**: faster-whisper is not installed in the web/worker environment here. Audio is verified with the package's static transcriber (a test double) and the "engine unavailable" status with the real adapter check; no real speech was recognised in this slice.
+* **Scanned PDFs** (the Ghostscript -> OCR fallback) and handwriting, other languages, multi-page layouts: not tested.
+* **Not a sandbox.** The worker runs with the application's privileges and no network/CPU/memory/time restrictions beyond each reader's own timeout. The restricted worker image of the architecture (A.7, F.6) is a later milestone; uploaded files are decoded by the worker only, but the worker is not isolated.
+* **PostgreSQL**: the queue's `SKIP LOCKED` claim, the partial unique indexes and everything else here have only run on SQLite. Hosted CI has not run.
+* The immutability of machine results is enforced in Python only (no database triggers); `Document.encounter` belonging to the same case is enforced in the service, not by a composite foreign key.
+* No retry button, no job/queue administration page, no re-analysis trigger other than uploading, no deletion of documents, no human review, no export.
+* Each recognition completion queues an analysis, so uploading several files can create intermediate runs (run history) before the last one.
+* An orphan file is possible if the process dies between storing a file and saving its row; there is no reconciliation job.

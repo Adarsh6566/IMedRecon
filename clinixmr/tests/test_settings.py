@@ -124,6 +124,18 @@ class PipelineBoundary(SimpleTestCase):
                 mods.add(n.module or "")
         return mods
 
+    def test_the_web_process_never_loads_the_pipeline_or_a_decoder(self):
+        """Start the web application (settings, URL table, every view module) in a fresh interpreter and look at what got imported."""
+        code = ("import os, sys, django; django.setup(); from django.urls import get_resolver; get_resolver().url_patterns; "
+                "import clinixmr.processing.views, clinixmr.documents.views, clinixmr.cases.views, clinixmr.documents.services; "
+                "bad = sorted(m for m in sys.modules if m.startswith(('imedrecon.ingest', 'imedrecon.reconcile', 'imedrecon.app', 'imedrecon.timeline', 'clinixmr.clinical.worker', "
+                "'clinixmr.clinical.artifacts', 'clinixmr.processing.runner'))); print('LOADED', bad)")
+        env = {k: v for k, v in os.environ.items() if k not in ("DJANGO_SETTINGS_MODULE",)}
+        env.update(DJANGO_SETTINGS_MODULE="clinixmr.settings.test", PYTHONPATH=os.path.join(ROOT, "src") + os.pathsep + ROOT)
+        r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.strip().splitlines()[-1], "LOADED []")
+
     def test_only_the_clinical_adapter_imports_imedrecon(self):
         for dirpath, _, files in os.walk(os.path.join(ROOT, "clinixmr")):
             for f in files:
@@ -131,7 +143,7 @@ class PipelineBoundary(SimpleTestCase):
                     path = os.path.join(dirpath, f)
                     uses = any(m == "imedrecon" or m.startswith("imedrecon.") for m in self.imports(path))
                     if uses:
-                        self.assertTrue(path.replace("\\", "/").endswith("clinixmr/clinical/service.py"), path)
+                        self.assertTrue(path.replace("\\", "/").endswith(("clinixmr/clinical/service.py", "clinixmr/clinical/worker.py", "clinixmr/clinical/artifacts.py", "clinixmr/clinical/testing.py")), path)
 
     def test_the_intelligence_package_does_not_depend_on_the_web_platform(self):
         for dirpath, _, files in os.walk(os.path.join(ROOT, "src", "imedrecon")):
