@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from unittest import mock
 
 from django.conf import settings
@@ -64,7 +65,9 @@ class ProductionSettingsFailClosed(SimpleTestCase):
     def test_django_deploy_check_is_clean_for_production_settings(self):
         env = {k: v for k, v in os.environ.items() if not k.startswith(("CLINIXMR_", "DJANGO_"))}
         env.update(GOOD, CLINIXMR_SETTINGS="clinixmr.settings.prod")
-        r = subprocess.run([sys.executable, os.path.join(ROOT, "manage.py"), "check", "--deploy", "--fail-level", "WARNING"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+        with tempfile.TemporaryDirectory() as root:                       # the real storage directory is created at start-up; use a writable absolute one
+            env["CLINIXMR_STORAGE_ROOT"] = os.path.join(root, "private")
+            r = subprocess.run([sys.executable, os.path.join(ROOT, "manage.py"), "check", "--deploy", "--fail-level", "WARNING"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
