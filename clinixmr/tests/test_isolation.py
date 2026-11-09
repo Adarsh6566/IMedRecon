@@ -151,7 +151,7 @@ class Isolation(Base):
 
 class Permissions(Base):
     def test_role_matrix_for_members(self):
-        want = {self.coord_a: {"view", "edit", "upload", "download_original", "export", "view_activity"}, self.reviewer: {"view", "download_original", "decide", "view_activity"},
+        want = {self.coord_a: {"view", "edit", "upload", "process", "download_original", "export", "view_activity"}, self.reviewer: {"view", "download_original", "decide", "view_activity"},
                 self.approver: {"view", "download_original", "decide", "view_activity", "approve"}, self.auditor: {"view", "audit_read"}, self.viewer: {"view"}}
         for user, actions in want.items():
             self.assertEqual(set(authz.allowed_actions(user, self.case_a)), actions, user.username)

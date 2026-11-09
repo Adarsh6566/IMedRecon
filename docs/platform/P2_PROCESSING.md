@@ -13,6 +13,26 @@ Status: **works on localhost with SQLite; not sandboxed; not deployment-ready.**
 
 Same inputs give the same run (inputs hash), so repeating a job creates nothing. New or changed inputs create run N+1 and leave run N untouched.
 
+## Orchestration (several files, failures, retries, crashes)
+
+**Settled before analysed.** Every file read (or not read) queues an analysis, but an analysis only runs when no file of the case is queued or being read; otherwise the job ends as `deferred` and creates nothing. The last file to finish queues the analysis that runs, so uploading several files together gives one run that includes all of them, not a series of partial ones. A partly failed case is still analysed once everything has settled, and the run says so.
+
+**Runs name their inputs.** Each run stores the exact input documents (name, encounter, type, SHA-256, reader and version, number of text units), the documents that were not used with their state, whether every file of the case was read (`complete`), and how many files the case had. The findings page shows these, a notice while files are still being read, files that are not in the shown run yet, and the list of earlier runs (kept unchanged).
+
+**Processing status** (`/cases/<id>/processing/`, all members): counts of queued / processing / completed / failed files, each file with its status, attempts, last job and outcome and whether it is in the latest run, the state of the last analysis job, and a page that refreshes itself while work is pending (a `meta refresh`, no script). A file counts as *Processing* from the moment a worker claims it.
+
+**Retry** (coordinators, POST, CSRF): per file or for all retryable files, and "Analyse what has been read". Retryable: reader not installed (`engine_unavailable`), reader failure, internal error, worker lost. Refused with an explanation: unsupported type, altered or missing stored file (upload again), a file that is already queued, running or read. A retry creates one new job that points at the failed one (`retry_of`; history is never deleted); a partial unique index allows one active reading job per file, so a double click or two coordinators cannot queue it twice. Re-reading a file that already has an artefact is skipped, and an analysis of unchanged inputs is `run_exists`.
+
+**Crashes and repeats.** A job belongs to one worker for one attempt (`locked_by` + `attempts`). Everything a job writes (artefact, document state, outcome, run and findings, audit event) is written in one transaction that first checks the worker still holds that claim, so:
+* a worker that is slow or presumed dead (lease over, job requeued) cannot change a document, store an artefact or overwrite the outcome of the newer claim, whether it finishes before or after the newer one;
+* running the same claimed job twice, or a duplicate queued job for a file that is already read, changes nothing and reads nothing;
+* a crash after the artefact was stored resumes as `already_recognised` without reading again and without replacing the artefact;
+* a crash while writing a run leaves no run and no findings (one transaction); the readings survive and the analysis can be queued again;
+* an abandoned job is requeued, and after three attempts it fails visibly (`worker_lost`) and the file can be retried;
+* run numbers are allocated under a lock on the case row and the (case, inputs) uniqueness backs it, so two workers cannot create two runs for the same inputs.
+
+Tests: `clinixmr/tests/test_orchestration.py` (29 tests). On PostgreSQL an extra test (not yet run) checks that four concurrent workers claim twelve jobs without any overlap.
+
 ## Explicit non-results
 
 | Situation | Document status | Result |
@@ -56,5 +76,5 @@ Not verified or not built:
 * **PostgreSQL**: the queue's `SKIP LOCKED` claim, the partial unique indexes and everything else here have only run on SQLite. Hosted CI has not run.
 * The immutability of machine results is enforced in Python only (no database triggers); `Document.encounter` belonging to the same case is enforced in the service, not by a composite foreign key.
 * No retry button, no job/queue administration page, no re-analysis trigger other than uploading, no deletion of documents, no human review, no export.
-* Each recognition completion queues an analysis, so uploading several files can create intermediate runs (run history) before the last one.
+* An analysis that is claimed while another file of the case is still queued or being read defers; a file that is queued in the instant between that check and the run's commit is not in that run (it is listed as "not in this run yet" and the next run includes it).
 * An orphan file is possible if the process dies between storing a file and saving its row; there is no reconciliation job.

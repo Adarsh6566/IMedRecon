@@ -142,3 +142,44 @@ class AuditWritersOnPostgres(TransactionTestCase):
         audit.record("after")                              # would block forever if the advisory lock were still held
         self.assertEqual(list(AuditEvent.objects.order_by("seq").values_list("type", flat=True)), ["before", "after"])
         self.assertTrue(audit.verify_chain())
+
+
+@needs_pg
+class QueueClaimsOnPostgres(TransactionTestCase):
+    """Concurrent workers must never hold the same job. Not run yet: first execution is the CI postgres job."""
+
+    def test_concurrent_claims_are_disjoint_and_complete(self):
+        from clinixmr.cases import services as case_services
+        from clinixmr.documents.models import Document
+        from clinixmr.processing import jobs
+        from clinixmr.processing.models import Job
+        coord = make_user("pgq", Role.COORDINATOR)
+        case = make_case(coord, "PG-QUEUE")
+        enc = case_services.create_encounter(coord, case, "E1", __import__("datetime").date(2025, 1, 1))
+        for i in range(12):
+            d = Document.objects.create(case=case, encounter=enc, kind="document", file_type="png", media_type="image/png", original_name="f%d.png" % i, size=1, sha256="%064x" % i,
+                                        storage_key="%032x" % i, uploaded_by=coord)
+            jobs.enqueue_recognise(d, coord)
+        got, errors = [], []
+
+        def work(n):
+            try:
+                while True:
+                    j = jobs.claim_next("w%d" % n)
+                    if j is None:
+                        return
+                    got.append(j.pk)
+            except Exception as exc:                       # noqa: BLE001
+                errors.append(repr(exc))
+            finally:
+                connections.close_all()
+
+        threads = [threading.Thread(target=work, args=(n,)) for n in range(4)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(120)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(got), 12)
+        self.assertEqual(len(set(got)), 12, "a job was claimed by two workers")
+        self.assertEqual(Job.objects.filter(state="running").count(), 12)

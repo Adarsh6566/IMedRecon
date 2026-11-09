@@ -15,11 +15,25 @@
     <dt>Pipeline</dt><dd>data contract {{ pipeline.schema }}, ingestion {{ pipeline.ingest }}, reconciliation {{ pipeline.reconcile }}, lexicon {{ pipeline.lexicon }}</dd>
     <dt>Inputs</dt><dd class="mono">{{ run.inputs_hash|slice:":16" }}</dd>
   </dl>
-  <p class="help">A run is a fixed snapshot of the machine result and is never edited. Uploading or changing files creates a new run.</p>
+  <p>
+    {% if complete %}<span class="badge status-recognised">all files in the case were read</span>{% else %}<span class="badge status-failed">incomplete: some files could not be used</span>{% endif %}
+  </p>
+  <p class="help">A run is a fixed snapshot of the machine result and is never edited. Uploading or retrying files creates a new run only when the inputs differ.</p>
+  {% if unsettled %}<p class="notice" role="status">Files are still being read. This is run {{ run.number }}; the next run will replace it as the latest when the last file has finished. <a href="{% url 'processing:status' case_id=case.pk %}">Processing status</a></p>{% endif %}
   {% if excluded %}
-  <p class="error" role="alert">This run is incomplete: {{ excluded|length }} file{{ excluded|length|pluralize }} could not be used.</p>
+  <p class="error" role="alert">{{ excluded|length }} file{{ excluded|length|pluralize }} could not be used in this run.</p>
   <ul class="plain">{% for e in excluded %}<li>{{ e.name }}: {{ e.state }}{% if e.detail %} ({{ e.detail }}){% endif %}</li>{% endfor %}</ul>
   {% endif %}
+  {% if not_in_run %}<p class="notice" role="status">Not in this run yet:
+    {% for d in not_in_run %}{{ d.original_name }} ({{ d.get_state_display|lower }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+  <h3>Input files of this run</h3>
+  <table class="table">
+    <thead><tr><th scope="col">File</th><th scope="col">Encounter</th><th scope="col">Type</th><th scope="col">Read by</th><th scope="col">Text units</th><th scope="col">SHA-256</th></tr></thead>
+    <tbody>{% for i in inputs %}<tr><th scope="row">{{ i.name }}</th><td>{{ i.encounter }} <span class="mute">{{ i.date }}</span></td><td>{{ i.file_type|upper }}</td><td>{{ i.engine|default:"-" }}{% if i.engine_version %} {{ i.engine_version }}{% endif %}</td><td>{{ i.units }}</td><td class="mono">{{ i.sha }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% if runs|length > 1 %}<h3>Earlier runs</h3>
+  <ul class="plain">{% for r in runs %}{% if r.number != run.number %}<li>Run {{ r.number }}: {{ r.created_at|date:"Y-m-d H:i" }} UTC, {{ r.documents }} file{{ r.documents|pluralize }}, {{ r.findings }} finding{{ r.findings|pluralize }}{% if not r.complete %} (incomplete){% endif %}</li>{% endif %}{% endfor %}</ul>
+  <p class="help">Earlier runs are kept unchanged; the findings below are those of the latest run.</p>{% endif %}
 </section>
 {% for group, title, items in by_group %}
 <section class="card">

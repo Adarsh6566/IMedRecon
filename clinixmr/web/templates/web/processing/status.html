@@ -1,0 +1,50 @@
+{% extends "web/base.html" %}
+{% block title %}Processing - {{ case.label }}{% endblock %}
+{% block head %}{% if active_jobs %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Processing: {{ case.label }}</h1><a class="btn" href="{% url 'cases:detail' case_id=case.pk %}">Back to case</a></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<section class="card">
+  <h2>Queue</h2>
+  <ul class="plain inline">
+    <li><span class="badge status-queued">Queued</span> {{ counts.queued }}</li>
+    <li><span class="badge status-recognising">Processing</span> {{ counts.processing }}</li>
+    <li><span class="badge status-recognised">Completed</span> {{ counts.completed }}</li>
+    <li><span class="badge status-failed">Failed</span> {{ counts.failed }}</li>
+    {% if counts.idle %}<li><span class="badge">Not queued</span> {{ counts.idle }}</li>{% endif %}
+  </ul>
+  {% if unsettled %}<p class="notice" role="status">Files are still being read. The analysis runs once the last one has finished, so the findings page does not show a partial result as final. This page refreshes itself.</p>
+  {% elif active_jobs %}<p class="notice" role="status">The analysis is waiting for the worker.</p>
+  {% else %}<p class="help">Nothing is waiting for the worker.</p>{% endif %}
+  <p class="help">Reading and analysis are done by a separate worker process. If nothing moves, the worker is not running.</p>
+</section>
+<section class="card">
+  <h2>Latest analysis</h2>
+  {% if run %}
+  <p>Run <strong>{{ run.number }}</strong>, {{ run.created_at|date:"Y-m-d H:i" }} UTC, {{ run.finding_count }} finding{{ run.finding_count|pluralize }}, {{ run.snapshot.documents|length }} input file{{ run.snapshot.documents|length|pluralize }}.
+    {% if run.snapshot.complete %}<span class="badge status-recognised">all files read</span>{% else %}<span class="badge status-failed">incomplete: {{ run.snapshot.excluded_documents|length }} file{{ run.snapshot.excluded_documents|length|pluralize }} not read</span>{% endif %}</p>
+  {% if behind %}<p class="notice" role="status">{{ behind|length }} file{{ behind|length|pluralize }} read since this run ({% for d in behind %}{{ d.original_name }}{% if not forloop.last %}, {% endif %}{% endfor %}) {{ behind|length|pluralize:"is,are" }} not in it yet.</p>{% endif %}
+  <p><a class="btn" href="{% url 'processing:findings' case_id=case.pk %}">Open findings</a></p>
+  {% else %}<p class="mute">No analysis has run yet.</p>{% endif %}
+  {% if analyse_job %}<p class="help">Last analysis job: {{ analyse_job.get_state_display }}{% if analyse_job.outcome %} ({{ analyse_job.outcome }}){% endif %}.</p>{% endif %}
+  {% if can_process %}<form method="post" action="{% url 'processing:reanalyse' case_id=case.pk %}">{% csrf_token %}<button class="btn" type="submit">Analyse what has been read</button></form>
+  <p class="help">Safe to repeat: the same inputs give the same run and nothing new is created.</p>{% endif %}
+</section>
+<section class="card">
+  <h2>Files</h2>
+  {% if rows %}
+  <table class="table">
+    <thead><tr><th scope="col">File</th><th scope="col">Encounter</th><th scope="col">Status</th><th scope="col">Attempts</th><th scope="col">Last job</th><th scope="col">In latest run</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr><th scope="row">{{ r.doc.original_name }}</th><td>{{ r.doc.encounter.label|default:"none" }}</td>
+      <td><span class="badge status-{{ r.doc.state }}">{{ r.label }}</span>{% if r.doc.status_detail %} <span class="mute">{{ r.doc.status_detail }}</span>{% endif %}{% if r.retry_note %}<br><span class="help">{{ r.retry_note }}</span>{% endif %}</td>
+      <td>{{ r.attempts }}</td>
+      <td>{% if r.job %}{{ r.job.get_state_display }}{% if r.job.outcome %} <span class="mute">{{ r.job.outcome }}</span>{% endif %}{% if r.job.finished_at %}<br><span class="help">{{ r.job.finished_at|date:"Y-m-d H:i:s" }} UTC</span>{% endif %}{% else %}-{% endif %}</td>
+      <td>{% if r.in_run %}yes{% else %}no{% endif %}</td>
+      <td>{% if can_process and r.retryable %}<form method="post" action="{% url 'processing:retry' case_id=case.pk document_id=r.doc.pk %}">{% csrf_token %}<button class="btn" type="submit">Retry</button></form>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% if can_process and counts.failed %}<form method="post" action="{% url 'processing:retry_all' case_id=case.pk %}">{% csrf_token %}<button class="btn" type="submit">Retry every file that can be retried</button></form>{% endif %}
+  {% else %}<p class="mute">No files yet.</p>{% endif %}
+</section>
+{% endblock %}

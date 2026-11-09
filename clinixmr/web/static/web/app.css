@@ -60,3 +60,11 @@ dt { color: var(--mute); }
 dd { margin: 0; }
 .foot { text-align: center; color: var(--mute); font-size: .8rem; padding: 16px; }
 @media (max-width: 600px) { .who { margin-left: 0; } main { padding: 16px 12px 32px; } }
+ul.plain.inline { display: flex; gap: 20px; flex-wrap: wrap; }
+.status-queued { background: var(--accent); }
+.status-recognising { background: var(--notice); color: var(--notice-ink); }
+.status-recognised { background: #d6efdc; color: #14391f; }
+.status-failed, .status-unsupported, .status-engine_unavailable { background: #fbdada; color: #5a1010; }
+@media (prefers-color-scheme: dark) { .status-recognised { background: #1d3b27; color: #bfe8cb; } .status-failed, .status-unsupported, .status-engine_unavailable { background: #4a1f1f; color: #ffc9c9; } }
+.mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .85rem; }
+mark { background: #ffe38a; color: #1c2430; padding: 0 2px; border-radius: 3px; }

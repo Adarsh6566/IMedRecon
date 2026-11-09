@@ -18,7 +18,7 @@ from .models import Case
 # what a member of a case may do, by the user's global role (architecture F.2). Actions beyond "view" and "edit" are reserved for later milestones.
 ROLE_ACTIONS = {
     Role.ADMIN: frozenset({"view"}),                       # only after an explicit grant
-    Role.COORDINATOR: frozenset({"view", "edit", "upload", "download_original", "export", "view_activity"}),
+    Role.COORDINATOR: frozenset({"view", "edit", "upload", "process", "download_original", "export", "view_activity"}),
     Role.REVIEWER: frozenset({"view", "download_original", "decide", "view_activity"}),
     Role.AUDITOR: frozenset({"view", "audit_read"}),
     Role.VIEWER: frozenset({"view"}),

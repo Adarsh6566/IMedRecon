@@ -16,7 +16,7 @@
   <section class="card"><h2>Documents</h2>
     <p><strong>{{ document_count }}</strong> stored file{{ document_count|pluralize }}.</p>
     {% if doc_states %}<ul class="plain">{% for s in doc_states %}<li>{{ s.state }}: {{ s.n }}</li>{% endfor %}</ul>{% endif %}
-    <p><a class="btn" href="{% url 'documents:list' case_id=case.pk %}">Open documents</a></p>
+    <p><a class="btn" href="{% url 'documents:list' case_id=case.pk %}">Open documents</a> <a class="btn" href="{% url 'processing:status' case_id=case.pk %}">Processing status</a></p>
   </section>
   <section class="card"><h2>Medication findings</h2>
     {% if run %}

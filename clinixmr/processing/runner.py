@@ -2,18 +2,23 @@
 
 recognise: verify the stored file against its recorded SHA-256, stage a scratch copy with a safe extension, read it with the matching existing reader, store the result as an
 immutable RecognitionArtifact. Unsupported formats, missing engines and reader failures set an explicit document status and store nothing.
-analyse: gather the case's artefacts, skip (and list) documents that were not read, run the existing ingestion -> timeline -> reconciliation pipeline on them and store an immutable
-AnalysisRun with its findings. The same inputs always map to the same run (inputs hash), so repeating a job creates nothing new.
+analyse: only when no file of the case is still queued or being read (otherwise the job ends as `deferred`; the last file to finish queues the analysis that runs). It gathers the
+case's artefacts, lists documents that were not read, runs the existing ingestion -> timeline -> reconciliation pipeline on the rest and stores an immutable AnalysisRun with its
+findings, all in one transaction. The same inputs always map to the same run (inputs hash), so repeating a job creates nothing.
+
+Safety under crashes and repeats: results are written in one transaction together with a check that this worker still holds the claim (`jobs.owns`), a document only moves out of the
+state the job expects, artefacts are unique per (document, engine, config) and a second reading never replaces the first, and run numbering is serialised per case. A job that is run
+twice, or by a worker whose lease was reclaimed, therefore changes nothing the second time.
 """
 import hashlib
 import json
 import logging
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Max
-from django.utils import timezone
 
 from clinixmr.audit import services as audit
+from clinixmr.cases.models import Case
 from clinixmr.clinical import artifacts, worker
 from clinixmr.documents.models import Document
 from clinixmr.documents.storage import StorageError, get_storage
@@ -22,6 +27,7 @@ from . import jobs
 from .models import AnalysisRun, Finding, Job, RecognitionArtifact
 
 log = logging.getLogger("clinixmr.processing")
+WAITING = [Document.State.QUEUED, Document.State.RECOGNISING]
 
 
 def run(job, engines):
@@ -31,10 +37,13 @@ def run(job, engines):
         return _analyse(job)
     except Exception as exc:                       # noqa: BLE001  anything unexpected is recorded, never swallowed into a result
         log.error("job %s failed unexpectedly: %s", job.pk, type(exc).__name__)
-        if job.document_id:
-            jobs.set_document_state(job.document, Document.State.FAILED, "internal_error")
-        jobs.finish(job, ok=False, outcome="internal_error", error_class=type(exc).__name__)
-        audit.record("job.failed", case=job.case_id, job=str(job.pk), kind=job.kind, reason="internal_error", error=type(exc).__name__)
+        with transaction.atomic():
+            if not jobs.owns(job):
+                return job
+            if job.document_id:
+                jobs.set_document_state_if(job.document_id, WAITING, Document.State.FAILED, "internal_error")
+            jobs.finish(job, ok=False, outcome="internal_error", error_class=type(exc).__name__)
+            audit.record("job.failed", case=job.case_id, job=str(job.pk), kind=job.kind, reason="internal_error", error=type(exc).__name__)
         return job
 
 
@@ -45,54 +54,77 @@ def _sha256(handle):
     return h.hexdigest()
 
 
-def _not_read(job, doc, state, code, error_class=""):
-    jobs.set_document_state(doc, state, code)
-    jobs.finish(job, ok=False, outcome=code, error_class=error_class)
-    audit.record("document.not_recognised", case=job.case_id, document=str(doc.pk), reason=code, state=state)
-    jobs.enqueue_analyse(job.case_id)             # the case still needs an analysis that lists this file as not read
+def _settle(job, doc, state, detail, outcome, ok, error_class="", dump=None):
+    """Record the end of a recognise job: artefact (if any), document state and job outcome, atomically, and only if this worker still holds the claim."""
+    with transaction.atomic():
+        if not jobs.owns(job):
+            log.info("job %s: claim lost, result discarded", job.pk)
+            return job
+        if dump is not None:
+            RecognitionArtifact.objects.get_or_create(document=doc, engine=dump["engine"], config_hash=artifacts.config_hash(dump),
+                                                      defaults={"engine_version": dump["engine_version"] or "", "source_json": dump, "unit_count": len(dump["units"])})
+        jobs.set_document_state_if(doc.pk, WAITING, state, detail)
+        jobs.finish(job, ok=ok, outcome=outcome, error_class=error_class)
+        if state == Document.State.RECOGNISED:
+            audit.record("document.recognised", case=job.case_id, document=str(doc.pk), engine=(dump or {}).get("engine", "stored"), units=len((dump or {}).get("units", [])))
+        else:
+            audit.record("document.not_recognised", case=job.case_id, document=str(doc.pk), reason=outcome, state=state)
+    jobs.enqueue_analyse(job.case_id)             # after the commit; if other files are still being read the analysis defers and the last one to finish queues the real one
     return job
 
 
 def _recognise(job, engines):
     doc = Document.objects.select_related("encounter").get(pk=job.document_id)
-    jobs.set_document_state(doc, Document.State.RECOGNISING)
+    stored = RecognitionArtifact.objects.filter(document=doc).order_by("created_at").first()
+    if stored is not None:                         # repeated execution, or a crash after the artefact was stored: do not read again, do not replace
+        return _settle(job, doc, Document.State.RECOGNISED, "" if stored.unit_count else "no_text_found", "already_recognised", True)
+    with transaction.atomic():                     # a worker that lost its claim stops here, before it reads anything or touches the document
+        if not jobs.owns(job):
+            log.info("job %s: claim lost before reading, nothing done", job.pk)
+            return job
+        moved = jobs.set_document_state_if(doc.pk, WAITING, Document.State.RECOGNISING)
+        if not moved:                              # the document is no longer waiting (read, failed or superseded by another job): this job has nothing to do
+            jobs.finish(job, ok=True, outcome="stale_job")
+            return job
     route = worker.ROUTES.get(doc.file_type)
     if route is None:
-        return _not_read(job, doc, Document.State.UNSUPPORTED, "unsupported_format")
+        return _settle(job, doc, Document.State.UNSUPPORTED, "unsupported_format", "unsupported_format", False)
     storage = get_storage()
     try:
         with storage.open(doc.storage_key) as fh:
             if _sha256(fh) != doc.sha256:
-                return _not_read(job, doc, Document.State.FAILED, "integrity_mismatch")
+                return _settle(job, doc, Document.State.FAILED, "integrity_mismatch", "integrity_mismatch", False)
     except (StorageError, FileNotFoundError):
-        return _not_read(job, doc, Document.State.FAILED, "file_missing")
+        return _settle(job, doc, Document.State.FAILED, "file_missing", "file_missing", False)
     try:
         with storage.stage(doc.storage_key, route[1]) as staged:
             source = worker.recognise(engines, staged, doc.file_type, worker.provisional_source_id(doc.pk))
     except worker.Unsupported:
-        return _not_read(job, doc, Document.State.UNSUPPORTED, "unsupported_format")
+        return _settle(job, doc, Document.State.UNSUPPORTED, "unsupported_format", "unsupported_format", False)
     except worker.EngineUnavailable as exc:
-        return _not_read(job, doc, Document.State.ENGINE_UNAVAILABLE, exc.code)
+        return _settle(job, doc, Document.State.ENGINE_UNAVAILABLE, exc.code, exc.code, False)
     except worker.RecognitionFailed as exc:
         log.info("recognition failed document=%s code=%s", doc.pk, exc.code)
-        return _not_read(job, doc, Document.State.FAILED, exc.code, "RecognitionFailed")
+        return _settle(job, doc, Document.State.FAILED, exc.code, exc.code, False, "RecognitionFailed")
     dump = artifacts.dump_source(source)
-    with transaction.atomic():
-        RecognitionArtifact.objects.get_or_create(document=doc, engine=dump["engine"], config_hash=artifacts.config_hash(dump),
-                                                  defaults={"engine_version": dump["engine_version"] or "", "source_json": dump, "unit_count": len(dump["units"])})
-    jobs.set_document_state(doc, Document.State.RECOGNISED, "" if dump["units"] else "no_text_found")
-    jobs.finish(job, ok=True, outcome="recognised")
-    audit.record("document.recognised", case=job.case_id, document=str(doc.pk), engine=dump["engine"], units=len(dump["units"]))
-    jobs.enqueue_analyse(job.case_id)
-    return job
+    return _settle(job, doc, Document.State.RECOGNISED, "" if dump["units"] else "no_text_found", "recognised", True, dump=dump)
 
 
 def _patient_id(case_id):
     return "C" + str(case_id).replace("-", "")[:8].upper()
 
 
+def _finish_if_owner(job, outcome):
+    with transaction.atomic():
+        if jobs.owns(job):
+            jobs.finish(job, ok=True, outcome=outcome)
+    return job
+
+
 def _analyse(job):
     case_id = job.case_id
+    if jobs.case_unsettled(case_id):
+        return _finish_if_owner(job, "deferred")                       # files are still being read: a partial result would look final
     docs = list(Document.objects.filter(case_id=case_id).select_related("encounter").order_by("uploaded_at", "id"))
     usable, excluded = [], []
     for d in docs:
@@ -103,8 +135,7 @@ def _analyse(job):
                 continue
         excluded.append({"document_id": str(d.pk), "name": d.original_name, "state": d.state if d.encounter_id else "no_encounter", "detail": d.status_detail})
     if not usable:
-        jobs.finish(job, ok=True, outcome="no_inputs")
-        return job
+        return _finish_if_owner(job, "no_inputs")
     by_enc = {}
     for d, art in usable:
         by_enc.setdefault(d.encounter, []).append((d, art))
@@ -113,25 +144,32 @@ def _analyse(job):
     inputs = {"pipeline": versions, "encounters": [{"label": e.label, "date": e.date.isoformat(), "documents": [{"id": str(d.pk), "sha256": d.sha256, "artifact": str(a.pk), "kind": d.kind}
                                                                                                            for d, a in by_enc[e]]} for e in ordered]}
     inputs_hash = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode("utf-8")).hexdigest()
-    existing = AnalysisRun.objects.filter(case_id=case_id, inputs_hash=inputs_hash).first()
-    if existing is not None:
-        jobs.finish(job, ok=True, outcome="run_exists")
-        return job
+    if AnalysisRun.objects.filter(case_id=case_id, inputs_hash=inputs_hash).exists():
+        return _finish_if_owner(job, "run_exists")
     encounters = [{"label": e.label, "date": e.date.isoformat(), "sources": [{"document_id": d.pk, "kind": d.kind, "artifact": a.source_json} for d, a in by_enc[e]]} for e in ordered]
     result, versions = worker.analyse(_patient_id(case_id), encounters)
     engines_used = {str(d.pk): {"engine": a.engine, "engine_version": a.engine_version, "artifact": str(a.pk), "units": a.unit_count} for d, a in usable}
     documents = {str(d.pk): {"name": d.original_name, "file_type": d.file_type, "kind": d.kind, "sha256": d.sha256, "encounter": d.encounter.label, "encounter_date": d.encounter.date.isoformat()}
                  for d, _ in usable}
-    snapshot = {"documents": documents, "excluded_documents": excluded, "events": result["events"], "timeline": result["timeline"], "ingest_problems": result["ingest_problems"],
-                "source_map": result["source_map"], "inputs": inputs}
-    with transaction.atomic():
-        number = (AnalysisRun.objects.filter(case_id=case_id).aggregate(m=Max("number"))["m"] or 0) + 1
-        run_row = AnalysisRun.objects.create(case_id=case_id, number=number, inputs_hash=inputs_hash, pipeline=dict(versions, engines=engines_used), snapshot=snapshot,
-                                             finding_count=len(result["findings"]))
-        Finding.objects.bulk_create([Finding(run=run_row, case_id=case_id, key=f["id"], fingerprint=f["fingerprint"], group=f["group"], kind=f["kind"], routine=bool(f["routine"]),
-                                             title=f["title"][:200], payload=f) for f in result["findings"]])
-        audit.record("analysis.run_created", case=case_id, run=number, findings=len(result["findings"]))
-    jobs.finish(job, ok=True, outcome="run_created")
+    snapshot = {"documents": documents, "excluded_documents": excluded, "complete": not excluded, "documents_in_case": len(docs), "events": result["events"], "timeline": result["timeline"],
+                "ingest_problems": result["ingest_problems"], "source_map": result["source_map"], "inputs": inputs}
+    try:
+        with transaction.atomic():
+            if not jobs.owns(job):
+                return job
+            Case.objects.select_for_update().get(pk=case_id)                  # one run is numbered and written at a time per case
+            if AnalysisRun.objects.filter(case_id=case_id, inputs_hash=inputs_hash).exists():
+                jobs.finish(job, ok=True, outcome="run_exists")
+                return job
+            number = (AnalysisRun.objects.filter(case_id=case_id).aggregate(m=Max("number"))["m"] or 0) + 1
+            run_row = AnalysisRun.objects.create(case_id=case_id, number=number, inputs_hash=inputs_hash, pipeline=dict(versions, engines=engines_used), snapshot=snapshot,
+                                                 finding_count=len(result["findings"]))
+            Finding.objects.bulk_create([Finding(run=run_row, case_id=case_id, key=f["id"], fingerprint=f["fingerprint"], group=f["group"], kind=f["kind"], routine=bool(f["routine"]),
+                                                 title=f["title"][:200], payload=f) for f in result["findings"]])
+            audit.record("analysis.run_created", case=case_id, run=number, findings=len(result["findings"]), documents=len(usable), complete=not excluded)
+            jobs.finish(job, ok=True, outcome="run_created")
+    except IntegrityError:                                                      # another worker wrote the same inputs first: theirs stands, nothing is overwritten
+        return _finish_if_owner(job, "run_exists")
     return job
 
 

@@ -379,7 +379,8 @@ class NotRead(Base):
         self.assertEqual(set(run.snapshot["documents"]), {str(good.pk)})
         self.assertEqual([(e["document_id"], e["state"], e["detail"]) for e in run.snapshot["excluded_documents"]], [(str(bad.pk), "unsupported", "unsupported_format")])
         page = self.client_coord.get(self.findings_url()).content.decode()
-        self.assertIn("This run is incomplete", page)
+        self.assertIn("incomplete", page)
+        self.assertIn("could not be used in this run", page)
         self.assertIn("rx2.png", page)
 
     def test_a_document_with_no_encounter_is_never_queued(self):
