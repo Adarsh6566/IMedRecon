@@ -1,10 +1,11 @@
-"""Candidate: Tesseract through its command line (TSV output). Evaluation only. Apache-2.0 engine; Linux package `tesseract-ocr` (+ `tesseract-ocr-eng`).
+"""Candidate: Tesseract through its command line (TSV output). OMP_THREAD_LIMIT=1: its OpenMP threads oversubscribe small machines and made a page take seconds. Evaluation only. Apache-2.0 engine; Linux package `tesseract-ocr` (+ `tesseract-ocr-eng`).
 
 Word boxes and per-word confidence (0-100 in the TSV, scaled to 0-1) come straight from the engine. Page segmentation mode and an optional upscale are parameters so the benchmark can
 compare them; the choice made there is recorded in the report (it is tuned on the same synthetic corpus it is scored on, which makes the number optimistic).
 """
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 
@@ -39,7 +40,7 @@ class TesseractReader:
         prepared = prepare(path, self.scale)
         try:
             try:
-                run = subprocess.run([exe, prepared.path, "stdout", "-l", self.lang, "--psm", str(self.psm), "--dpi", "300", "tsv"], capture_output=True, timeout=self.timeout)
+                run = subprocess.run([exe, prepared.path, "stdout", "-l", self.lang, "--psm", str(self.psm), "--dpi", "300", "tsv"], capture_output=True, timeout=self.timeout, env=dict(os.environ, OMP_THREAD_LIMIT="1"))
             except subprocess.TimeoutExpired as exc:
                 raise AdapterError("tesseract timed out on %s" % path) from exc
             if run.returncode != 0:

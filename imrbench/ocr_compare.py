@@ -106,6 +106,8 @@ def run_reader(reader, plan: dict, manifest: dict, img_dir: str, profiles=None, 
             failures[it["id"]] = str(exc)
             rs = RecognizedSource(it["source_id"], "document", path, "", getattr(reader, "name", "?"), None, [], False, {}, ["engine failure: %s" % exc])
         timings.append({"id": it["id"], "profile": it["profile"], "seconds": time.perf_counter() - t})
+        if len(timings) % 20 == 0:
+            print("  %d images, %.1f s so far" % (len(timings), sum(x["seconds"] for x in timings)), file=sys.stderr, flush=True)
         rs.source_id = it["source_id"]
         recognized[it["id"]] = rs
         if save_dir:
