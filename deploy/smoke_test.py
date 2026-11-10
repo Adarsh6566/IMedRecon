@@ -191,7 +191,7 @@ def phase_transport(c, host_port, plain_port):
     check("server header reveals no version", re.fullmatch(r"nginx", low.get("server", "nginx")) is not None, low.get("server"))
     check("request id returned", bool(low.get("x-request-id")))
     s, h, b = c.get("/static/web/app.css")
-    check("static file served by the proxy with a long cache lifetime", s == 200 and "immutable" in {k.lower(): v for k, v in h.items()}.get("cache-control", ""))
+    check("static file served by the proxy with a long cache lifetime", s == 200 and "immutable" in {k.lower(): v for k, v in h.items()}.get("cache-control", ""), (s, h, b[:120]))
     s, h, b = c.get("/cases/")
     check("anonymous access to a private page redirects to sign-in", s == 302 and h.get("Location", "").startswith("/login/"))
     ctx = ssl.create_default_context(cafile=os.path.join(ROOT, "deploy", "secrets", "proxy.crt"))
@@ -264,7 +264,7 @@ def phase_workflow(base, cafile, users):
         with open(os.path.join(FIX, fname), "rb") as fh:
             content = fh.read()
         fields = {"new_label": label, "new_date": date} if label else {"encounter": encounter["E2"]}
-        s, h, body = c.upload(upload_url, fields, fname, content, page=upload_url)
+        s, h, body = c.upload(upload_url, fields, fname, content, page="/cases/%s/documents/" % case_id)
         check("upload %s accepted" % fname, s == 302, (s, body[:200]))
         if label == "E2":
             encounter["E2"] = encounter_id(case_id, "E2")
@@ -368,7 +368,7 @@ def phase_worker_failure(c, case_id):
     dc("stop", "worker")
     unique = b"start,drug,strength,frequency,duration,status\n2024-12-01,Metformin,500 mg,BD,30 days,active\n2024-11-01,Amlodipine,5 mg,OD,30 days,active\n"
     url = "/cases/%s/documents/upload/" % case_id
-    s, _, body = c.upload(url, {"encounter": encounter_id(case_id, "E2")}, "extra.csv", unique, page=url)
+    s, _, body = c.upload(url, {"encounter": encounter_id(case_id, "E2")}, "extra.csv", unique, page="/cases/%s/documents/" % case_id)
     check("an upload is accepted while the worker is down", s == 302, (s, body[:200]))
     time.sleep(4)
     p = manage("web", "queue_status", "--max-queued-age", "2", "--fail-on-stale", ok=False)
