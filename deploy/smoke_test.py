@@ -521,7 +521,9 @@ def phase_worker_failure(c, case_id):
     check("after the worker restarts the waiting job is processed", state.get("queued") == 0 and state.get("running") == 0, state)
     check("worker health check passes while the worker runs", dc("exec", "-T", "worker", "python", "manage.py", "worker_health", ok=False).returncode == 0)
     p = manage("web", "queue_status", "--fail-on-stale", ok=False)
-    check("the queue is healthy again", p.returncode == 0, p.stdout)
+    rep = json.loads(p.stdout.strip().splitlines()[-1])
+    check("the queue is healthy again (the only failure on record is the deliberately unreadable noisy scan)", rep["problems"] in ([], ["recent_failures"]) and rep["failed_in_window"] in ({}, {"recognition_failed": 1})
+          and rep["queued"] == 0 and rep["running"] == 0 and rep["running_past_lease"] == 0, rep)
 
 
 def phase_backup_restore(base, cafile, users, case_id, tmp):

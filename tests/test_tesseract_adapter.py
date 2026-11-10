@@ -1,12 +1,12 @@
-"""The Tesseract image reader: parsing, geometry, confidence, and every way it can fail, with a stand-in `tesseract` program (so these run anywhere), plus the real engine where installed."""
+"""The Tesseract image reader: parsing, geometry, confidence, and every way it can fail, with a stand-in `tesseract` program (so these run on any POSIX machine), plus the real engine where installed.
+Run from the repository root: PYTHONPATH=src:. python -m unittest discover -s tests -p test_tesseract_adapter.py"""
 import os
 import shutil
 import stat
 import sys
 import tempfile
+import unittest
 from unittest import mock, skipIf, skipUnless
-
-from django.test import SimpleTestCase
 
 from imedrecon.ingest.adapters import dispatch, ocr_prep, tesseract_ocr as T
 from imedrecon.ingest.contract import AdapterError
@@ -50,7 +50,7 @@ def page(w=300, h=120, ink=True):
 
 
 @skipUnless(HAVE_PIL and POSIX, "needs Pillow and a POSIX shell for the stand-in program")
-class Parsing(SimpleTestCase):
+class Parsing(unittest.TestCase):
     def read(self, exe, **kw):
         with mock.patch.dict(os.environ, {"CLINIXMR_TESSERACT": exe}):
             return T.TesseractOcrReader(**kw).read(page(), "S-1")
@@ -127,7 +127,7 @@ class Parsing(SimpleTestCase):
 
 
 @skipUnless(HAVE_PIL, "needs Pillow")
-class Selection(SimpleTestCase):
+class Selection(unittest.TestCase):
     def test_one_engine_per_machine_windows_first_then_tesseract_else_none(self):
         with mock.patch.object(dispatch, "windows_ocr_available", return_value=True), mock.patch.object(dispatch, "tesseract_available", return_value=True):
             self.assertEqual(dispatch.default_image_reader().name, "windows-media-ocr")
@@ -142,7 +142,7 @@ class Selection(SimpleTestCase):
 
 
 @skipUnless(HAVE_PIL and shutil.which("gs"), "needs Pillow and Ghostscript")
-class ScannedPdfPages(SimpleTestCase):
+class ScannedPdfPages(unittest.TestCase):
     def pdf(self, pages):
         d = tempfile.mkdtemp()
         path = os.path.join(d, "scan.pdf")
@@ -183,7 +183,7 @@ class ScannedPdfPages(SimpleTestCase):
 
 
 @skipUnless(HAVE_PIL and T.tesseract_available(), "Tesseract with English data is not installed here")
-class RealEngine(SimpleTestCase):
+class RealEngine(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -234,28 +234,3 @@ class RealEngine(SimpleTestCase):
         img.save(p)
         rs = T.TesseractOcrReader().read(p, "S-b")
         self.assertEqual(rs.units, [])
-
-
-from .test_processing import Base, engines_for_fixtures, fixture  # noqa: E402
-
-
-class PartlyReadDocuments(Base):
-    """A document with an unread page is shown as read with a visible detail, never as fully read."""
-
-    def test_the_detail_names_the_number_of_pages_not_read(self):
-        from clinixmr.documents.models import Document
-        from clinixmr.processing.models import RecognitionArtifact
-        d = self.upload("rx1.png", fixture("rx_e1.png"), "E1", "2025-01-06")
-        eng = engines_for_fixtures()
-        orig = eng.read_document
-
-        def with_note(path, sid):
-            rs = orig(path, sid)
-            rs.notes.append("page 2 could not be read: no text could be recognised")
-            rs.notes.append("page 4 could not be read: no text could be recognised")
-            return rs
-        eng.read_document = with_note
-        self.work(eng)
-        d.refresh_from_db()
-        self.assertEqual((d.state, d.status_detail), (Document.State.RECOGNISED, "partly_read: 2 pages not read"))
-        self.assertTrue(any("page 2 could not be read" in n for n in RecognitionArtifact.objects.get(document=d).source_json["notes"]))

@@ -128,7 +128,7 @@ jobs:
         run: python -m unittest clinixmr.tests.test_landlock -v 2>&1 | tee ll.log && ! grep -E "(Boundary|ControlRun|FunctionalityAndLimitsSurvive).*skipped" ll.log
       - name: Tesseract adapter - stand-in program tests and the real engine (must not be skipped)
         shell: bash
-        run: python manage.py test clinixmr.tests.test_tesseract_adapter -v 2 2>&1 | tee tess.log && ! grep -E "(Parsing|RealEngine|ScannedPdfPages).*skipped" tess.log
+        run: python -m unittest discover -s tests -p "test_tesseract_adapter.py" -v 2>&1 | tee tess.log && ! grep -E "(Parsing|RealEngine|ScannedPdfPages).*skipped" tess.log
       - name: Worker path under the policy (real readers) and sandbox limits
         shell: bash
         run: python manage.py test clinixmr.tests.test_isolated_fs clinixmr.tests.test_sandbox -v 2 2>&1 | tee iso.log && ! grep -E "RealReadersUnderTheKernelPolicy.*skipped" iso.log
