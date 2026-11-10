@@ -59,7 +59,7 @@ The worker therefore has no route to the internet or to the web tier, cannot wri
 
 ## Reverse proxy and TLS (`deploy/nginx`)
 
-TLS 1.2/1.3 only, no session tickets, HTTP redirects to HTTPS, static files with a one-year immutable cache, `client_max_body_size 101m`, a rate limit on `/login/` and `/mfa/verify/` (10/min per address, burst 10; the application keeps its per-account lockout), the client's `X-Forwarded-For` replaced, a request id generated per request and passed on, JSON access log without query strings. The certificate is **self-signed** in the generated secrets: use a real certificate (or put an ACME client or a managed load balancer in front) for any real host. HSTS and the other headers come from the application.
+TLS 1.2/1.3 only, no session tickets, HTTP redirects to HTTPS, static files with a one-year immutable cache, `client_max_body_size 101m`, a rate limit on form submissions to `/login/` and `/mfa/verify/` (20/min per address, burst 10; the application keeps its per-account lockout), the client's `X-Forwarded-For` replaced, a request id generated per request and passed on, JSON access log without query strings. The certificate is **self-signed** in the generated secrets: use a real certificate (or put an ACME client or a managed load balancer in front) for any real host. HSTS and the other headers come from the application.
 
 ## Health and operational visibility
 
