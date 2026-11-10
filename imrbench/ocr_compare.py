@@ -193,7 +193,7 @@ def confidence_reliability(plan: dict, manifest: dict, recognized: dict) -> dict
             "clear": dict(clear, share=M.rate(clear["n"], total), wrong_rate=M.rate(clear["wrong"], clear["n"])),
             "below_threshold": dict(unsure, share=M.rate(unsure["n"], total), wrong_rate=M.rate(unsure["wrong"], unsure["n"])),
             "no_confidence": dict(unknown, share=M.rate(unknown["n"], total), wrong_rate=M.rate(unknown["wrong"], unknown["n"])),
-            "ece": M.ece(confs, correct) if confs else None}
+            "ece": M.ece(confs, correct)[0] if confs else None, "reliability_table": M.ece(confs, correct)[1] if confs else []}
 
 
 def image_conditions(plan: dict, manifest: dict, recognized: dict) -> dict:
