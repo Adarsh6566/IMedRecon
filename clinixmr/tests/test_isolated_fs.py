@@ -115,3 +115,21 @@ class FailClosedInTheWorker(Staged):
                 Command().preflight(fake, __import__("django.conf", fromlist=["settings"]).settings)
         with override_settings(FS_ISOLATION="auto"), mock.patch("clinixmr.processing.management.commands.sandbox_selftest.run_selftest", return_value={"problems": ["x"]}):
             Command().preflight(fake, __import__("django.conf", fromlist=["settings"]).settings)              # auto: logged, not fatal
+
+
+class SelftestCommandOutput(SimpleTestCase):
+    def test_json_mode_ends_with_one_json_line_even_when_problems_are_found(self):
+        import io
+        import json
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        out = io.StringIO()
+        fake = {"problems": ["something got through"], "results": {"read_assigned": "allowed"}, "controls": ["scrubbed_environment"], "not_enforced": [], "targets": {}}
+        with mock.patch("clinixmr.processing.management.commands.sandbox_selftest.run_selftest", return_value=fake), self.assertRaises(CommandError):
+            call_command("sandbox_selftest", "--json", stdout=out, stderr=io.StringIO())
+        self.assertEqual(json.loads(out.getvalue().strip().splitlines()[-1])["problems"], ["something got through"])
+        clean = dict(fake, problems=[])
+        out = io.StringIO()
+        with mock.patch("clinixmr.processing.management.commands.sandbox_selftest.run_selftest", return_value=clean):
+            call_command("sandbox_selftest", "--json", stdout=out)
+        self.assertEqual(json.loads(out.getvalue().strip().splitlines()[-1])["problems"], [])

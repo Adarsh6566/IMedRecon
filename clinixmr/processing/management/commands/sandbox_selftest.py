@@ -62,4 +62,5 @@ class Command(BaseCommand):
             for p in report["problems"]:
                 self.stderr.write("PROBLEM: %s" % p)
             raise CommandError("%d problem(s): the decoder boundary does not hold" % len(report["problems"]))
-        self.stdout.write("OK: %s" % ("control run (policy off): the probes can see holes" if control else "every probe was refused by the kernel"))
+        if not as_json:
+            self.stdout.write("OK: %s" % ("control run (policy off): the probes can see holes" if control else "every probe was refused by the kernel"))
