@@ -23,7 +23,8 @@ COPY manage.py /app/manage.py
 COPY clinixmr /app/clinixmr
 COPY deploy/entrypoint.sh deploy/healthcheck.py /app/deploy/
 RUN chmod 0555 /app/deploy/entrypoint.sh \
- && DJANGO_SECRET_KEY=build-time-only CLINIXMR_SETTINGS=clinixmr.settings.test python manage.py collectstatic --noinput >/dev/null
+ && DJANGO_SECRET_KEY=build-time-only CLINIXMR_SETTINGS=clinixmr.settings.test python manage.py collectstatic --noinput >/dev/null \
+ && chmod -R a+rX /app/staticfiles
 USER 10001:10001
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 CMD ["python", "/app/deploy/healthcheck.py"]
