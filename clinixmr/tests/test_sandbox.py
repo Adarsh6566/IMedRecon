@@ -233,7 +233,9 @@ class WorkerUsesTheSandbox(TestCase):
         from clinixmr.processing import runner
         with open(fixture_path("history_e2.csv"), "rb") as fh:
             doc = self.base.upload("history.csv", fh.read(), "E2", "2025-04-07")
-        runner.work("w1", IsolatedEngines(limits=sandbox.Limits(wall_seconds=0.05, cpu_seconds=100, memory_bytes=2 << 30, max_processes=16, max_scratch_bytes=64 << 20)), once=True)
+        sleeper = ([sys.executable, "-c", "import time; time.sleep(60)"], {})                    # a child that never answers: deterministic, unlike racing the real reader against a tiny limit
+        with mock.patch.object(sandbox, "python_child", return_value=sleeper):
+            runner.work("w1", IsolatedEngines(limits=sandbox.Limits(wall_seconds=1.5, cpu_seconds=100, memory_bytes=2 << 30, max_processes=16, max_scratch_bytes=64 << 20)), once=True)
         doc.refresh_from_db()
         self.assertEqual((doc.state, doc.status_detail), (Document.State.FAILED, "recognition_failed"))
         ev = AuditEvent.objects.filter(type="document.not_recognised").latest("seq")
