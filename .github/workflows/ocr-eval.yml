@@ -42,8 +42,17 @@ jobs:
           for scale in 1 2; do
             python -m imrbench.ocr_compare run --engine rapidocr --scale $scale --out artifacts/ocr-eval/rapidocr-scale$scale > /dev/null
           done
+      - name: Failure-case set (small, skewed, low-resolution, fax-like, noisy, table, multi-page PDF, look-alike names and strengths)
+        run: |
+          for psm in 3 4 6; do for scale in 1 2; do
+            python -m imrbench.ocr_stress run --engine tesseract --psm $psm --scale $scale --out artifacts/ocr-eval/stress-tesseract-psm$psm-scale$scale > /dev/null
+          done; done
+          for scale in 1 2; do
+            python -m imrbench.ocr_stress run --engine rapidocr --scale $scale --out artifacts/ocr-eval/stress-rapidocr-scale$scale > /dev/null
+          done
+          python -m imrbench.ocr_stress report --runs artifacts/ocr-eval/stress-* --out artifacts/ocr-eval/stress-report.md > /dev/null
       - name: Report
-        run: python -m imrbench.ocr_compare report --runs artifacts/ocr-eval/windows artifacts/ocr-eval/tesseract-* artifacts/ocr-eval/rapidocr-* --out artifacts/ocr-eval/report.md
+        run: python -m imrbench.ocr_compare report --runs artifacts/ocr-eval/windows artifacts/ocr-eval/tesseract-psm* artifacts/ocr-eval/rapidocr-scale* --out artifacts/ocr-eval/report.md
       - uses: actions/upload-artifact@v4
         if: always()
         with:
