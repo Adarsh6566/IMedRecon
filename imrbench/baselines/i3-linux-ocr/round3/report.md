@@ -2,10 +2,10 @@
 
 SYNTHETIC - not evidence of clinical or real-world performance
 
-* **windows-media-ocr (stored I-1 run)** - Windows.Media.Ocr, run once for the I-1 baseline (not re-run; scored here by the same code); hardware: Intel(R) Xeon(R) 6975P-C
-* **tesseract [production-psm3]** - tesseract 5.3.4, language eng, production-psm3; hardware: Intel(R) Xeon(R) 6975P-C
-* **tesseract [production-psm3-deskew]** - tesseract 5.3.4, language eng, production-psm3-deskew; hardware: Intel(R) Xeon(R) 6975P-C
-* **rapidocr [scale2]** - rapidocr-onnxruntime 1.4.4, onnxruntime 1.31.1 [scale2]; hardware: Intel(R) Xeon(R) 6975P-C
+* **windows-media-ocr (stored I-1 run)** - Windows.Media.Ocr, run once for the I-1 baseline (not re-run; scored here by the same code); hardware: AMD EPYC 9V45 96-Core Processor
+* **tesseract [production-psm3]** - tesseract 5.3.4, language eng, production-psm3; hardware: AMD EPYC 9V45 96-Core Processor
+* **tesseract [production-psm3-deskew]** - tesseract 5.3.4, language eng, production-psm3-deskew; hardware: AMD EPYC 9V45 96-Core Processor
+* **rapidocr [scale2]** - rapidocr-onnxruntime 1.4.4, onnxruntime 1.31.1 [scale2]; hardware: AMD EPYC 9V45 96-Core Processor
 
 ## Recognition quality by profile
 
@@ -18,11 +18,11 @@ SYNTHETIC - not evidence of clinical or real-world performance
 | tesseract [production-psm3] | P0 | 0.3% | 90.3% | 97.4% | 100.0% | 42/7/0/0/0/0 | 0.0% | 0.0% |
 | tesseract [production-psm3] | P1 | 0.6% | 86.4% | 96.3% | 100.0% | 38/11/0/0/0/0 | 0.0% | 0.0% |
 | tesseract [production-psm3] | P2 | 1.0% | 73.8% | 94.9% | 97.0% | 30/18/1/0/0/0 | 0.0% | 0.0% |
-| tesseract [production-psm3] | P3 | 100.0% | 0.0% | 0.0% | 0.0% | 0/0/0/0/49/0 | 100.0% | 0.0% |
+| tesseract [production-psm3] | P3 | 100.0% | 0.0% | 0.0% | 0.0% | 0/0/0/0/6/43 | 100.0% | 0.0% |
 | tesseract [production-psm3-deskew] | P0 | 0.3% | 90.3% | 97.4% | 100.0% | 42/7/0/0/0/0 | 0.0% | 0.0% |
 | tesseract [production-psm3-deskew] | P1 | 1.1% | 85.4% | 95.4% | 100.0% | 37/10/2/0/0/0 | 0.0% | 0.0% |
 | tesseract [production-psm3-deskew] | P2 | 0.6% | 79.6% | 96.3% | 99.0% | 33/16/0/0/0/0 | 0.0% | 0.0% |
-| tesseract [production-psm3-deskew] | P3 | 100.0% | 0.0% | 0.0% | 0.0% | 0/0/0/0/49/0 | 100.0% | 0.0% |
+| tesseract [production-psm3-deskew] | P3 | 100.0% | 0.0% | 0.0% | 0.0% | 0/0/0/0/6/43 | 100.0% | 0.0% |
 | rapidocr [scale2] | P0 | 10.4% | 80.6% | 93.4% | 88.9% | 34/5/9/1/0/0 | 2.0% | 0.0% |
 | rapidocr [scale2] | P1 | 13.6% | 71.8% | 89.4% | 85.9% | 34/5/4/5/1/0 | 12.2% | 0.0% |
 | rapidocr [scale2] | P2 | 19.1% | 11.7% | 94.9% | 80.8% | 5/6/36/2/0/0 | 4.1% | 0.0% |
@@ -58,6 +58,6 @@ SYNTHETIC - not evidence of clinical or real-world performance
 | engine | mean s/image (warm) | median | p95 | first image (cold) | peak RSS MB (self / children) | line-union IoU (mean) | words outside every gold line | CLEAR words wrong | below-threshold words wrong | ECE |
 |---|---|---|---|---|---|---|---|---|---|---|
 | windows-media-ocr (stored I-1 run) | - | - | - | - | - / - | 0.837 | 0.0% | - | - | - |
-| tesseract [production-psm3] | 0.127 | 0.121 | 0.183 | 0.133 | 37.2 / 43.6 | 0.9331 | 0.0% | 0.9% | 40.4% | 0.046 |
-| tesseract [production-psm3-deskew] | 0.192 | 0.182 | 0.302 | 0.165 | 44.3 / 44.3 | 0.9408 | 0.0% | 1.0% | 44.9% | 0.047 |
-| rapidocr [scale2] | 1.141 | 1.074 | 2.066 | 1.613 | 671.0 / 0.0 | 0.8633 | 0.0% | 9.4% | 55.2% | 0.091 |
+| tesseract [production-psm3] | 0.116 | 0.112 | 0.162 | 0.129 | 38.4 / 43.6 | 0.9331 | 0.0% | 0.9% | 40.4% | 0.046 |
+| tesseract [production-psm3-deskew] | 0.169 | 0.16 | 0.256 | 0.143 | 43.1 / 43.1 | 0.9408 | 0.0% | 1.0% | 44.9% | 0.047 |
+| rapidocr [scale2] | 0.863 | 0.802 | 1.625 | 1.496 | 690.4 / 0.0 | 0.8633 | 0.0% | 9.4% | 55.2% | 0.091 |

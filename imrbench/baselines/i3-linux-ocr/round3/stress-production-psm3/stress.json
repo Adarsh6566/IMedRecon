@@ -400,7 +400,7 @@
    "words": 79
   },
   {
-   "cer": 0.11830985915492957,
+   "cer": 0.07042253521126761,
    "classes": {
     "duration": {
      "exact": 3,
@@ -433,11 +433,11 @@
    "lines": [
     {
      "cer": [
-      5,
+      1,
       53
      ],
      "gold": "Tab Metformin 500 mg 1 tab 1-0-1 after food x 30 days",
-     "hyp": "Metformin 500 mg } tab 1-0-1 after food x 30 days"
+     "hyp": "Tab Metformin 500 mg } tab 1-0-1 after food x 30 days"
     },
     {
      "cer": [
@@ -457,11 +457,11 @@
     },
     {
      "cer": [
-      12,
+      4,
       37
      ],
      "gold": "Tab Glipizide 5 mg 1 tab BD x 30 days",
-     "hyp": "Tab Tab Glipizide 5 mg! tab BD 30 days days"
+     "hyp": "Tab Glipizide 5 mg! tab BD 30 days"
     },
     {
      "cer": [
@@ -489,11 +489,11 @@
     },
     {
      "cer": [
-      11,
+      6,
       44
      ],
      "gold": "Tab Levothyroxine 100 mcg 1 tab OD x 90 days",
-     "hyp": "Tab Levothyrox! ne 100 mes 1 tab OD 90"
+     "hyp": "Tab Levothyrox! ne 100 mes 1 tab OD 90 days"
     }
    ],
    "notes": [],
@@ -528,7 +528,7 @@
     }
    },
    "confidently_wrong": [],
-   "failed": false,
+   "failed": true,
    "id": "S06-skew-12deg",
    "lines": [
     {
@@ -597,11 +597,9 @@
     }
    ],
    "notes": [
-    "no text was recognised on this page"
+    "engine failure: no text could be recognised on S06-skew-12deg.png although the page is not blank (heavy noise, very small text or a layout this reader does not handle)"
    ],
-   "page_units": {
-    "1": "px"
-   },
+   "page_units": {},
    "scenario": "skew 12 degrees",
    "words": 0
   },
@@ -1250,7 +1248,7 @@
   }
  ],
  "label": "tesseract [production-psm3]",
- "seconds_total": 2.68,
+ "seconds_total": 2.47,
  "summary": {
   "by_class": {
    "duration": {

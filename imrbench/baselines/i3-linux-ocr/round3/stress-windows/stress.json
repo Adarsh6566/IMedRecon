@@ -284,7 +284,7 @@
     }
    ],
    "notes": [
-    "engine failure: Windows OCR returned unreadable output for C:\\Users\\DELL\\AppData\\Local\\Temp\\ocr-stress-mfiv0nef\\images/S03-small-14px-courier.png"
+    "engine failure: Windows OCR returned unreadable output for C:\\Users\\DELL\\AppData\\Local\\Temp\\ocr-stress-6zh6xgjy\\images/S03-small-14px-courier.png"
    ],
    "page_units": {},
    "scenario": "very small text, 14 px, Courier",
@@ -390,10 +390,12 @@
    "words": 81
   },
   {
-   "cer": 0.01971830985915493,
+   "cer": 0.08450704225352113,
    "classes": {
     "duration": {
-     "exact": 8
+     "exact": 5,
+     "missing": 3,
+     "silent_wrong_or_missing": 3
     },
     "frequency": {
      "exact": 8
@@ -416,27 +418,27 @@
    "lines": [
     {
      "cer": [
-      1,
+      6,
       53
      ],
      "gold": "Tab Metformin 500 mg 1 tab 1-0-1 after food x 30 days",
-     "hyp": "Tab Metformin 500 mg I tab 1-0-1 after food x 30 days"
+     "hyp": "Tab Metformin 500 mg I tab 1-0-1 after food x 30"
     },
     {
      "cer": [
-      1,
+      6,
       40
      ],
      "gold": "Tab Metformin 850 mg 1 tab TDS x 14 days",
-     "hyp": "Tab Metformin 850 mg I tab TDS x 14 days"
+     "hyp": "Tab Metformin 850 mg I tab TDS x 14"
     },
     {
      "cer": [
-      1,
+      6,
       56
      ],
      "gold": "Tab Glimepiride 2 mg 1 tab OD before breakfast x 30 days",
-     "hyp": "Tab Glimepiride 2 mg I tab OD before breakfast x 30 days"
+     "hyp": "Tab Glimepiride 2 mg I tab OD before breakfast x 30"
     },
     {
      "cer": [
@@ -464,19 +466,19 @@
     },
     {
      "cer": [
-      1,
+      5,
       43
      ],
      "gold": "Tab Levothyroxine 50 mcg 1 tab OD x 90 days",
-     "hyp": "Tab Levothyroxine 50 mcg I tab OD x 90 days"
+     "hyp": "Levothyroxine 50 mcg I tab OD x 90 days"
     },
     {
      "cer": [
-      1,
+      5,
       44
      ],
      "gold": "Tab Levothyroxine 100 mcg 1 tab OD x 90 days",
-     "hyp": "Tab Levothyroxine 100 mcg I tab OD x 90 days"
+     "hyp": "Levothyroxine 100 mcg I tab OD x 90 days"
     }
    ],
    "notes": [],
@@ -487,24 +489,35 @@
    "words": 84
   },
   {
-   "cer": 0.017699115044247787,
+   "cer": 0.5014749262536873,
    "classes": {
     "duration": {
-     "exact": 8
+     "exact": 1,
+     "missing": 7,
+     "silent_wrong_or_missing": 7
     },
     "frequency": {
-     "exact": 8
+     "exact": 5,
+     "missing": 3,
+     "silent_wrong_or_missing": 3
     },
     "name": {
-     "exact": 8
+     "exact": 4,
+     "missing": 2,
+     "silent_wrong_or_missing": 4,
+     "wrong": 2
     },
     "quantity": {
-     "exact": 2,
+     "exact": 1,
      "missing": 6,
-     "silent_wrong_or_missing": 6
+     "silent_wrong_or_missing": 7,
+     "wrong": 1
     },
     "strength": {
-     "exact": 8
+     "exact": 2,
+     "missing": 3,
+     "silent_wrong_or_missing": 6,
+     "wrong": 3
     }
    },
    "confidently_wrong": [],
@@ -513,67 +526,67 @@
    "lines": [
     {
      "cer": [
-      1,
+      24,
       43
      ],
      "gold": "Tab Levothyroxine 50 mcg 1 tab OD x 90 days",
-     "hyp": "Tab Levothyroxine 50 mcg I tab OD x 90 days"
+     "hyp": "I tab tab OD x 90 days"
     },
     {
      "cer": [
-      1,
+      17,
       44
      ],
      "gold": "Tab Levothyroxine 100 mcg 1 tab OD x 90 days",
-     "hyp": "Tab Levothyroxine 100 mcg I tab OD x 90 days"
+     "hyp": "Levothyroxine 50 mcg I before 90 days 14"
     },
     {
      "cer": [
-      1,
+      32,
       51
      ],
      "gold": "Cap Omeprazole 20 mg 1 cap BD before food x 14 days",
-     "hyp": "Cap Omeprazole 20 mg I cap BD before food x 14 days"
+     "hyp": "Levothyroxine Omeprazole 100 mcg cap BD HS x food x"
     },
     {
      "cer": [
-      1,
+      22,
       41
      ],
      "gold": "Tab Atorvastatin 40 mg 1 tab HS x 30 days",
-     "hyp": "Tab Atorvastatin 40 mg I tab HS x 30 days"
+     "hyp": "Tab mg I I tab 30 30 days"
     },
     {
      "cer": [
-      1,
+      19,
       37
      ],
      "gold": "Tab Atenolol 25 mg 1 tab OD x 30 days",
-     "hyp": "Tab Atenolol 25 mg I tab OD x 30 days"
+     "hyp": "Cap Atorvastatin 25 mg 40 mg tab OD x x days"
     },
     {
      "cer": [
-      0,
+      7,
       39
      ],
      "gold": "Tab Atenolol 50 mg 1/2 tab OD x 30 days",
-     "hyp": "Tab Atenolol 50 mg 1/2 tab OD x 30 days"
+     "hyp": "Tab Atenolol 50 mg I tab OD 5 ml 30 days"
     },
     {
      "cer": [
-      0,
+      24,
       45
      ],
      "gold": "Syp Paracetamol 250 mg/5 ml 5 ml TDS x 3 days",
-     "hyp": "Syp Paracetamol 250 mg/5 ml 5 ml TDS x 3 days"
+     "hyp": "Tab Atenolol Paracetamol 1/2 mg/5 ml BD x TDS x 3"
     },
     {
      "cer": [
-      1,
+      25,
       39
      ],
      "gold": "Tab Metoprolol 25 mg 1 tab BD x 30 days",
-     "hyp": "Tab Metoprolol 25 mg I tab BD x 30 days"
+     "hyp": "Tab 250 I tab 30"
     }
    ],
    "notes": [],
@@ -772,7 +785,7 @@
     }
    ],
    "notes": [
-    "engine failure: Windows OCR returned unreadable output for C:\\Users\\DELL\\AppData\\Local\\Temp\\ocr-stress-mfiv0nef\\images/S08-noisy-blurred.jpg"
+    "engine failure: Windows OCR returned unreadable output for C:\\Users\\DELL\\AppData\\Local\\Temp\\ocr-stress-6zh6xgjy\\images/S08-noisy-blurred.jpg"
    ],
    "page_units": {},
    "scenario": "heavy noise + blur + low contrast + JPEG 30",
@@ -1202,45 +1215,45 @@
   }
  ],
  "label": "windows-media-ocr [default]",
- "seconds_total": 9.54,
+ "seconds_total": 7.36,
  "summary": {
   "by_class": {
    "duration": {
-    "exact": 0.84,
-    "missing": 16,
+    "exact": 0.74,
+    "missing": 26,
     "n": 100,
     "wrong": 0
    },
    "frequency": {
-    "exact": 0.83,
-    "missing": 17,
+    "exact": 0.8,
+    "missing": 20,
     "n": 100,
     "wrong": 0
    },
    "name": {
-    "exact": 0.8152173913043478,
-    "missing": 16,
+    "exact": 0.7717391304347826,
+    "missing": 18,
     "n": 92,
-    "wrong": 1
+    "wrong": 3
    },
    "quantity": {
-    "exact": 0.62,
+    "exact": 0.61,
     "missing": 38,
     "n": 100,
-    "wrong": 0
+    "wrong": 1
    },
    "strength": {
-    "exact": 0.83,
-    "missing": 17,
+    "exact": 0.77,
+    "missing": 20,
     "n": 100,
-    "wrong": 0
+    "wrong": 3
    }
   },
-  "confidently_wrong_or_unflagged_missing": 105,
+  "confidently_wrong_or_unflagged_missing": 129,
   "critical_tokens": 492,
-  "exact": 0.7865853658536586,
+  "exact": 0.7378048780487805,
   "flagged_by_low_confidence": 0,
-  "missing": 0.21138211382113822,
-  "wrong": 0.0020325203252032522
+  "missing": 0.24796747967479674,
+  "wrong": 0.014227642276422764
  }
 }

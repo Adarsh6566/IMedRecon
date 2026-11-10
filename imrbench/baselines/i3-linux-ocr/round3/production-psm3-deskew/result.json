@@ -3,16 +3,16 @@
  "engine": "tesseract",
  "engine_version": "tesseract 5.3.4, language eng, production-psm3-deskew",
  "hardware": {
-  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
   "cpus": 2,
-  "memory_gb": 7.6,
-  "platform": "Linux-7.0.0-1014-aws-x86_64-with-glibc2.39",
+  "memory_gb": 7.7,
+  "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
   "python": "3.11.18"
  },
  "label": "tesseract [production-psm3-deskew]",
  "memory": {
-  "children": 44.3,
-  "self": 44.3,
+  "children": 43.1,
+  "self": 43.1,
   "self_before_engine": 28.9
  },
  "score": {
@@ -228,7 +228,51 @@
    "threshold": 0.85,
    "words_scored": 3163
   },
-  "failures": {},
+  "failures": {
+   "IMG-S-P001-1-RX-P3": "no text could be recognised on IMG-S-P001-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P002-1-RX-P3": "no text could be recognised on IMG-S-P002-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P002-3-RX-P3": "no text could be recognised on IMG-S-P002-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P002-4-RX-P3": "no text could be recognised on IMG-S-P002-4-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P003-2-RX-P3": "no text could be recognised on IMG-S-P003-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P003-3-RX-P3": "no text could be recognised on IMG-S-P003-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P003-4-RX-P3": "no text could be recognised on IMG-S-P003-4-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P004-1-RX-P3": "no text could be recognised on IMG-S-P004-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P004-3-RX-P3": "no text could be recognised on IMG-S-P004-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P006-3-RX-P3": "no text could be recognised on IMG-S-P006-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P007-3-RX-P3": "no text could be recognised on IMG-S-P007-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P008-2-RX-P3": "no text could be recognised on IMG-S-P008-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P009-2-RX-P3": "no text could be recognised on IMG-S-P009-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P009-3-RX-P3": "no text could be recognised on IMG-S-P009-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P009-4-RX-P3": "no text could be recognised on IMG-S-P009-4-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P010-2-RX-P3": "no text could be recognised on IMG-S-P010-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P010-3-RX-P3": "no text could be recognised on IMG-S-P010-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P012-1-RX-P3": "no text could be recognised on IMG-S-P012-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P012-2-RX-P3": "no text could be recognised on IMG-S-P012-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P012-3-RX-P3": "no text could be recognised on IMG-S-P012-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P012-4-RX-P3": "no text could be recognised on IMG-S-P012-4-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P013-2-RX-P3": "no text could be recognised on IMG-S-P013-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P013-5-RX-P3": "no text could be recognised on IMG-S-P013-5-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P014-1-RX-P3": "no text could be recognised on IMG-S-P014-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P014-2-RX-P3": "no text could be recognised on IMG-S-P014-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P015-1-RX-P3": "no text could be recognised on IMG-S-P015-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P016-1-RX-P3": "no text could be recognised on IMG-S-P016-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P017-1-RX-P3": "no text could be recognised on IMG-S-P017-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P017-2-RX-P3": "no text could be recognised on IMG-S-P017-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P018-1-RX-P3": "no text could be recognised on IMG-S-P018-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P019-1-RX-P3": "no text could be recognised on IMG-S-P019-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P020-5-RX-P3": "no text could be recognised on IMG-S-P020-5-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P021-1-RX-P3": "no text could be recognised on IMG-S-P021-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P021-2-RX-P3": "no text could be recognised on IMG-S-P021-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P022-1-RX-P3": "no text could be recognised on IMG-S-P022-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P024-2-RX-P3": "no text could be recognised on IMG-S-P024-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P026-1-RX-P3": "no text could be recognised on IMG-S-P026-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P026-3-RX-P3": "no text could be recognised on IMG-S-P026-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P027-1-RX-P3": "no text could be recognised on IMG-S-P027-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P028-2-RX-P3": "no text could be recognised on IMG-S-P028-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P028-4-RX-P3": "no text could be recognised on IMG-S-P028-4-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P030-2-RX-P3": "no text could be recognised on IMG-S-P030-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P030-4-RX-P3": "no text could be recognised on IMG-S-P030-4-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)"
+  },
   "locator_quality": {
    "gold_lines": 412,
    "lines_with_a_located_word": 309,
@@ -513,8 +557,8 @@
     "document_usable_rate": 0.0,
     "documents": {
      "degraded": 0,
-     "empty": 49,
-     "engine_failure": 0,
+     "empty": 6,
+     "engine_failure": 43,
      "good": 0,
      "perfect": 0,
      "severe": 0
@@ -569,999 +613,999 @@
   }
  },
  "speed": {
-  "first_image_seconds": 0.165,
+  "first_image_seconds": 0.143,
   "images": 196,
-  "mean_seconds": 0.192,
+  "mean_seconds": 0.169,
   "mean_seconds_by_profile": {
-   "P0": 0.148,
-   "P1": 0.199,
-   "P2": 0.219,
-   "P3": 0.199
+   "P0": 0.132,
+   "P1": 0.176,
+   "P2": 0.193,
+   "P3": 0.176
   },
-  "median_seconds": 0.182,
-  "p95_seconds": 0.302,
-  "total_seconds": 37.56
+  "median_seconds": 0.16,
+  "p95_seconds": 0.256,
+  "total_seconds": 33.19
  },
  "timings": [
   {
    "id": "IMG-S-P001-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.16505768899997975
+   "seconds": 0.1425897010000199
   },
   {
    "id": "IMG-S-P001-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.17354118200000812
+   "seconds": 0.15976034800002026
   },
   {
    "id": "IMG-S-P001-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.16817449799998485
+   "seconds": 0.1575851880000414
   },
   {
    "id": "IMG-S-P001-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.15852814700002682
+   "seconds": 0.1477663610000377
   },
   {
    "id": "IMG-S-P002-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.14030795400003626
+   "seconds": 0.1287435069999674
   },
   {
    "id": "IMG-S-P002-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.20488994900000534
+   "seconds": 0.18145537800000966
   },
   {
    "id": "IMG-S-P002-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.22743274800001245
+   "seconds": 0.19991642299999057
   },
   {
    "id": "IMG-S-P002-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.20867452099997763
+   "seconds": 0.1855566929999668
   },
   {
    "id": "IMG-S-P002-3-RX-P0",
    "profile": "P0",
-   "seconds": 0.14947311999998192
+   "seconds": 0.13464177600002358
   },
   {
    "id": "IMG-S-P002-3-RX-P1",
    "profile": "P1",
-   "seconds": 0.2094128909999995
+   "seconds": 0.18612619300000688
   },
   {
    "id": "IMG-S-P002-3-RX-P2",
    "profile": "P2",
-   "seconds": 0.23091221900000392
+   "seconds": 0.20448219000002155
   },
   {
    "id": "IMG-S-P002-3-RX-P3",
    "profile": "P3",
-   "seconds": 0.19582491400001345
+   "seconds": 0.1735269819999985
   },
   {
    "id": "IMG-S-P002-4-RX-P0",
    "profile": "P0",
-   "seconds": 0.1108946949999563
+   "seconds": 0.09803782599999522
   },
   {
    "id": "IMG-S-P002-4-RX-P1",
    "profile": "P1",
-   "seconds": 0.1322872580000194
+   "seconds": 0.11840617299998257
   },
   {
    "id": "IMG-S-P002-4-RX-P2",
    "profile": "P2",
-   "seconds": 0.15346725699998842
+   "seconds": 0.13400057799998422
   },
   {
    "id": "IMG-S-P002-4-RX-P3",
    "profile": "P3",
-   "seconds": 0.14446304599999849
+   "seconds": 0.12976321700000426
   },
   {
    "id": "IMG-S-P003-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.13767419900000277
+   "seconds": 0.12406762800003435
   },
   {
    "id": "IMG-S-P003-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.1862037730000452
+   "seconds": 0.16722986600001377
   },
   {
    "id": "IMG-S-P003-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.19739855199998146
+   "seconds": 0.17518053999998529
   },
   {
    "id": "IMG-S-P003-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.16559635800001615
+   "seconds": 0.14561353900000995
   },
   {
    "id": "IMG-S-P003-2-RX-P0",
    "profile": "P0",
-   "seconds": 0.19700834899998654
+   "seconds": 0.17336988999994674
   },
   {
    "id": "IMG-S-P003-2-RX-P1",
    "profile": "P1",
-   "seconds": 0.27598411700000725
+   "seconds": 0.2432599129999744
   },
   {
    "id": "IMG-S-P003-2-RX-P2",
    "profile": "P2",
-   "seconds": 0.30542399699999123
+   "seconds": 0.2710428319999778
   },
   {
    "id": "IMG-S-P003-2-RX-P3",
    "profile": "P3",
-   "seconds": 0.27033822800001417
+   "seconds": 0.23739612899998974
   },
   {
    "id": "IMG-S-P003-3-RX-P0",
    "profile": "P0",
-   "seconds": 0.18844187500002363
+   "seconds": 0.1634378719999745
   },
   {
    "id": "IMG-S-P003-3-RX-P1",
    "profile": "P1",
-   "seconds": 0.28755832299998474
+   "seconds": 0.24930746600000475
   },
   {
    "id": "IMG-S-P003-3-RX-P2",
    "profile": "P2",
-   "seconds": 0.3105242899999894
+   "seconds": 0.2682549950000066
   },
   {
    "id": "IMG-S-P003-3-RX-P3",
    "profile": "P3",
-   "seconds": 0.26379372399998147
+   "seconds": 0.22761578699999063
   },
   {
    "id": "IMG-S-P003-4-RX-P0",
    "profile": "P0",
-   "seconds": 0.18599353700000165
+   "seconds": 0.1584608000000003
   },
   {
    "id": "IMG-S-P003-4-RX-P1",
    "profile": "P1",
-   "seconds": 0.27306683000000476
+   "seconds": 0.22926493700003903
   },
   {
    "id": "IMG-S-P003-4-RX-P2",
    "profile": "P2",
-   "seconds": 0.26885546199997634
+   "seconds": 0.22944675700000516
   },
   {
    "id": "IMG-S-P003-4-RX-P3",
    "profile": "P3",
-   "seconds": 0.2713079920000041
+   "seconds": 0.23144958699998597
   },
   {
    "id": "IMG-S-P004-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.15127039700001887
+   "seconds": 0.12460631400000466
   },
   {
    "id": "IMG-S-P004-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.1945028920000027
+   "seconds": 0.16234928400001536
   },
   {
    "id": "IMG-S-P004-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.21122862300001088
+   "seconds": 0.17837121399998068
   },
   {
    "id": "IMG-S-P004-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.2137850759999651
+   "seconds": 0.1823137490000022
   },
   {
    "id": "IMG-S-P004-3-RX-P0",
    "profile": "P0",
-   "seconds": 0.16595490899999277
+   "seconds": 0.14097688099997185
   },
   {
    "id": "IMG-S-P004-3-RX-P1",
    "profile": "P1",
-   "seconds": 0.2213428890000273
+   "seconds": 0.19351679499999364
   },
   {
    "id": "IMG-S-P004-3-RX-P2",
    "profile": "P2",
-   "seconds": 0.2439973900000041
+   "seconds": 0.20391635899994753
   },
   {
    "id": "IMG-S-P004-3-RX-P3",
    "profile": "P3",
-   "seconds": 0.23510745199996563
+   "seconds": 0.20641124700000546
   },
   {
    "id": "IMG-S-P005-3-RX-P0",
    "profile": "P0",
-   "seconds": 0.20143593199998122
+   "seconds": 0.17863871399998743
   },
   {
    "id": "IMG-S-P005-3-RX-P1",
    "profile": "P1",
-   "seconds": 0.26977701300000945
+   "seconds": 0.23535613299998204
   },
   {
    "id": "IMG-S-P005-3-RX-P2",
    "profile": "P2",
-   "seconds": 0.32198223599999665
+   "seconds": 0.28138368100002253
   },
   {
    "id": "IMG-S-P005-3-RX-P3",
    "profile": "P3",
-   "seconds": 0.30683252400001493
+   "seconds": 0.2369255790000011
   },
   {
    "id": "IMG-S-P006-3-RX-P0",
    "profile": "P0",
-   "seconds": 0.12002286399996365
+   "seconds": 0.10562639599999102
   },
   {
    "id": "IMG-S-P006-3-RX-P1",
    "profile": "P1",
-   "seconds": 0.14975624599998127
+   "seconds": 0.12904821899996932
   },
   {
    "id": "IMG-S-P006-3-RX-P2",
    "profile": "P2",
-   "seconds": 0.15983188199999177
+   "seconds": 0.14510661899998922
   },
   {
    "id": "IMG-S-P006-3-RX-P3",
    "profile": "P3",
-   "seconds": 0.1679082240000298
+   "seconds": 0.14644590200003904
   },
   {
    "id": "IMG-S-P007-3-RX-P0",
    "profile": "P0",
-   "seconds": 0.15604247300001362
+   "seconds": 0.13434593499999892
   },
   {
    "id": "IMG-S-P007-3-RX-P1",
    "profile": "P1",
-   "seconds": 0.19796283400000902
+   "seconds": 0.16807569300004843
   },
   {
    "id": "IMG-S-P007-3-RX-P2",
    "profile": "P2",
-   "seconds": 0.23217321099997434
+   "seconds": 0.2024535589999914
   },
   {
    "id": "IMG-S-P007-3-RX-P3",
    "profile": "P3",
-   "seconds": 0.18627223200002163
+   "seconds": 0.1605047220000415
   },
   {
    "id": "IMG-S-P008-2-RX-P0",
    "profile": "P0",
-   "seconds": 0.17215780599997288
+   "seconds": 0.14783965700002
   },
   {
    "id": "IMG-S-P008-2-RX-P1",
    "profile": "P1",
-   "seconds": 0.24091444499998715
+   "seconds": 0.20666272299996535
   },
   {
    "id": "IMG-S-P008-2-RX-P2",
    "profile": "P2",
-   "seconds": 0.2834304020000218
+   "seconds": 0.24489328799995747
   },
   {
    "id": "IMG-S-P008-2-RX-P3",
    "profile": "P3",
-   "seconds": 0.2975897150000151
+   "seconds": 0.25554779200001576
   },
   {
    "id": "IMG-S-P009-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.12956000899998799
+   "seconds": 0.11443593199999214
   },
   {
    "id": "IMG-S-P009-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.1617472479999833
+   "seconds": 0.14083346500001426
   },
   {
    "id": "IMG-S-P009-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.19294336199999407
+   "seconds": 0.16542614100001174
   },
   {
    "id": "IMG-S-P009-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.17106807400000434
+   "seconds": 0.1515138770000135
   },
   {
    "id": "IMG-S-P009-2-RX-P0",
    "profile": "P0",
-   "seconds": 0.12942102900001373
+   "seconds": 0.1169617670000207
   },
   {
    "id": "IMG-S-P009-2-RX-P1",
    "profile": "P1",
-   "seconds": 0.16777230799999643
+   "seconds": 0.14608223200002612
   },
   {
    "id": "IMG-S-P009-2-RX-P2",
    "profile": "P2",
-   "seconds": 0.1834241200000406
+   "seconds": 0.16005763200001866
   },
   {
    "id": "IMG-S-P009-2-RX-P3",
    "profile": "P3",
-   "seconds": 0.18171834800000397
+   "seconds": 0.1642766890000189
   },
   {
    "id": "IMG-S-P009-3-RX-P0",
    "profile": "P0",
-   "seconds": 0.14468993799999907
+   "seconds": 0.12956493500001898
   },
   {
    "id": "IMG-S-P009-3-RX-P1",
    "profile": "P1",
-   "seconds": 0.19040994099998443
+   "seconds": 0.16305584799999906
   },
   {
    "id": "IMG-S-P009-3-RX-P2",
    "profile": "P2",
-   "seconds": 0.2062025150000295
+   "seconds": 0.18009387300003254
   },
   {
    "id": "IMG-S-P009-3-RX-P3",
    "profile": "P3",
-   "seconds": 0.19117533200000025
+   "seconds": 0.17165357400000403
   },
   {
    "id": "IMG-S-P009-4-RX-P0",
    "profile": "P0",
-   "seconds": 0.12027310399997759
+   "seconds": 0.1095855500000198
   },
   {
    "id": "IMG-S-P009-4-RX-P1",
    "profile": "P1",
-   "seconds": 0.1604884799999695
+   "seconds": 0.1463448559999847
   },
   {
    "id": "IMG-S-P009-4-RX-P2",
    "profile": "P2",
-   "seconds": 0.16116472699997075
+   "seconds": 0.15139661599999954
   },
   {
    "id": "IMG-S-P009-4-RX-P3",
    "profile": "P3",
-   "seconds": 0.14597784399995817
+   "seconds": 0.13451460999999654
   },
   {
    "id": "IMG-S-P010-2-RX-P0",
    "profile": "P0",
-   "seconds": 0.12017498999995269
+   "seconds": 0.11241568500003041
   },
   {
    "id": "IMG-S-P010-2-RX-P1",
    "profile": "P1",
-   "seconds": 0.14868539399998326
+   "seconds": 0.13251300799998944
   },
   {
    "id": "IMG-S-P010-2-RX-P2",
    "profile": "P2",
-   "seconds": 0.15853116900001396
+   "seconds": 0.1448073230000091
   },
   {
    "id": "IMG-S-P010-2-RX-P3",
    "profile": "P3",
-   "seconds": 0.14303004299995337
+   "seconds": 0.13250858600002857
   },
   {
    "id": "IMG-S-P010-3-RX-P0",
    "profile": "P0",
-   "seconds": 0.12010285799999565
+   "seconds": 0.10971279199998207
   },
   {
    "id": "IMG-S-P010-3-RX-P1",
    "profile": "P1",
-   "seconds": 0.14992460000001984
+   "seconds": 0.13593218699998033
   },
   {
    "id": "IMG-S-P010-3-RX-P2",
    "profile": "P2",
-   "seconds": 0.17219393700003138
+   "seconds": 0.1544534679999856
   },
   {
    "id": "IMG-S-P010-3-RX-P3",
    "profile": "P3",
-   "seconds": 0.15902562100001205
+   "seconds": 0.1428341879999948
   },
   {
    "id": "IMG-S-P012-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.21524482399996714
+   "seconds": 0.1846790000000169
   },
   {
    "id": "IMG-S-P012-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.2972806500000047
+   "seconds": 0.2549354820000076
   },
   {
    "id": "IMG-S-P012-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.3259176750000279
+   "seconds": 0.28094539099998883
   },
   {
    "id": "IMG-S-P012-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.302034290999984
+   "seconds": 0.2624191969999856
   },
   {
    "id": "IMG-S-P012-2-RX-P0",
    "profile": "P0",
-   "seconds": 0.17271389699999418
+   "seconds": 0.15007134400002542
   },
   {
    "id": "IMG-S-P012-2-RX-P1",
    "profile": "P1",
-   "seconds": 0.23052145299999438
+   "seconds": 0.19874228799994853
   },
   {
    "id": "IMG-S-P012-2-RX-P2",
    "profile": "P2",
-   "seconds": 0.2725744940000254
+   "seconds": 0.23228132799999912
   },
   {
    "id": "IMG-S-P012-2-RX-P3",
    "profile": "P3",
-   "seconds": 0.23189660400004186
+   "seconds": 0.1978438549999737
   },
   {
    "id": "IMG-S-P012-3-RX-P0",
    "profile": "P0",
-   "seconds": 0.12631962299997213
+   "seconds": 0.11019882600004394
   },
   {
    "id": "IMG-S-P012-3-RX-P1",
    "profile": "P1",
-   "seconds": 0.15895612899998923
+   "seconds": 0.14134091700003637
   },
   {
    "id": "IMG-S-P012-3-RX-P2",
    "profile": "P2",
-   "seconds": 0.17168653399994582
+   "seconds": 0.14658538800000542
   },
   {
    "id": "IMG-S-P012-3-RX-P3",
    "profile": "P3",
-   "seconds": 0.16842367999998942
+   "seconds": 0.14774951700002248
   },
   {
    "id": "IMG-S-P012-4-RX-P0",
    "profile": "P0",
-   "seconds": 0.11906530999999632
+   "seconds": 0.10731495499999255
   },
   {
    "id": "IMG-S-P012-4-RX-P1",
    "profile": "P1",
-   "seconds": 0.1483329870000034
+   "seconds": 0.13875214699999106
   },
   {
    "id": "IMG-S-P012-4-RX-P2",
    "profile": "P2",
-   "seconds": 0.1743069670000068
+   "seconds": 0.15181135199998153
   },
   {
    "id": "IMG-S-P012-4-RX-P3",
    "profile": "P3",
-   "seconds": 0.14199223599996458
+   "seconds": 0.12453976900002317
   },
   {
    "id": "IMG-S-P013-2-RX-P0",
    "profile": "P0",
-   "seconds": 0.1336222580000026
+   "seconds": 0.11754486199998837
   },
   {
    "id": "IMG-S-P013-2-RX-P1",
    "profile": "P1",
-   "seconds": 0.16985228200002211
+   "seconds": 0.1464757329999884
   },
   {
    "id": "IMG-S-P013-2-RX-P2",
    "profile": "P2",
-   "seconds": 0.19466979699996045
+   "seconds": 0.16952774800000725
   },
   {
    "id": "IMG-S-P013-2-RX-P3",
    "profile": "P3",
-   "seconds": 0.15179880100004084
+   "seconds": 0.13766773800000465
   },
   {
    "id": "IMG-S-P013-5-RX-P0",
    "profile": "P0",
-   "seconds": 0.14367842100000416
+   "seconds": 0.1330448660000343
   },
   {
    "id": "IMG-S-P013-5-RX-P1",
    "profile": "P1",
-   "seconds": 0.207792368000014
+   "seconds": 0.18992776400000366
   },
   {
    "id": "IMG-S-P013-5-RX-P2",
    "profile": "P2",
-   "seconds": 0.20271323099996152
+   "seconds": 0.18679864099999577
   },
   {
    "id": "IMG-S-P013-5-RX-P3",
    "profile": "P3",
-   "seconds": 0.18601640500003214
+   "seconds": 0.1715087260000132
   },
   {
    "id": "IMG-S-P014-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.16648414500002673
+   "seconds": 0.15258749499997748
   },
   {
    "id": "IMG-S-P014-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.22301246600000013
+   "seconds": 0.20341058399998246
   },
   {
    "id": "IMG-S-P014-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.24016025600002422
+   "seconds": 0.21950246000000107
   },
   {
    "id": "IMG-S-P014-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.21449769899999183
+   "seconds": 0.19537650299997722
   },
   {
    "id": "IMG-S-P014-2-RX-P0",
    "profile": "P0",
-   "seconds": 0.1355488199999968
+   "seconds": 0.12659084599999915
   },
   {
    "id": "IMG-S-P014-2-RX-P1",
    "profile": "P1",
-   "seconds": 0.202019579000023
+   "seconds": 0.1848413949999781
   },
   {
    "id": "IMG-S-P014-2-RX-P2",
    "profile": "P2",
-   "seconds": 0.21919902899998078
+   "seconds": 0.20020105599996896
   },
   {
    "id": "IMG-S-P014-2-RX-P3",
    "profile": "P3",
-   "seconds": 0.21033156400000053
+   "seconds": 0.19330863499999396
   },
   {
    "id": "IMG-S-P015-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.1608197099999984
+   "seconds": 0.1477205589999926
   },
   {
    "id": "IMG-S-P015-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.23630444999997735
+   "seconds": 0.21446643699999868
   },
   {
    "id": "IMG-S-P015-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.26634363700003405
+   "seconds": 0.23720562800002654
   },
   {
    "id": "IMG-S-P015-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.2258005799999978
+   "seconds": 0.20289107799999329
   },
   {
    "id": "IMG-S-P016-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.11883526299999403
+   "seconds": 0.11354254299999411
   },
   {
    "id": "IMG-S-P016-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.1594616730000098
+   "seconds": 0.14964816999997765
   },
   {
    "id": "IMG-S-P016-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.17613490499996942
+   "seconds": 0.16225527699998565
   },
   {
    "id": "IMG-S-P016-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.17128445499997724
+   "seconds": 0.15956987699996716
   },
   {
    "id": "IMG-S-P017-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.1624990320000279
+   "seconds": 0.1506036029999791
   },
   {
    "id": "IMG-S-P017-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.2245208759999855
+   "seconds": 0.2023546110000325
   },
   {
    "id": "IMG-S-P017-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.2456971610000096
+   "seconds": 0.22097560799994653
   },
   {
    "id": "IMG-S-P017-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.2589075879999996
+   "seconds": 0.23305597099999886
   },
   {
    "id": "IMG-S-P017-2-RX-P0",
    "profile": "P0",
-   "seconds": 0.1411741389999861
+   "seconds": 0.1319490899999778
   },
   {
    "id": "IMG-S-P017-2-RX-P1",
    "profile": "P1",
-   "seconds": 0.19771249700005455
+   "seconds": 0.18066117399996529
   },
   {
    "id": "IMG-S-P017-2-RX-P2",
    "profile": "P2",
-   "seconds": 0.21821363200001542
+   "seconds": 0.1978108779999843
   },
   {
    "id": "IMG-S-P017-2-RX-P3",
    "profile": "P3",
-   "seconds": 0.20834455599998591
+   "seconds": 0.18980809000004228
   },
   {
    "id": "IMG-S-P018-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.17067873500002406
+   "seconds": 0.15668963600001007
   },
   {
    "id": "IMG-S-P018-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.22436424399995758
+   "seconds": 0.20293321600001946
   },
   {
    "id": "IMG-S-P018-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.26100059899999906
+   "seconds": 0.2352962790000106
   },
   {
    "id": "IMG-S-P018-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.24263433999999506
+   "seconds": 0.22087333400003217
   },
   {
    "id": "IMG-S-P019-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.10673353999999335
+   "seconds": 0.10191457900003797
   },
   {
    "id": "IMG-S-P019-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.1286772550000137
+   "seconds": 0.12145060799997509
   },
   {
    "id": "IMG-S-P019-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.1436780459999909
+   "seconds": 0.13339703299999428
   },
   {
    "id": "IMG-S-P019-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.14694081199996845
+   "seconds": 0.1353615399999626
   },
   {
    "id": "IMG-S-P019-4-RX-P0",
    "profile": "P0",
-   "seconds": 0.13157425899998998
+   "seconds": 0.12237125899997636
   },
   {
    "id": "IMG-S-P019-4-RX-P1",
    "profile": "P1",
-   "seconds": 0.17523232799999278
+   "seconds": 0.1597655619999614
   },
   {
    "id": "IMG-S-P019-4-RX-P2",
    "profile": "P2",
-   "seconds": 0.18227487399997244
+   "seconds": 0.16439803899999106
   },
   {
    "id": "IMG-S-P019-4-RX-P3",
    "profile": "P3",
-   "seconds": 0.1547283689999972
+   "seconds": 0.13877775599996767
   },
   {
    "id": "IMG-S-P020-5-RX-P0",
    "profile": "P0",
-   "seconds": 0.18708739700002752
+   "seconds": 0.17004391699998678
   },
   {
    "id": "IMG-S-P020-5-RX-P1",
    "profile": "P1",
-   "seconds": 0.2786069319999456
+   "seconds": 0.2405731800000126
   },
   {
    "id": "IMG-S-P020-5-RX-P2",
    "profile": "P2",
-   "seconds": 0.3058813330000021
+   "seconds": 0.2639171710000028
   },
   {
    "id": "IMG-S-P020-5-RX-P3",
    "profile": "P3",
-   "seconds": 0.2333063089999996
+   "seconds": 0.20369665399999803
   },
   {
    "id": "IMG-S-P021-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.11758639800001447
+   "seconds": 0.10509525300000178
   },
   {
    "id": "IMG-S-P021-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.14672780600000124
+   "seconds": 0.12906213600001593
   },
   {
    "id": "IMG-S-P021-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.17310566800000515
+   "seconds": 0.15141267000001335
   },
   {
    "id": "IMG-S-P021-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.14509265599997434
+   "seconds": 0.12837784200002034
   },
   {
    "id": "IMG-S-P021-2-RX-P0",
    "profile": "P0",
-   "seconds": 0.1298842410000134
+   "seconds": 0.1160871659999998
   },
   {
    "id": "IMG-S-P021-2-RX-P1",
    "profile": "P1",
-   "seconds": 0.16624055700003737
+   "seconds": 0.14986349000002974
   },
   {
    "id": "IMG-S-P021-2-RX-P2",
    "profile": "P2",
-   "seconds": 0.19995761000001266
+   "seconds": 0.1761345970000434
   },
   {
    "id": "IMG-S-P021-2-RX-P3",
    "profile": "P3",
-   "seconds": 0.17412622199998395
+   "seconds": 0.15249787499999456
   },
   {
    "id": "IMG-S-P022-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.12912448999998105
+   "seconds": 0.11783482700002423
   },
   {
    "id": "IMG-S-P022-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.1584791869999549
+   "seconds": 0.13806177400005026
   },
   {
    "id": "IMG-S-P022-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.1802142049999702
+   "seconds": 0.15602259299998877
   },
   {
    "id": "IMG-S-P022-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.14705832700002475
+   "seconds": 0.12885261899998568
   },
   {
    "id": "IMG-S-P024-2-RX-P0",
    "profile": "P0",
-   "seconds": 0.16992814999997563
+   "seconds": 0.1529992719999882
   },
   {
    "id": "IMG-S-P024-2-RX-P1",
    "profile": "P1",
-   "seconds": 0.25035617399998955
+   "seconds": 0.2184679709999955
   },
   {
    "id": "IMG-S-P024-2-RX-P2",
    "profile": "P2",
-   "seconds": 0.27594650700001466
+   "seconds": 0.23280408499999794
   },
   {
    "id": "IMG-S-P024-2-RX-P3",
    "profile": "P3",
-   "seconds": 0.22347979500000292
+   "seconds": 0.19140006499998208
   },
   {
    "id": "IMG-S-P026-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.1261829179999836
+   "seconds": 0.11340465199998562
   },
   {
    "id": "IMG-S-P026-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.17363639900003136
+   "seconds": 0.1535667320000016
   },
   {
    "id": "IMG-S-P026-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.18518614700002445
+   "seconds": 0.16598293500004502
   },
   {
    "id": "IMG-S-P026-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.1677434249999692
+   "seconds": 0.1543661779999752
   },
   {
    "id": "IMG-S-P026-3-RX-P0",
    "profile": "P0",
-   "seconds": 0.10917172399996389
+   "seconds": 0.09732169699998394
   },
   {
    "id": "IMG-S-P026-3-RX-P1",
    "profile": "P1",
-   "seconds": 0.13870889399998987
+   "seconds": 0.12195832399999063
   },
   {
    "id": "IMG-S-P026-3-RX-P2",
    "profile": "P2",
-   "seconds": 0.14792014099998596
+   "seconds": 0.13070242600002757
   },
   {
    "id": "IMG-S-P026-3-RX-P3",
    "profile": "P3",
-   "seconds": 0.12452463299996452
+   "seconds": 0.10663100799996528
   },
   {
    "id": "IMG-S-P027-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.2221311409999771
+   "seconds": 0.1874618420000047
   },
   {
    "id": "IMG-S-P027-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.32146078300002046
+   "seconds": 0.2807966930000134
   },
   {
    "id": "IMG-S-P027-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.3484458190000055
+   "seconds": 0.30138487499999655
   },
   {
    "id": "IMG-S-P027-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.3319728529999679
+   "seconds": 0.29320386300003065
   },
   {
    "id": "IMG-S-P028-1-RX-P0",
    "profile": "P0",
-   "seconds": 0.1616063840000379
+   "seconds": 0.1413754870000048
   },
   {
    "id": "IMG-S-P028-1-RX-P1",
    "profile": "P1",
-   "seconds": 0.23701827499996853
+   "seconds": 0.20271935799996754
   },
   {
    "id": "IMG-S-P028-1-RX-P2",
    "profile": "P2",
-   "seconds": 0.2357541790000255
+   "seconds": 0.2109828349999816
   },
   {
    "id": "IMG-S-P028-1-RX-P3",
    "profile": "P3",
-   "seconds": 0.21349453100003757
+   "seconds": 0.18567271099999516
   },
   {
    "id": "IMG-S-P028-2-RX-P0",
    "profile": "P0",
-   "seconds": 0.13947993699997596
+   "seconds": 0.12231267399999979
   },
   {
    "id": "IMG-S-P028-2-RX-P1",
    "profile": "P1",
-   "seconds": 0.19651685700000598
+   "seconds": 0.16909435400003758
   },
   {
    "id": "IMG-S-P028-2-RX-P2",
    "profile": "P2",
-   "seconds": 0.19725101599999562
+   "seconds": 0.17056819099997256
   },
   {
    "id": "IMG-S-P028-2-RX-P3",
    "profile": "P3",
-   "seconds": 0.18788353599995844
+   "seconds": 0.16390976899998577
   },
   {
    "id": "IMG-S-P028-4-RX-P0",
    "profile": "P0",
-   "seconds": 0.11773667699998214
+   "seconds": 0.10708075700000563
   },
   {
    "id": "IMG-S-P028-4-RX-P1",
    "profile": "P1",
-   "seconds": 0.15717820599996912
+   "seconds": 0.13534232000000657
   },
   {
    "id": "IMG-S-P028-4-RX-P2",
    "profile": "P2",
-   "seconds": 0.16966531899998927
+   "seconds": 0.14592346599999928
   },
   {
    "id": "IMG-S-P028-4-RX-P3",
    "profile": "P3",
-   "seconds": 0.15588780299998461
+   "seconds": 0.13717215300005137
   },
   {
    "id": "IMG-S-P029-3-RX-P0",
    "profile": "P0",
-   "seconds": 0.18525572500004728
+   "seconds": 0.16079222000001892
   },
   {
    "id": "IMG-S-P029-3-RX-P1",
    "profile": "P1",
-   "seconds": 0.24146130000002586
+   "seconds": 0.21165848900000128
   },
   {
    "id": "IMG-S-P029-3-RX-P2",
    "profile": "P2",
-   "seconds": 0.28254583000000366
+   "seconds": 0.2450048919999972
   },
   {
    "id": "IMG-S-P029-3-RX-P3",
    "profile": "P3",
-   "seconds": 0.22643375499995955
+   "seconds": 0.19291744800000288
   },
   {
    "id": "IMG-S-P030-2-RX-P0",
    "profile": "P0",
-   "seconds": 0.1542737390000184
+   "seconds": 0.14079907699999694
   },
   {
    "id": "IMG-S-P030-2-RX-P1",
    "profile": "P1",
-   "seconds": 0.19842354200000045
+   "seconds": 0.1712149880000311
   },
   {
    "id": "IMG-S-P030-2-RX-P2",
    "profile": "P2",
-   "seconds": 0.22841852499999504
+   "seconds": 0.20087007900002618
   },
   {
    "id": "IMG-S-P030-2-RX-P3",
    "profile": "P3",
-   "seconds": 0.20559150600001885
+   "seconds": 0.18009270700002844
   },
   {
    "id": "IMG-S-P030-4-RX-P0",
    "profile": "P0",
-   "seconds": 0.10645551499999328
+   "seconds": 0.09830176299999493
   },
   {
    "id": "IMG-S-P030-4-RX-P1",
    "profile": "P1",
-   "seconds": 0.1264579879999701
+   "seconds": 0.11518769200000634
   },
   {
    "id": "IMG-S-P030-4-RX-P2",
    "profile": "P2",
-   "seconds": 0.1400019289999932
+   "seconds": 0.12600348899997016
   },
   {
    "id": "IMG-S-P030-4-RX-P3",
    "profile": "P3",
-   "seconds": 0.13926778599994805
+   "seconds": 0.12128917799998362
   }
  ]
 }

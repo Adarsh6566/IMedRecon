@@ -97,6 +97,21 @@ jobs:
           sh deploy/wait_healthy.sh
       - name: Deployment smoke test (synthetic documents, hardening, logs, worker failure, backup and restore)
         run: python deploy/smoke_test.py
+      - name: OCR benchmark inside the worker image (Tesseract exactly as packaged there; no network, read-only root)
+        if: always()
+        run: |
+          mkdir -p ocr-container && chmod 777 ocr-container
+          for flags in "" "--deskew"; do
+            tag=$( [ -z "$flags" ] && echo plain || echo deskew )
+            docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD/imrbench:/bench/imrbench:ro" -v "$PWD/ocr-container:/out" -e PYTHONPATH=/bench:/app/src --entrypoint python imedrecon-worker:local               -m imrbench.ocr_compare run --engine production --psm 3 $flags --out /out/main-$tag > /dev/null
+            docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD/imrbench:/bench/imrbench:ro" -v "$PWD/ocr-container:/out" -e PYTHONPATH=/bench:/app/src --entrypoint python imedrecon-worker:local               -m imrbench.ocr_stress run --engine production --psm 3 $flags --out /out/stress-$tag > /dev/null
+          done
+          docker run --rm --entrypoint tesseract imedrecon-worker:local --version 2>&1 | head -2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ocr-container
+          path: ocr-container
       - name: Container logs
         if: always()
         run: docker compose -f deploy/compose.yaml logs --no-color --tail=400 > compose-logs.txt 2>&1 || true
