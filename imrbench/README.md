@@ -74,3 +74,9 @@ predictions exist. Evidence: static AST scan, dynamic attribute recorder, poison
 The I-1 baseline in `baselines/imr-mm-bench-1.0.0/` was produced by the parser at tag `i1-baseline` and is not rewritten. After parser changes, `python -m imrbench audit --json F` re-runs the audit,
 `python -m imrbench rescore --corpus DIR --run RUN --out F` re-scores the stored engine outputs with the current parser (no engines), and `python -m imrbench delta ...` prints the before/after tables
 (`baselines/i2-parser/`, report in `docs/benchmark/I-2_parser_report.md`). `reanalyse` verifies a run against ITS parser version, so run it from the `i1-baseline` tag.
+
+## I-3 (Linux OCR)
+
+`python -m imrbench.ocr_compare` compares OCR engines on the committed I-1 images (`corpus/imr-mm-bench-1.0.0.images.zip`, bit-identical to the I-1 renders) with the unchanged scoring code, and `python -m imrbench.ocr_stress` runs a
+12-case failure set (`corpus/imr-ocr-stress-1.0.0.zip`) with the critical tokens (drug name, strength, quantity, frequency, duration) tracked separately. Results of the evaluation rounds are in `baselines/i3-linux-ocr/`;
+the report is `docs/benchmark/I-3_linux_ocr_report.md`; the workflow is `.github/workflows/ocr-eval.yml`. Candidate adapters live in `candidates/` (evaluation only); the shipped adapter is `imedrecon.ingest.adapters.tesseract_ocr`.

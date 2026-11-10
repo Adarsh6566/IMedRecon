@@ -91,7 +91,7 @@ CI results are recorded in the commit history of this branch; the smoke test pri
 
 ## Known gaps and blockers
 
-* **Image reading on Linux**: there is no OCR engine for PNG/JPEG on Linux (the project's OCR adapter is Windows-only). Images become an explicit "reader not available" result; PDFs with a text layer, history files and (once installed) speech work. A Linux OCR engine is an architecture/benchmark decision (I-3), not a deployment detail.
+* **Image reading on Linux** is done by Tesseract 5 with English data (selected on measured results, `docs/benchmark/I-3_linux_ocr_report.md`). Known weak spots: tables, heavy scan noise (reported as an explicit failure), binarised or very low-resolution pages; handwriting is not supported; languages other than English and pages rotated by 90/180 degrees are not handled. Real-world accuracy is unmeasured.
 * Speech recognition models are not in the worker image.
 * Single host, single database: no high availability, no failover, no zero-downtime deploy; `up` re-runs the migrate job before web and worker restart.
 * No WAF, no DDoS protection, no intrusion detection, no host hardening guide, no monitoring/alerting stack, no log retention policy, no external audit-chain anchoring.
