@@ -30,6 +30,17 @@ jobs:
           tesseract --version 2>&1 | head -3
           python -m pip freeze | grep -iE "rapidocr|onnxruntime|opencv|numpy|pillow|pyclipper|shapely"
           lscpu | grep -E "Model name|^CPU\(s\)"; free -g | head -2
+      - name: Smoke - one image, with timing
+        run: |
+          mkdir -p /tmp/one && python - <<'EOF'
+          import zipfile
+          zipfile.ZipFile("imrbench/corpus/imr-mm-bench-1.0.0.images.zip").extract("images/IMG-S-P001-1-RX-P0.png", "/tmp/one") if False else None
+          z = zipfile.ZipFile("imrbench/corpus/imr-mm-bench-1.0.0.images.zip"); n = [x for x in z.namelist() if x.endswith("P0.png")][0]; z.extract(n, "/tmp/one"); print(n)
+          EOF
+          f=$(ls /tmp/one/images/*.png | head -1)
+          time OMP_THREAD_LIMIT=1 timeout 60 tesseract "$f" stdout -l eng --psm 6 --dpi 300 tsv | head -5
+          python -m imrbench.ocr_compare run --engine tesseract --psm 6 --scale 1 --limit 5 --no-conditions --out /tmp/smoke | tail -12
+          python -m imrbench.ocr_compare run --engine rapidocr --scale 1 --limit 5 --no-conditions --out /tmp/smoke2 | tail -12
       - name: Stored Windows OCR output scored by the same code
         run: python -m imrbench.ocr_compare windows --out artifacts/ocr-eval/windows
       - name: Tesseract grid (page segmentation mode x upscale)
