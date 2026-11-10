@@ -112,11 +112,13 @@ def _render_page(lines: list, font_path: str, size: int, params: dict, case_id: 
         w, h = img.size
     if params.get("contrast"):
         img = ImageEnhance.Contrast(img).enhance(params["contrast"])
+    polys = [None] * len(out_boxes)
     if params.get("rotate"):
-        new_boxes, new_size = [], (w, h)
+        new_boxes, polys, new_size = [], [], (w, h)
         for b in out_boxes:
-            aabb, _, new_size = rotate_box(b, (w, h), params["rotate"])
+            aabb, poly, new_size = rotate_box(b, (w, h), params["rotate"])
             new_boxes.append(aabb)
+            polys.append(poly)
         img = img.rotate(params["rotate"], resample=Image.BICUBIC, expand=True, fillcolor=(255, 255, 255))
         out_boxes = new_boxes
         w, h = img.size
@@ -137,7 +139,7 @@ def _render_page(lines: list, font_path: str, size: int, params: dict, case_id: 
         for i in range(w * h):
             if raw[i] < thr:
                 px[i % w, i // w] = (0, 0, 0)
-    return img, out_boxes
+    return img, out_boxes, polys
 
 
 def _render_table(lines: list, font_path: str, size: int, case_id: str) -> tuple:
@@ -181,18 +183,19 @@ def build(out_dir: str) -> dict:
         pages = []
         if kind == "table":
             img, boxes, texts = _render_table(texts, font, size, cid)
-            imgs, page_texts, page_boxes = [img], [texts], [boxes]
+            imgs, page_texts, page_boxes, page_polys = [img], [texts], [boxes], [[None] * len(boxes)]
         elif kind == "pdf":
             per = params["per_page"]
-            imgs, page_texts, page_boxes = [], [], []
+            imgs, page_texts, page_boxes, page_polys = [], [], [], []
             for p in range(0, len(texts), per):
-                im, bx = _render_page(texts[p:p + per], font, size, params, cid, p // per)
+                im, bx, pl = _render_page(texts[p:p + per], font, size, params, cid, p // per)
                 imgs.append(im)
                 page_texts.append(texts[p:p + per])
                 page_boxes.append(bx)
+                page_polys.append(pl)
         else:
-            im, bx = _render_page(texts, font, size, params, cid, 0)
-            imgs, page_texts, page_boxes = [im], [texts], [bx]
+            im, bx, pl = _render_page(texts, font, size, params, cid, 0)
+            imgs, page_texts, page_boxes, page_polys = [im], [texts], [bx], [pl]
         if kind == "pdf":
             rel = "images/%s.pdf" % cid
             imgs[0].save(os.path.join(out_dir, rel), "PDF", resolution=200.0, save_all=True, append_images=imgs[1:])
@@ -203,8 +206,9 @@ def build(out_dir: str) -> dict:
                 imgs[0].save(os.path.join(out_dir, rel), "JPEG", quality=int(params["jpeg"]))
             else:
                 imgs[0].save(os.path.join(out_dir, rel), "PNG")
-        for pno, (pt, pb, im) in enumerate(zip(page_texts, page_boxes, imgs), 1):
-            pages.append({"page": pno, "size": list(im.size), "lines": [{"text": t, "bbox": b, "critical": critical_tokens(t)} for t, b in zip(pt, pb)]})
+        for pno, (pt, pb, pp, im) in enumerate(zip(page_texts, page_boxes, page_polys, imgs), 1):
+            pages.append({"page": pno, "size": list(im.size), "lines": [dict({"text": t, "bbox": b, "critical": critical_tokens(t)}, **({"polygon": [[round(x, 2), round(y, 2)] for x, y in poly]} if poly else {}))
+                                                                      for t, b, poly in zip(pt, pb, pp)]})
         with open(os.path.join(out_dir, rel), "rb") as fh:
             digest = hashlib.sha256(fh.read()).hexdigest()
         cases.append({"id": cid, "scenario": scenario, "kind": kind, "font": font, "size": size, "params": params, "file": rel, "sha256": digest, "pages": pages})
@@ -236,8 +240,21 @@ def unpack(zip_path: str, dest: str) -> dict:
 
 # ------------------------------------------------------------------ scoring
 
+def _in_polygon(pt, poly) -> bool:
+    x, y = pt
+    inside = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        xi, yi, xj, yj = poly[i][0], poly[i][1], poly[j][0], poly[j][1]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-9) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
 def _assign(rs, pages: list) -> list:
-    """per page, per line: [(x, text, confidence)] of the recognised words whose centre lies in the gold line box."""
+    """per page, per line: [(x, text, confidence)] of the recognised words whose centre lies on the gold line: inside the tilted line polygon when the page is skewed (the bounding
+    boxes of neighbouring tilted lines overlap), else inside the line box."""
     per = [[[] for _ in p["lines"]] for p in pages]
     for u in rs.units:
         for t in u.tokens:
@@ -245,11 +262,18 @@ def _assign(rs, pages: list) -> list:
             if loc is None or loc.bbox is None:
                 continue
             pno = max(1, min(len(pages), loc.page or 1))
-            boxes = [ln["bbox"] for ln in pages[pno - 1]["lines"]]
+            lines = pages[pno - 1]["lines"]
             c = M.center(loc.bbox)
-            hit = [i for i, b in enumerate(boxes) if M.inside(c, b, pad=0.45 * b[3])]
+            hit = []
+            for i, ln in enumerate(lines):
+                if ln.get("polygon"):
+                    pad = 0.25 * ln["bbox"][3]
+                    if _in_polygon(c, ln["polygon"]) or any(_in_polygon((c[0] + dx, c[1] + dy), ln["polygon"]) for dx, dy in ((0, pad), (0, -pad))):
+                        hit.append(i)
+                elif M.inside(c, ln["bbox"], pad=0.45 * ln["bbox"][3]):
+                    hit.append(i)
             if hit:
-                i = min(hit, key=lambda k: abs(c[1] - (boxes[k][1] + boxes[k][3] / 2.0)))
+                i = min(hit, key=lambda k: abs(c[1] - (lines[k]["bbox"][1] + lines[k]["bbox"][3] / 2.0)))
                 per[pno - 1][i].append((loc.bbox[0], u.text[t.start:t.end], t.confidence))
     return per
 

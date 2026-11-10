@@ -1,0 +1,530 @@
+{
+ "engine_version": "Windows.Media.Ocr, run once for the I-1 baseline (not re-run; scored here by the same code)",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cpus": 2,
+  "memory_gb": 7.6,
+  "platform": "Linux-7.0.0-1014-aws-x86_64-with-glibc2.39",
+  "python": "3.11.18"
+ },
+ "label": "windows-media-ocr (stored I-1 run)",
+ "note": "no speed or memory: the engine was not run in this evaluation",
+ "score": {
+  "conditions": {
+   "IMG-P0": {
+    "all_fields_f1": 0.9569699686239355,
+    "correct": 0.9502,
+    "event_pair_f1": 0.9363369245837414,
+    "extra": 80,
+    "gold_fields": 2247,
+    "missed_flagged": 0.0027,
+    "missed_silent": 0.0325,
+    "no_statement": 0.0147,
+    "per_field_f1": {
+     "dose_quantity": 0.9430379746835443,
+     "duration": 0.9668615984405458,
+     "food_timing": 0.9429657794676806,
+     "formulation": 0.8428571428571429,
+     "frequency": 0.9759846301633045,
+     "route": 0.9803921568627451,
+     "status": 0.9882697947214076,
+     "strength": 0.9806949806949807
+    },
+    "relationship_f1": 0.6764705882352942,
+    "spurious_statements": 0,
+    "wrong": 0.0
+   },
+   "IMG-P1": {
+    "all_fields_f1": 0.9623188405797102,
+    "correct": 0.9604,
+    "event_pair_f1": 0.9442815249266863,
+    "extra": 80,
+    "gold_fields": 2247,
+    "missed_flagged": 0.0018,
+    "missed_silent": 0.0263,
+    "no_statement": 0.0116,
+    "per_field_f1": {
+     "dose_quantity": 0.9627329192546584,
+     "duration": 0.970873786407767,
+     "food_timing": 0.9588014981273408,
+     "formulation": 0.8449197860962567,
+     "frequency": 0.9818529130850048,
+     "route": 0.9803921568627451,
+     "status": 0.9882697947214076,
+     "strength": 0.9846153846153847
+    },
+    "relationship_f1": 0.6909090909090909,
+    "spurious_statements": 0,
+    "wrong": 0.0
+   },
+   "IMG-P2": {
+    "all_fields_f1": 0.9529808773903262,
+    "correct": 0.9426,
+    "event_pair_f1": 0.9350145489815713,
+    "extra": 80,
+    "gold_fields": 2247,
+    "missed_flagged": 0.0036,
+    "missed_silent": 0.0383,
+    "no_statement": 0.0156,
+    "per_field_f1": {
+     "dose_quantity": 0.9260450160771704,
+     "duration": 0.9628180039138943,
+     "food_timing": 0.9429657794676806,
+     "formulation": 0.8449197860962567,
+     "frequency": 0.9720347155255545,
+     "route": 0.9803921568627451,
+     "status": 0.986784140969163,
+     "strength": 0.974757281553398
+    },
+    "relationship_f1": 0.6763636363636364,
+    "spurious_statements": 0,
+    "wrong": 0.0
+   },
+   "IMG-P3": {
+    "all_fields_f1": 0.8909004287756074,
+    "correct": 0.8322,
+    "event_pair_f1": 0.8157033805888768,
+    "extra": 80,
+    "gold_fields": 2247,
+    "missed_flagged": 0.0027,
+    "missed_silent": 0.0218,
+    "no_statement": 0.1429,
+    "per_field_f1": {
+     "dose_quantity": 0.8677966101694915,
+     "duration": 0.9161554192229039,
+     "food_timing": 0.860655737704918,
+     "formulation": 0.746615087040619,
+     "frequency": 0.9122448979591836,
+     "route": 0.8936170212765957,
+     "status": 0.9465648854961832,
+     "strength": 0.9104016477857878
+    },
+    "relationship_f1": 0.5188284518828452,
+    "spurious_statements": 0,
+    "wrong": 0.0004
+   },
+   "TXT-clean": {
+    "all_fields_f1": 0.9807271134472185,
+    "correct": 0.9964,
+    "event_pair_f1": 0.9543245869776482,
+    "extra": 80,
+    "gold_fields": 2247,
+    "missed_flagged": 0.0018,
+    "missed_silent": 0.0,
+    "no_statement": 0.0018,
+    "per_field_f1": {
+     "dose_quantity": 0.996996996996997,
+     "duration": 0.998109640831758,
+     "food_timing": 1.0,
+     "formulation": 0.8591549295774648,
+     "frequency": 0.9990610328638497,
+     "route": 1.0,
+     "status": 1.0,
+     "strength": 0.9952426260704091
+    },
+    "relationship_f1": 0.7304964539007093,
+    "spurious_statements": 0,
+    "wrong": 0.0
+   }
+  },
+  "confidence_reliability": {
+   "below_threshold": {
+    "n": 0,
+    "share": 0.0,
+    "wrong": 0,
+    "wrong_rate": null
+   },
+   "clear": {
+    "n": 0,
+    "share": 0.0,
+    "wrong": 0,
+    "wrong_rate": null
+   },
+   "ece": null,
+   "no_confidence": {
+    "n": 3401,
+    "share": 1.0,
+    "wrong": 221,
+    "wrong_rate": 0.06498088797412525
+   },
+   "reliability_table": [],
+   "threshold": 0.85,
+   "words_scored": 3401
+  },
+  "failures": {
+   "IMG-S-P002-1-RX-P3": "engine failure: Windows OCR returned unreadable output for artifacts/benchmark/corpus\\images/IMG-S-P002-1-RX-P3.jpg",
+   "IMG-S-P003-1-RX-P3": "engine failure: Windows OCR returned unreadable output for artifacts/benchmark/corpus\\images/IMG-S-P003-1-RX-P3.jpg",
+   "IMG-S-P003-3-RX-P3": "engine failure: Windows OCR returned unreadable output for artifacts/benchmark/corpus\\images/IMG-S-P003-3-RX-P3.jpg",
+   "IMG-S-P003-4-RX-P3": "engine failure: Windows OCR returned unreadable output for artifacts/benchmark/corpus\\images/IMG-S-P003-4-RX-P3.jpg",
+   "IMG-S-P004-1-RX-P3": "engine failure: Windows OCR returned unreadable output for artifacts/benchmark/corpus\\images/IMG-S-P004-1-RX-P3.jpg",
+   "IMG-S-P005-3-RX-P3": "engine failure: Windows OCR returned unreadable output for artifacts/benchmark/corpus\\images/IMG-S-P005-3-RX-P3.jpg",
+   "IMG-S-P012-3-RX-P3": "engine failure: Windows OCR returned unreadable output for artifacts/benchmark/corpus\\images/IMG-S-P012-3-RX-P3.jpg",
+   "IMG-S-P015-1-RX-P3": "engine failure: Windows OCR returned unreadable output for artifacts/benchmark/corpus\\images/IMG-S-P015-1-RX-P3.jpg",
+   "IMG-S-P024-2-RX-P3": "engine failure: Windows OCR returned unreadable output for artifacts/benchmark/corpus\\images/IMG-S-P024-2-RX-P3.jpg",
+   "IMG-S-P029-3-RX-P3": "engine failure: Windows OCR returned unreadable output for artifacts/benchmark/corpus\\images/IMG-S-P029-3-RX-P3.jpg"
+  },
+  "locator_quality": {
+   "gold_lines": 412,
+   "lines_with_a_located_word": 367,
+   "mean_iou_of_line_union": 0.837,
+   "median_iou_of_line_union": 0.939,
+   "share_words_outside_every_gold_line": 0.0,
+   "words": 4252,
+   "words_outside_every_gold_line": 0
+  },
+  "ocr": {
+   "P0": {
+    "cer": 0.03781212841854935,
+    "cer_casefold": 0.0375743162901308,
+    "character_accuracy": 0.9621878715814507,
+    "digit_error_examples": [
+     {
+      "gold": "Tab Rosuvia 5 mg 1 tab 1-0-0",
+      "hyp": "Tab Rosuvia 5 mg I tab 1-0-0"
+     },
+     {
+      "gold": "Start Telmira-H 40/12.5 mg 1-0-1 for 1 month",
+      "hyp": "Start Telmira-H 40/12.5 mg 1-0-1 for I month"
+     },
+     {
+      "gold": "Change to Tab Telmira-H 40/12.5 mg 1-0-1 after food x 1 month",
+      "hyp": "Change to Tab Telmira-H 40/12.5 mg 1-0-1 after food x I month"
+     },
+     {
+      "gold": "Tab Telmisartan 80 mg 1 tab 1-0-1 before food x 30 days",
+      "hyp": "Tab Telmisartan 80 mg I tab 1-0-1 before food x 30 days"
+     },
+     {
+      "gold": "Tab - GLUMERA - 5 mg - 1-0-1 - after food - x 1 month",
+      "hyp": "Tab - GLUMERA - 5 mg - 1-0-1 - after food -x I month"
+     },
+     {
+      "gold": "Cont. Tab Pyrexin 650 mg 1 tab TDS after food",
+      "hyp": "Cont. Tab Pyrexin 650 mg I tab TDS after food"
+     }
+    ],
+    "digit_sequence_exact": 0.9342857142857143,
+    "document_success_rate": 0.5102040816326531,
+    "document_usable_rate": 0.7551020408163265,
+    "documents": {
+     "degraded": 12,
+     "empty": 0,
+     "engine_failure": 0,
+     "good": 12,
+     "perfect": 25,
+     "severe": 0
+    },
+    "drug_name": {
+     "exact": 0.9595959595959596,
+     "miss": 0.04040404040404041,
+     "n": 99,
+     "near_1_edit": 0.0
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.6601941747572816,
+    "lines_with_no_text": 0.0,
+    "severe_failure_rate": 0.0,
+    "spurious_tokens_per_image": 0.0,
+    "tokens_without_confidence": 1.0,
+    "wer": 0.08625592417061612,
+    "worst_lines": [
+     {
+      "edits": 23,
+      "gold": "Cont. - Tab - GLIMEPIRIDE - 2 mg - 1 tab - BD - after food - x 2 weeks",
+      "hyp": "Cont. Tab GLIMEPIRIDE 2 mg 1 tab after food x 2"
+     },
+     {
+      "edits": 14,
+      "gold": "Tab - ATORVASTATIN - 20 mg - 2 tab - OD - before food - x 4 weeks",
+      "hyp": "Tab - ATORVASTATIN - 20 mg 2 tab OD before food x 4"
+     },
+     {
+      "edits": 10,
+      "gold": "Start - Tab - LOSARTAN - 50 mg - 0-0-1 - x 90 days",
+      "hyp": "Start Tab LOSARTAN 50 mg 0-0-1 x 90 days"
+     },
+     {
+      "edits": 9,
+      "gold": "HOLD - Cap - RAMIPEX - 5 mg - BD - x 1 month",
+      "hyp": "HOLD Cap RAMI PEX 5 mg - BD x 1 month"
+     },
+     {
+      "edits": 8,
+      "gold": "Cont. - Tab - ZENTORA - OD - x 1 month",
+      "hyp": "Cont. Tab ZENTORA OD x 1 month"
+     },
+     {
+      "edits": 8,
+      "gold": "Start - Tab - ROSUVASTATIN - 20 mg - BD - x 30 days",
+      "hyp": "Start Tab - ROSUVASTATIN 20 mg BD x 30 days"
+     }
+    ]
+   },
+   "P1": {
+    "cer": 0.019262782401902497,
+    "cer_casefold": 0.01807372175980975,
+    "character_accuracy": 0.9807372175980975,
+    "digit_error_examples": [
+     {
+      "gold": "Change to Tab Telmira-H 40/12.5 mg 1-0-1 after food x 1 month",
+      "hyp": "Change to Tab Telmira-H 40/12.5 mg 1-0-1 after food x I month"
+     },
+     {
+      "gold": "Tab Telmisartan 80 mg 1 tab 1-0-1 before food x 30 days",
+      "hyp": "Tab Telmisartan 80 mg I tab 1-0-1 before food x 30 days"
+     },
+     {
+      "gold": "HOLD - Cap - RAMIPEX - 5 mg - BD - x 1 month",
+      "hyp": "HOLD - cap - RAMIPEX - x 1 month"
+     },
+     {
+      "gold": "Tab - GLUMERA - 5 mg - 1-0-1 - after food - x 1 month",
+      "hyp": "Tab - GLUMERA - 5 mg - 1-0-1 - after food - x I month"
+     },
+     {
+      "gold": "Cont. Tab Pyrexin 650 mg 1 tab TDS after food",
+      "hyp": "Cont. Tab Pyrexin 650 mg I tab TDS after food"
+     },
+     {
+      "gold": "Tab - GLIMERA - 1 mg - 1 tab - 1-1-1 - with food - x 30 days",
+      "hyp": "Tab - GLIMERA - I mg - I tab - I-I-I - with food - x 30 days"
+     }
+    ],
+    "digit_sequence_exact": 0.9485714285714286,
+    "document_success_rate": 0.5306122448979592,
+    "document_usable_rate": 0.9183673469387755,
+    "documents": {
+     "degraded": 4,
+     "empty": 0,
+     "engine_failure": 0,
+     "good": 19,
+     "perfect": 26,
+     "severe": 0
+    },
+    "drug_name": {
+     "exact": 0.9797979797979798,
+     "miss": 0.020202020202020204,
+     "n": 99,
+     "near_1_edit": 0.0
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.7087378640776699,
+    "lines_with_no_text": 0.0,
+    "severe_failure_rate": 0.0,
+    "spurious_tokens_per_image": 0.0,
+    "tokens_without_confidence": 1.0,
+    "wer": 0.06350710900473934,
+    "worst_lines": [
+     {
+      "edits": 13,
+      "gold": "HOLD - Cap - RAMIPEX - 5 mg - BD - x 1 month",
+      "hyp": "HOLD - cap - RAMIPEX - x 1 month"
+     },
+     {
+      "edits": 10,
+      "gold": "Start - Tab - GLIMERA - 2 mg - 1 tab - 1-0-1 - with food - x 7 days",
+      "hyp": "Start - Tab - -2 mg - 1 tab - 1-0-1 - with food -x 7 days"
+     },
+     {
+      "edits": 9,
+      "gold": "Cont. - Tab - GLIMEPIRIDE - 2 mg - 1 tab - BD - after food - x 2 weeks",
+      "hyp": "Cont . Tab - GLIMEPIRIDE 2 mg - 1 tab - after food - x 2 weeks"
+     },
+     {
+      "edits": 5,
+      "gold": "Tab - GLIMERA - 1 mg - 1 tab - 1-1-1 - with food - x 30 days",
+      "hyp": "Tab - GLIMERA - I mg - I tab - I-I-I - with food - x 30 days"
+     },
+     {
+      "edits": 5,
+      "gold": "Glumera 10 mg 1-1-1",
+      "hyp": "Glumera IO mg I-I-I"
+     },
+     {
+      "edits": 4,
+      "gold": "Tab - ROSUVASTATIN - 10 mg - 1 tab - 1-0-1 - after food - x 60 days",
+      "hyp": "Tab - ROSUVASTATIN - 10 mg 1 tab - 1-0-1 after food - x 60 days"
+     }
+    ]
+   },
+   "P2": {
+    "cer": 0.03210463733650416,
+    "cer_casefold": 0.03162901307966706,
+    "character_accuracy": 0.9678953626634959,
+    "digit_error_examples": [
+     {
+      "gold": "Tab Rosuvia 5 mg 1 tab 1-0-0",
+      "hyp": "Tab Rosuvia 5 mg I tab 1-0-0"
+     },
+     {
+      "gold": "Start Telmira-H 40/12.5 mg 1-0-1 for 1 month",
+      "hyp": "Start Telmira-H 40/12.5 mg 1-0-1 for I month"
+     },
+     {
+      "gold": "Start Aspirin 150 mg 1 tab OD W/F",
+      "hyp": "Start Aspirin 150 mg I tab OD WIF"
+     },
+     {
+      "gold": "Telmira-H 40/12.5 mg 1 tab 1-0-1",
+      "hyp": "Telmira-H 40/12.5 mg 1 tab"
+     },
+     {
+      "gold": "Change to Tab Telmira-H 40/12.5 mg 1-0-1 after food x 1 month",
+      "hyp": "Change to Tab Telmira-H 40/12.5 mg 1-0-1 after food x I month"
+     },
+     {
+      "gold": "Tab Telmisartan 80 mg 1 tab 1-0-1 before food x 30 days",
+      "hyp": "Tab Telmisartan 80 mg I tab 1-0-1 before food x 30 days"
+     }
+    ],
+    "digit_sequence_exact": 0.8514285714285714,
+    "document_success_rate": 0.3877551020408163,
+    "document_usable_rate": 0.7755102040816326,
+    "documents": {
+     "degraded": 11,
+     "empty": 0,
+     "engine_failure": 0,
+     "good": 19,
+     "perfect": 19,
+     "severe": 0
+    },
+    "drug_name": {
+     "exact": 0.98989898989899,
+     "miss": 0.010101010101010102,
+     "n": 99,
+     "near_1_edit": 0.0
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.5242718446601942,
+    "lines_with_no_text": 0.0,
+    "severe_failure_rate": 0.0,
+    "spurious_tokens_per_image": 0.0,
+    "tokens_without_confidence": 1.0,
+    "wer": 0.08720379146919431,
+    "worst_lines": [
+     {
+      "edits": 11,
+      "gold": "Tab - ROSUVASTATIN - 10 mg - 1 tab - 1-0-1 - after food - x 60 days",
+      "hyp": "Tab - ROSUVASTATIN 10 mg I tab - - after food - x 60 days"
+     },
+     {
+      "edits": 10,
+      "gold": "RAMIPEX - 5 mg - 0-0-1 - after food",
+      "hyp": "RAMIPEX 5 mg - after food"
+     },
+     {
+      "edits": 10,
+      "gold": "Tab - GLIMERA - 1 mg - 1 tab - 1-1-1 - with food - x 30 days",
+      "hyp": "Tab-GLIMERA- mg- 1 tab - 1-1-1 -with food-x30 days"
+     },
+     {
+      "edits": 7,
+      "gold": "Rosuvia 5 mg 1 tab PO 1-0-1 A/F",
+      "hyp": "Rosuvia 5 mg 1 tab PO A/ F"
+     },
+     {
+      "edits": 6,
+      "gold": "Telmira-H 40/12.5 mg 1 tab 1-0-1",
+      "hyp": "Telmira-H 40/12.5 mg 1 tab"
+     },
+     {
+      "edits": 6,
+      "gold": "Tab Azithromycin 500 mg 2 tab 1-0-0 x 14 days",
+      "hyp": "Tab Azithromycin 500 mg 2 tab x 14 days"
+     }
+    ]
+   },
+   "P3": {
+    "cer": 0.7065398335315101,
+    "cer_casefold": 0.705588585017836,
+    "character_accuracy": 0.29346016646848994,
+    "digit_error_examples": [
+     {
+      "gold": "Tab - GLIMEPIRIDE - 2 mg - 1 tab - 1-0-0 - after food",
+      "hyp": "Tab GLIMEPIRIDE 2 mg - 1 tab. u).O-afterfood"
+     },
+     {
+      "gold": "Cont. - Tab - ZENTORA - OD - x 1 month",
+      "hyp": "Tab"
+     },
+     {
+      "gold": "Tab - ASPIRIN - 75 mg - 1 tab - OD - with food",
+      "hyp": "tab"
+     },
+     {
+      "gold": "Tab - ATORVASTATIN - 20 mg - 2 tab - OD - before food - x 4 weeks",
+      "hyp": "before"
+     },
+     {
+      "gold": "Cont. Tab Pyrexin 650 mg 1 tab TDS after food",
+      "hyp": "Cont. Tab Pyrexin 650 mg t tab TDS after food"
+     },
+     {
+      "gold": "Rosuvastatin 5 mg HS",
+      "hyp": "Rosuv:eaatin S mg HS"
+     }
+    ],
+    "digit_sequence_exact": 0.24,
+    "document_success_rate": 0.04081632653061224,
+    "document_usable_rate": 0.061224489795918366,
+    "documents": {
+     "degraded": 18,
+     "empty": 3,
+     "engine_failure": 10,
+     "good": 1,
+     "perfect": 2,
+     "severe": 15
+    },
+    "drug_name": {
+     "exact": 0.26262626262626265,
+     "miss": 0.6868686868686869,
+     "n": 99,
+     "near_1_edit": 0.050505050505050504
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.04854368932038835,
+    "lines_with_no_text": 0.4368932038834951,
+    "severe_failure_rate": 0.5714285714285714,
+    "spurious_tokens_per_image": 0.0,
+    "tokens_without_confidence": 1.0,
+    "wer": 0.7772511848341233,
+    "worst_lines": [
+     {
+      "edits": 67,
+      "gold": "Start - Tab - GLIMERA - 2 mg - 1 tab - 1-0-1 - with food - x 7 days",
+      "hyp": ""
+     },
+     {
+      "edits": 64,
+      "gold": "Start - Tab - ATORVASTATIN - 40 mg - OD - after food - x 30 days",
+      "hyp": ""
+     },
+     {
+      "edits": 61,
+      "gold": "Change to Tab Telmira-H 80/12.5 mg 1-0-1 after food x 1 month",
+      "hyp": ""
+     },
+     {
+      "edits": 61,
+      "gold": "Change to Tab Telmira-H 40/12.5 mg 1-0-1 after food x 1 month",
+      "hyp": ""
+     },
+     {
+      "edits": 60,
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": ""
+     },
+     {
+      "edits": 60,
+      "gold": "Tab - GLIMERA - 1 mg - 1 tab - 1-1-1 - with food - x 30 days",
+      "hyp": ""
+     }
+    ]
+   }
+  }
+ }
+}
