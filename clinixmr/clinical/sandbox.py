@@ -264,7 +264,7 @@ def run(argv, limits=None, extra_env=None, result_name="result.json"):
                 else:
                     data = read_regular_file(result_path, limits.max_result_bytes)
                     if data is None:
-                        reason = "no_result"
+                        data, reason = b"", "no_result"
         return Outcome(not reason, reason, proc.returncode, data, _tail(stderr_path), tuple(controls), tuple(not_enforced), time.monotonic() - started)
     finally:
         if proc is not None and proc.poll() is None:
