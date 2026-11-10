@@ -1,0 +1,3 @@
+# Candidate Linux OCR engines for the I-3 comparison (evaluation only). Versions are recorded by the evaluation run (pip freeze in the job log) and pinned below after the first run.
+rapidocr-onnxruntime
+onnxruntime

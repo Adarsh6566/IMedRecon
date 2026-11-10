@@ -1,0 +1,51 @@
+# Linux OCR engine comparison on the committed I-1 images (SYNTHETIC). Reproduce locally: see docs/benchmark/I-3_linux_ocr_report.md
+name: ocr-eval
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - imrbench/ocr_compare.py
+      - imrbench/ocr_stress.py
+      - imrbench/candidates/**
+      - requirements/ocr-eval.txt
+      - .github/workflows/ocr-eval.yml
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONPATH: src:.
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng ghostscript libgl1 libglib2.0-0
+      - run: python -m pip install -r requirements/ci.txt -r requirements/ocr-eval.txt
+      - name: Versions
+        run: |
+          tesseract --version 2>&1 | head -3
+          python -m pip freeze | grep -iE "rapidocr|onnxruntime|opencv|numpy|pillow|pyclipper|shapely"
+          lscpu | grep -E "Model name|^CPU\(s\)"; free -g | head -2
+      - name: Stored Windows OCR output scored by the same code
+        run: python -m imrbench.ocr_compare windows --out artifacts/ocr-eval/windows
+      - name: Tesseract grid (page segmentation mode x upscale)
+        run: |
+          for psm in 3 4 6; do for scale in 1 2; do
+            python -m imrbench.ocr_compare run --engine tesseract --psm $psm --scale $scale --out artifacts/ocr-eval/tesseract-psm$psm-scale$scale > /dev/null
+          done; done
+      - name: RapidOCR
+        run: |
+          for scale in 1 2; do
+            python -m imrbench.ocr_compare run --engine rapidocr --scale $scale --out artifacts/ocr-eval/rapidocr-scale$scale > /dev/null
+          done
+      - name: Report
+        run: python -m imrbench.ocr_compare report --runs artifacts/ocr-eval/windows artifacts/ocr-eval/tesseract-* artifacts/ocr-eval/rapidocr-* --out artifacts/ocr-eval/report.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ocr-eval
+          path: artifacts/ocr-eval
