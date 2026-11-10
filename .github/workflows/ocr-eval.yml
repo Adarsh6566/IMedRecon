@@ -43,16 +43,22 @@ jobs:
           python -m imrbench.ocr_compare run --engine rapidocr --scale 1 --limit 5 --no-conditions --out /tmp/smoke2 | tail -12
       - name: Stored Windows OCR output scored by the same code
         run: python -m imrbench.ocr_compare windows --out artifacts/ocr-eval/windows
-      - name: Tesseract grid (page segmentation mode x upscale)
-        run: |
-          for psm in 3 4 6; do for scale in 1 2; do
-            python -m imrbench.ocr_compare run --engine tesseract --psm $psm --scale $scale --out artifacts/ocr-eval/tesseract-psm$psm-scale$scale > /dev/null
-          done; done
-      - name: RapidOCR
-        run: |
-          for scale in 1 2; do
-            python -m imrbench.ocr_compare run --engine rapidocr --scale $scale --out artifacts/ocr-eval/rapidocr-scale$scale > /dev/null
-          done
+      - name: Tesseract psm 6 scale 1 (recognition metrics only)
+        run: python -m imrbench.ocr_compare run --engine tesseract --psm 6 --scale 1 --no-conditions --out artifacts/ocr-eval/tesseract-psm6-scale1 > /dev/null
+      - name: Tesseract psm 6 scale 2 (recognition metrics only)
+        run: python -m imrbench.ocr_compare run --engine tesseract --psm 6 --scale 2 --no-conditions --out artifacts/ocr-eval/tesseract-psm6-scale2 > /dev/null
+      - name: Tesseract psm 3 scale 1 (recognition metrics only)
+        run: python -m imrbench.ocr_compare run --engine tesseract --psm 3 --scale 1 --no-conditions --out artifacts/ocr-eval/tesseract-psm3-scale1 > /dev/null
+      - name: Tesseract psm 3 scale 2 (recognition metrics only)
+        run: python -m imrbench.ocr_compare run --engine tesseract --psm 3 --scale 2 --no-conditions --out artifacts/ocr-eval/tesseract-psm3-scale2 > /dev/null
+      - name: Tesseract psm 4 scale 1 (recognition metrics only)
+        run: python -m imrbench.ocr_compare run --engine tesseract --psm 4 --scale 1 --no-conditions --out artifacts/ocr-eval/tesseract-psm4-scale1 > /dev/null
+      - name: Tesseract psm 4 scale 2 (recognition metrics only)
+        run: python -m imrbench.ocr_compare run --engine tesseract --psm 4 --scale 2 --no-conditions --out artifacts/ocr-eval/tesseract-psm4-scale2 > /dev/null
+      - name: RapidOCR scale 1 (recognition metrics only)
+        run: python -m imrbench.ocr_compare run --engine rapidocr --scale 1 --no-conditions --out artifacts/ocr-eval/rapidocr-scale1 > /dev/null
+      - name: RapidOCR scale 2 (recognition metrics only)
+        run: python -m imrbench.ocr_compare run --engine rapidocr --scale 2 --no-conditions --out artifacts/ocr-eval/rapidocr-scale2 > /dev/null
       - name: Failure-case set (small, skewed, low-resolution, fax-like, noisy, table, multi-page PDF, look-alike names and strengths)
         run: |
           for psm in 3 4 6; do for scale in 1 2; do
