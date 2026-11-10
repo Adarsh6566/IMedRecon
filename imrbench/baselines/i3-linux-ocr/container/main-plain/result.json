@@ -1,0 +1,1610 @@
+{
+ "config": "production-psm3",
+ "engine": "tesseract",
+ "engine_version": "tesseract 5.3.0, language eng, production-psm3",
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cpus": 2,
+  "memory_gb": 7.6,
+  "platform": "Linux-7.0.0-1014-aws-x86_64-with-glibc2.36",
+  "python": "3.11.18"
+ },
+ "label": "tesseract [production-psm3]",
+ "memory": {
+  "children": 44.1,
+  "self": 40.0,
+  "self_before_engine": 31.3
+ },
+ "score": {
+  "conditions": {
+   "IMG-P0": {
+    "all_fields_f1": 0.9782656421514819,
+    "correct": 0.9915,
+    "event_pair_f1": 0.9543245869776482,
+    "extra": 80,
+    "gold_fields": 2247,
+    "missed_flagged": 0.0018,
+    "missed_silent": 0.0049,
+    "no_statement": 0.0018,
+    "per_field_f1": {
+     "dose_quantity": 0.9723076923076923,
+     "duration": 0.998109640831758,
+     "food_timing": 0.9963898916967509,
+     "formulation": 0.8591549295774648,
+     "frequency": 0.9990610328638497,
+     "route": 1.0,
+     "status": 1.0,
+     "strength": 0.9933269780743565
+    },
+    "relationship_f1": 0.7304964539007093,
+    "spurious_statements": 0,
+    "wrong": 0.0
+   },
+   "IMG-P1": {
+    "all_fields_f1": 0.9771528998242531,
+    "correct": 0.9898,
+    "event_pair_f1": 0.9543245869776482,
+    "extra": 80,
+    "gold_fields": 2247,
+    "missed_flagged": 0.0018,
+    "missed_silent": 0.0062,
+    "no_statement": 0.0018,
+    "per_field_f1": {
+     "dose_quantity": 0.9595015576323987,
+     "duration": 0.998109640831758,
+     "food_timing": 1.0,
+     "formulation": 0.8591549295774648,
+     "frequency": 0.9990610328638497,
+     "route": 1.0,
+     "status": 1.0,
+     "strength": 0.9914204003813155
+    },
+    "relationship_f1": 0.7304964539007093,
+    "spurious_statements": 0,
+    "wrong": 0.0004
+   },
+   "IMG-P2": {
+    "all_fields_f1": 0.971970867358199,
+    "correct": 0.98,
+    "event_pair_f1": 0.9453125,
+    "extra": 80,
+    "gold_fields": 2247,
+    "missed_flagged": 0.0022,
+    "missed_silent": 0.0093,
+    "no_statement": 0.0076,
+    "per_field_f1": {
+     "dose_quantity": 0.9565217391304348,
+     "duration": 0.9904761904761905,
+     "food_timing": 0.9890909090909091,
+     "formulation": 0.8551236749116607,
+     "frequency": 0.9933899905571294,
+     "route": 0.9803921568627451,
+     "status": 0.9985486211901307,
+     "strength": 0.9865900383141762
+    },
+    "relationship_f1": 0.7214285714285714,
+    "spurious_statements": 0,
+    "wrong": 0.0009
+   },
+   "IMG-P3": {
+    "all_fields_f1": 0.8632144601856375,
+    "correct": 0.7864,
+    "event_pair_f1": 0.7651775486827033,
+    "extra": 80,
+    "gold_fields": 2247,
+    "missed_flagged": 0.0018,
+    "missed_silent": 0.0,
+    "no_statement": 0.2118,
+    "per_field_f1": {
+     "dose_quantity": 0.8362369337979094,
+     "duration": 0.8888888888888888,
+     "food_timing": 0.8270042194092827,
+     "formulation": 0.6882591093117408,
+     "frequency": 0.8918918918918919,
+     "route": 0.8444444444444444,
+     "status": 0.9252336448598131,
+     "strength": 0.888421052631579
+    },
+    "relationship_f1": 0.48068669527896996,
+    "spurious_statements": 0,
+    "wrong": 0.0
+   },
+   "TXT-clean": {
+    "all_fields_f1": 0.9807271134472185,
+    "correct": 0.9964,
+    "event_pair_f1": 0.9543245869776482,
+    "extra": 80,
+    "gold_fields": 2247,
+    "missed_flagged": 0.0018,
+    "missed_silent": 0.0,
+    "no_statement": 0.0018,
+    "per_field_f1": {
+     "dose_quantity": 0.996996996996997,
+     "duration": 0.998109640831758,
+     "food_timing": 1.0,
+     "formulation": 0.8591549295774648,
+     "frequency": 0.9990610328638497,
+     "route": 1.0,
+     "status": 1.0,
+     "strength": 0.9952426260704091
+    },
+    "relationship_f1": 0.7304964539007093,
+    "spurious_statements": 0,
+    "wrong": 0.0
+   }
+  },
+  "confidence_reliability": {
+   "below_threshold": {
+    "n": 114,
+    "share": 0.03598484848484849,
+    "wrong": 46,
+    "wrong_rate": 0.40350877192982454
+   },
+   "clear": {
+    "n": 3054,
+    "share": 0.9640151515151515,
+    "wrong": 29,
+    "wrong_rate": 0.009495743287491814
+   },
+   "ece": 0.046469550006313254,
+   "no_confidence": {
+    "n": 0,
+    "share": 0.0,
+    "wrong": 0,
+    "wrong_rate": null
+   },
+   "reliability_table": [
+    [
+     0.0,
+     0.1,
+     6,
+     0.0138,
+     0.3333
+    ],
+    [
+     0.1,
+     0.2,
+     3,
+     0.1426,
+     0.3333
+    ],
+    [
+     0.2,
+     0.3,
+     4,
+     0.241,
+     0.75
+    ],
+    [
+     0.3,
+     0.4,
+     8,
+     0.3509,
+     0.25
+    ],
+    [
+     0.4,
+     0.5,
+     6,
+     0.4421,
+     0.3333
+    ],
+    [
+     0.5,
+     0.6,
+     10,
+     0.544,
+     0.7
+    ],
+    [
+     0.6,
+     0.7,
+     15,
+     0.6653,
+     0.5333
+    ],
+    [
+     0.7,
+     0.8,
+     25,
+     0.764,
+     0.76
+    ],
+    [
+     0.8,
+     0.9,
+     162,
+     0.872,
+     0.8827
+    ],
+    [
+     0.9,
+     1.0,
+     2929,
+     0.9458,
+     0.9921
+    ]
+   ],
+   "threshold": 0.85,
+   "words_scored": 3168
+  },
+  "failures": {
+   "IMG-S-P001-1-RX-P3": "no text could be recognised on IMG-S-P001-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P002-1-RX-P3": "no text could be recognised on IMG-S-P002-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P002-3-RX-P3": "no text could be recognised on IMG-S-P002-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P002-4-RX-P3": "no text could be recognised on IMG-S-P002-4-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P003-2-RX-P3": "no text could be recognised on IMG-S-P003-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P003-3-RX-P3": "no text could be recognised on IMG-S-P003-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P003-4-RX-P3": "no text could be recognised on IMG-S-P003-4-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P004-1-RX-P3": "no text could be recognised on IMG-S-P004-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P004-3-RX-P3": "no text could be recognised on IMG-S-P004-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P006-3-RX-P3": "no text could be recognised on IMG-S-P006-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P008-2-RX-P3": "no text could be recognised on IMG-S-P008-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P009-2-RX-P3": "no text could be recognised on IMG-S-P009-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P009-3-RX-P3": "no text could be recognised on IMG-S-P009-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P009-4-RX-P3": "no text could be recognised on IMG-S-P009-4-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P010-2-RX-P3": "no text could be recognised on IMG-S-P010-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P010-3-RX-P3": "no text could be recognised on IMG-S-P010-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P012-1-RX-P3": "no text could be recognised on IMG-S-P012-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P012-2-RX-P3": "no text could be recognised on IMG-S-P012-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P012-3-RX-P3": "no text could be recognised on IMG-S-P012-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P012-4-RX-P3": "no text could be recognised on IMG-S-P012-4-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P013-2-RX-P3": "no text could be recognised on IMG-S-P013-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P013-5-RX-P3": "no text could be recognised on IMG-S-P013-5-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P014-1-RX-P3": "no text could be recognised on IMG-S-P014-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P014-2-RX-P3": "no text could be recognised on IMG-S-P014-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P015-1-RX-P3": "no text could be recognised on IMG-S-P015-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P016-1-RX-P3": "no text could be recognised on IMG-S-P016-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P017-1-RX-P3": "no text could be recognised on IMG-S-P017-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P017-2-RX-P3": "no text could be recognised on IMG-S-P017-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P018-1-RX-P3": "no text could be recognised on IMG-S-P018-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P019-1-RX-P3": "no text could be recognised on IMG-S-P019-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P020-5-RX-P3": "no text could be recognised on IMG-S-P020-5-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P021-1-RX-P3": "no text could be recognised on IMG-S-P021-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P021-2-RX-P3": "no text could be recognised on IMG-S-P021-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P022-1-RX-P3": "no text could be recognised on IMG-S-P022-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P024-2-RX-P3": "no text could be recognised on IMG-S-P024-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P026-1-RX-P3": "no text could be recognised on IMG-S-P026-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P026-3-RX-P3": "no text could be recognised on IMG-S-P026-3-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P027-1-RX-P3": "no text could be recognised on IMG-S-P027-1-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P028-2-RX-P3": "no text could be recognised on IMG-S-P028-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P028-4-RX-P3": "no text could be recognised on IMG-S-P028-4-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P030-2-RX-P3": "no text could be recognised on IMG-S-P030-2-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)",
+   "IMG-S-P030-4-RX-P3": "no text could be recognised on IMG-S-P030-4-RX-P3.jpg although the page is not blank (heavy noise, very small text or a layout this reader does not handle)"
+  },
+  "locator_quality": {
+   "gold_lines": 412,
+   "lines_with_a_located_word": 309,
+   "mean_iou_of_line_union": 0.9331,
+   "median_iou_of_line_union": 0.9458,
+   "share_words_outside_every_gold_line": 0.0005089058524173028,
+   "words": 3930,
+   "words_outside_every_gold_line": 2
+  },
+  "ocr": {
+   "P0": {
+    "cer": 0.002615933412604043,
+    "cer_casefold": 0.002615933412604043,
+    "character_accuracy": 0.997384066587396,
+    "digit_error_examples": [
+     {
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": "Start - Tab - ZENTORA - | tab - OD - before food - x 1 month"
+     },
+     {
+      "gold": "Tab Rosuvia 5 mg 1 tab 1-0-0",
+      "hyp": "Tab Rosuvia 5 mg | tab 1-0-0"
+     },
+     {
+      "gold": "Tab Telmisartan 80 mg 1 tab 1-0-1 before food x 30 days",
+      "hyp": "Tab Telmisartan 80 mg | tab 1-0-1 before food x 30 days"
+     },
+     {
+      "gold": "Cap - RAMIPEX - 5 mg - 1 tab - BD - after food - x 1 month",
+      "hyp": "Cap - RAMIPEX - 5 mg - | tab - BD - after food - x 1 month"
+     },
+     {
+      "gold": "Cont. Tab Pyrexin 650 mg 1 tab TDS after food",
+      "hyp": "Cont. Tab Pyrexin 650 mg | tab TDS after food"
+     },
+     {
+      "gold": "Tab - GLIMERA - 1 mg - 1 tab - 1-1-1 - with food - x 30 days",
+      "hyp": "Tab - GLIMERA - | mg - | tab - 1-1-1 - with food - x 30 days"
+     }
+    ],
+    "digit_sequence_exact": 0.9742857142857143,
+    "document_success_rate": 0.8571428571428571,
+    "document_usable_rate": 1.0,
+    "documents": {
+     "degraded": 0,
+     "empty": 0,
+     "engine_failure": 0,
+     "good": 7,
+     "perfect": 42,
+     "severe": 0
+    },
+    "drug_name": {
+     "exact": 1.0,
+     "miss": 0.0,
+     "n": 99,
+     "near_1_edit": 0.0
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.9029126213592233,
+    "lines_with_no_text": 0.0,
+    "severe_failure_rate": 0.0,
+    "spurious_tokens_per_image": 0.0,
+    "tokens_without_confidence": 0.0,
+    "wer": 0.01042654028436019,
+    "worst_lines": [
+     {
+      "edits": 2,
+      "gold": "Tab - GLIMERA - 1 mg - 1 tab - 1-1-1 - with food - x 30 days",
+      "hyp": "Tab - GLIMERA - | mg - | tab - 1-1-1 - with food - x 30 days"
+     },
+     {
+      "edits": 1,
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": "Start - Tab - ZENTORA - | tab - OD - before food - x 1 month"
+     },
+     {
+      "edits": 1,
+      "gold": "Tab Rosuvia 5 mg 1 tab 1-0-0",
+      "hyp": "Tab Rosuvia 5 mg | tab 1-0-0"
+     },
+     {
+      "edits": 1,
+      "gold": "Tab Telmisartan 80 mg 1 tab 1-0-1 before food x 30 days",
+      "hyp": "Tab Telmisartan 80 mg | tab 1-0-1 before food x 30 days"
+     },
+     {
+      "edits": 1,
+      "gold": "Cap - RAMIPEX - 5 mg - 1 tab - BD - after food - x 1 month",
+      "hyp": "Cap - RAMIPEX - 5 mg - | tab - BD - after food - x 1 month"
+     },
+     {
+      "edits": 1,
+      "gold": "Cont. Tab Pyrexin 650 mg 1 tab TDS after food",
+      "hyp": "Cont. Tab Pyrexin 650 mg | tab TDS after food"
+     }
+    ]
+   },
+   "P1": {
+    "cer": 0.005945303210463734,
+    "cer_casefold": 0.005945303210463734,
+    "character_accuracy": 0.9940546967895363,
+    "digit_error_examples": [
+     {
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": "Start - Tab - ZENTORA - | tab - OD - before food - x 1 month"
+     },
+     {
+      "gold": "Tab Rosuvia 5 mg 1 tab 1-0-0",
+      "hyp": "Tab Rosuvia 5 mg | tab 1-0-0"
+     },
+     {
+      "gold": "Tab Telmisartan 80 mg 1 tab 1-0-1 before food x 30 days",
+      "hyp": "Tab Telmisartan 80 mg | tab 1-0-1 before food x 30 days"
+     },
+     {
+      "gold": "Cap - RAMIPEX - 5 mg - 1 tab - BD - after food - x 1 month",
+      "hyp": "Cap - RAMIPEX - 5 mg - | tab - BD - after food - x 1 month"
+     },
+     {
+      "gold": "Cont. Tab Pyrexin 650 mg 1 tab TDS after food",
+      "hyp": "Cont. Tab Pyrexin 650 mg | tab TDS after food"
+     },
+     {
+      "gold": "Tab - GLIMERA - 1 mg - 1 tab - 1-1-1 - with food - x 30 days",
+      "hyp": "Tab - GLIMERA - | mg - | tab - 1-1-1 - with food - x 30 days"
+     }
+    ],
+    "digit_sequence_exact": 0.9628571428571429,
+    "document_success_rate": 0.7755102040816326,
+    "document_usable_rate": 1.0,
+    "documents": {
+     "degraded": 0,
+     "empty": 0,
+     "engine_failure": 0,
+     "good": 11,
+     "perfect": 38,
+     "severe": 0
+    },
+    "drug_name": {
+     "exact": 1.0,
+     "miss": 0.0,
+     "n": 99,
+     "near_1_edit": 0.0
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.8640776699029126,
+    "lines_with_no_text": 0.0,
+    "severe_failure_rate": 0.0,
+    "spurious_tokens_per_image": 0.0,
+    "tokens_without_confidence": 0.0,
+    "wer": 0.023696682464454975,
+    "worst_lines": [
+     {
+      "edits": 6,
+      "gold": "Tab - ROSUVASTATIN - 10 mg - 1 tab - 1-0-1 - after food - x 60 days",
+      "hyp": "Tab. -\u2014 ROSUVASTATIN - 16 mg -_1- tab - 1-0-1 - after food -\u2014 x 60 days"
+     },
+     {
+      "edits": 5,
+      "gold": "Tab - ROSUVIA - 10 mg - 1 tab - 1-1-1 - x 14 days",
+      "hyp": "Tab \u2014 ROSUVIA = 10 mg =-1 tab - 1-1-1 = x 14 days"
+     },
+     {
+      "edits": 2,
+      "gold": "Tab - GLIMERA - 1 mg - 1 tab - 1-1-1 - with food - x 30 days",
+      "hyp": "Tab - GLIMERA - | mg - | tab - 1-1-1 - with food - x 30 days"
+     },
+     {
+      "edits": 2,
+      "gold": "Start - Tab - THYROVA - 100 mcg - 1 tab - BD",
+      "hyp": "Start - Tab - THYROVA - 100 meg - | tab - BD"
+     },
+     {
+      "edits": 1,
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": "Start - Tab - ZENTORA - | tab - OD - before food - x 1 month"
+     },
+     {
+      "edits": 1,
+      "gold": "Tab Rosuvia 5 mg 1 tab 1-0-0",
+      "hyp": "Tab Rosuvia 5 mg | tab 1-0-0"
+     }
+    ]
+   },
+   "P2": {
+    "cer": 0.010463733650416172,
+    "cer_casefold": 0.009512485136741973,
+    "character_accuracy": 0.9895362663495838,
+    "digit_error_examples": [
+     {
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": "Start - Tab - ZENTORA - ! tab - OD - before food - x | month"
+     },
+     {
+      "gold": "Tab Rosuvia 5 mg 1 tab 1-0-0",
+      "hyp": "Tab Rosuvia 5 mg | tab 1-0-0"
+     },
+     {
+      "gold": "Start Telmira-H 40/12.5 mg 1-0-1 for 1 month",
+      "hyp": "Start Telmira-H 40/12.5 mg 1-0-1 for | month"
+     },
+     {
+      "gold": "Start Aspirin 150 mg 1 tab OD W/F",
+      "hyp": "Start Aspirin 150 mg | tab OD WF"
+     },
+     {
+      "gold": "Change to Tab Telmira-H 80/12.5 mg 1-0-1 after food x 1 month",
+      "hyp": "Change to Tab Telmira-H 80/12.5 mg 4-0-1 after food x 1 month"
+     },
+     {
+      "gold": "Tab Telmisartan 80 mg 1 tab 1-0-1 before food x 30 days",
+      "hyp": "Tab Telmisartan 80 mg | tab 1-0-1 before food x 30 days"
+     }
+    ],
+    "digit_sequence_exact": 0.9485714285714286,
+    "document_success_rate": 0.6122448979591837,
+    "document_usable_rate": 0.9795918367346939,
+    "documents": {
+     "degraded": 1,
+     "empty": 0,
+     "engine_failure": 0,
+     "good": 18,
+     "perfect": 30,
+     "severe": 0
+    },
+    "drug_name": {
+     "exact": 0.9696969696969697,
+     "miss": 0.010101010101010102,
+     "n": 99,
+     "near_1_edit": 0.020202020202020204
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.7378640776699029,
+    "lines_with_no_text": 0.0,
+    "severe_failure_rate": 0.0,
+    "spurious_tokens_per_image": 0.0,
+    "tokens_without_confidence": 0.0,
+    "wer": 0.03886255924170616,
+    "worst_lines": [
+     {
+      "edits": 9,
+      "gold": "Tab - ROSUVIA - 10 mg - 1 tab - 1-1-1 - x 14 days",
+      "hyp": "Tab - ROSUVIA - 10 Mg > 1 tab 1-7-4 yy 14 days"
+     },
+     {
+      "edits": 3,
+      "gold": "Cont. - ROSUVIA - 5 mg - PO - 1-0-0",
+      "hyp": "Cont. - ROosUVIA - 5 mg - Po - 1-0-0"
+     },
+     {
+      "edits": 2,
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": "Start - Tab - ZENTORA - ! tab - OD - before food - x | month"
+     },
+     {
+      "edits": 2,
+      "gold": "Start Aspirin 150 mg 1 tab OD W/F",
+      "hyp": "Start Aspirin 150 mg | tab OD WF"
+     },
+     {
+      "edits": 2,
+      "gold": "Start Tab Clopidex 75 mg OD",
+      "hyp": "Start Tab Clopidex 75 mg op"
+     },
+     {
+      "edits": 2,
+      "gold": "Tab - GLIMERA - 1 mg - 1 tab - 1-1-1 - with food - x 30 days",
+      "hyp": "Tab - GLIMERA - | mg - | tab - 1-1-1 - with food - x 30 days"
+     }
+    ]
+   },
+   "P3": {
+    "cer": 1.0,
+    "cer_casefold": 1.0,
+    "character_accuracy": 0.0,
+    "digit_error_examples": [],
+    "digit_sequence_exact": 0.0,
+    "document_success_rate": 0.0,
+    "document_usable_rate": 0.0,
+    "documents": {
+     "degraded": 0,
+     "empty": 7,
+     "engine_failure": 42,
+     "good": 0,
+     "perfect": 0,
+     "severe": 0
+    },
+    "drug_name": {
+     "exact": 0.0,
+     "miss": 1.0,
+     "n": 99,
+     "near_1_edit": 0.0
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.0,
+    "lines_with_no_text": 1.0,
+    "severe_failure_rate": 1.0,
+    "spurious_tokens_per_image": 0.04081632653061224,
+    "tokens_without_confidence": 0.0,
+    "wer": 1.0,
+    "worst_lines": [
+     {
+      "edits": 71,
+      "gold": "Cont. - Tab - METFORMIN - 500 mg - PO - TDS - empty stomach - x 60 days",
+      "hyp": ""
+     },
+     {
+      "edits": 70,
+      "gold": "Cont. - Tab - GLIMEPIRIDE - 2 mg - 1 tab - BD - after food - x 2 weeks",
+      "hyp": ""
+     },
+     {
+      "edits": 67,
+      "gold": "Start - Tab - GLIMERA - 2 mg - 1 tab - 1-0-1 - with food - x 7 days",
+      "hyp": ""
+     },
+     {
+      "edits": 67,
+      "gold": "Tab - ROSUVASTATIN - 10 mg - 1 tab - 1-0-1 - after food - x 60 days",
+      "hyp": ""
+     },
+     {
+      "edits": 65,
+      "gold": "Tab - ATORVASTATIN - 20 mg - 2 tab - OD - before food - x 4 weeks",
+      "hyp": ""
+     },
+     {
+      "edits": 64,
+      "gold": "Start - Tab - ATORVASTATIN - 40 mg - OD - after food - x 30 days",
+      "hyp": ""
+     }
+    ]
+   }
+  }
+ },
+ "speed": {
+  "first_image_seconds": 0.156,
+  "images": 196,
+  "mean_seconds": 0.137,
+  "mean_seconds_by_profile": {
+   "P0": 0.138,
+   "P1": 0.144,
+   "P2": 0.148,
+   "P3": 0.118
+  },
+  "median_seconds": 0.127,
+  "p95_seconds": 0.207,
+  "total_seconds": 26.84
+ },
+ "timings": [
+  {
+   "id": "IMG-S-P001-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1560653110000203
+  },
+  {
+   "id": "IMG-S-P001-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.122501858000021
+  },
+  {
+   "id": "IMG-S-P001-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.12119425800000272
+  },
+  {
+   "id": "IMG-S-P001-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.10079510499997468
+  },
+  {
+   "id": "IMG-S-P002-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.12988608000000568
+  },
+  {
+   "id": "IMG-S-P002-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.13582652600001666
+  },
+  {
+   "id": "IMG-S-P002-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.13422766399997954
+  },
+  {
+   "id": "IMG-S-P002-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.12011029000001372
+  },
+  {
+   "id": "IMG-S-P002-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.13598983000002818
+  },
+  {
+   "id": "IMG-S-P002-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.14162421800000402
+  },
+  {
+   "id": "IMG-S-P002-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.15234308200001578
+  },
+  {
+   "id": "IMG-S-P002-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.11219254700000647
+  },
+  {
+   "id": "IMG-S-P002-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1013904250000337
+  },
+  {
+   "id": "IMG-S-P002-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.1052083299999822
+  },
+  {
+   "id": "IMG-S-P002-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.10585427299997718
+  },
+  {
+   "id": "IMG-S-P002-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.08932521499997392
+  },
+  {
+   "id": "IMG-S-P003-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.12175588000002335
+  },
+  {
+   "id": "IMG-S-P003-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.12427923600000668
+  },
+  {
+   "id": "IMG-S-P003-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.12637713800000938
+  },
+  {
+   "id": "IMG-S-P003-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.10154013900000791
+  },
+  {
+   "id": "IMG-S-P003-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.18608811799998648
+  },
+  {
+   "id": "IMG-S-P003-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.19116285400002653
+  },
+  {
+   "id": "IMG-S-P003-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.20128729999998995
+  },
+  {
+   "id": "IMG-S-P003-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.13932246500002066
+  },
+  {
+   "id": "IMG-S-P003-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.169004641000015
+  },
+  {
+   "id": "IMG-S-P003-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.1776653420000116
+  },
+  {
+   "id": "IMG-S-P003-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.20756768699999384
+  },
+  {
+   "id": "IMG-S-P003-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.1367584139999849
+  },
+  {
+   "id": "IMG-S-P003-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1655127810000181
+  },
+  {
+   "id": "IMG-S-P003-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.17121791499999972
+  },
+  {
+   "id": "IMG-S-P003-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.19129010599999674
+  },
+  {
+   "id": "IMG-S-P003-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.1611397409999995
+  },
+  {
+   "id": "IMG-S-P004-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.20555388499997207
+  },
+  {
+   "id": "IMG-S-P004-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.21586338299999852
+  },
+  {
+   "id": "IMG-S-P004-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.21644180200001983
+  },
+  {
+   "id": "IMG-S-P004-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.16517561700004535
+  },
+  {
+   "id": "IMG-S-P004-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.150551471999961
+  },
+  {
+   "id": "IMG-S-P004-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.1571410899999819
+  },
+  {
+   "id": "IMG-S-P004-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.15802314899997327
+  },
+  {
+   "id": "IMG-S-P004-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.13247440600002847
+  },
+  {
+   "id": "IMG-S-P005-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.17953247899998814
+  },
+  {
+   "id": "IMG-S-P005-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.1876214330000039
+  },
+  {
+   "id": "IMG-S-P005-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.19015768799999933
+  },
+  {
+   "id": "IMG-S-P005-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.15102727299995422
+  },
+  {
+   "id": "IMG-S-P006-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.10846356399997603
+  },
+  {
+   "id": "IMG-S-P006-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.11238337099996443
+  },
+  {
+   "id": "IMG-S-P006-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.1155889679999973
+  },
+  {
+   "id": "IMG-S-P006-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.09813894499995968
+  },
+  {
+   "id": "IMG-S-P007-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.13713653999997177
+  },
+  {
+   "id": "IMG-S-P007-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.14386781399997517
+  },
+  {
+   "id": "IMG-S-P007-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.1423126830000001
+  },
+  {
+   "id": "IMG-S-P007-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.11673540999998977
+  },
+  {
+   "id": "IMG-S-P008-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.16256187599998384
+  },
+  {
+   "id": "IMG-S-P008-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.17002758399996765
+  },
+  {
+   "id": "IMG-S-P008-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.18620538000004672
+  },
+  {
+   "id": "IMG-S-P008-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.15997443500003783
+  },
+  {
+   "id": "IMG-S-P009-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.11474026400003368
+  },
+  {
+   "id": "IMG-S-P009-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.12212723699997241
+  },
+  {
+   "id": "IMG-S-P009-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.14585764100002052
+  },
+  {
+   "id": "IMG-S-P009-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.10968521200004488
+  },
+  {
+   "id": "IMG-S-P009-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.12246759800001428
+  },
+  {
+   "id": "IMG-S-P009-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.13653005399999074
+  },
+  {
+   "id": "IMG-S-P009-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.12454043799999681
+  },
+  {
+   "id": "IMG-S-P009-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.11424803300002395
+  },
+  {
+   "id": "IMG-S-P009-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.13110340200000792
+  },
+  {
+   "id": "IMG-S-P009-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.1374379300000328
+  },
+  {
+   "id": "IMG-S-P009-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.14146608099997593
+  },
+  {
+   "id": "IMG-S-P009-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.11564700599996058
+  },
+  {
+   "id": "IMG-S-P009-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.10949999199999638
+  },
+  {
+   "id": "IMG-S-P009-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.11214801200003421
+  },
+  {
+   "id": "IMG-S-P009-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.11255230599999777
+  },
+  {
+   "id": "IMG-S-P009-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.09432027900004414
+  },
+  {
+   "id": "IMG-S-P010-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1104792100000509
+  },
+  {
+   "id": "IMG-S-P010-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.11216373999997131
+  },
+  {
+   "id": "IMG-S-P010-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.1126375929999881
+  },
+  {
+   "id": "IMG-S-P010-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.09254306799999767
+  },
+  {
+   "id": "IMG-S-P010-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.10752017400000113
+  },
+  {
+   "id": "IMG-S-P010-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.11264144500000839
+  },
+  {
+   "id": "IMG-S-P010-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.11056245599996828
+  },
+  {
+   "id": "IMG-S-P010-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.09836547800000517
+  },
+  {
+   "id": "IMG-S-P012-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.19671561000001248
+  },
+  {
+   "id": "IMG-S-P012-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.2027303059999781
+  },
+  {
+   "id": "IMG-S-P012-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.2103913410000473
+  },
+  {
+   "id": "IMG-S-P012-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.15202274700004637
+  },
+  {
+   "id": "IMG-S-P012-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.15665125300000682
+  },
+  {
+   "id": "IMG-S-P012-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.16706249199995682
+  },
+  {
+   "id": "IMG-S-P012-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.1708995630000345
+  },
+  {
+   "id": "IMG-S-P012-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.1106179139999881
+  },
+  {
+   "id": "IMG-S-P012-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.11502202200000511
+  },
+  {
+   "id": "IMG-S-P012-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.11861023400001613
+  },
+  {
+   "id": "IMG-S-P012-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.12051608600000918
+  },
+  {
+   "id": "IMG-S-P012-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.1063712119999991
+  },
+  {
+   "id": "IMG-S-P012-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.10759338600001911
+  },
+  {
+   "id": "IMG-S-P012-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.11144731699999966
+  },
+  {
+   "id": "IMG-S-P012-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.11139670099998966
+  },
+  {
+   "id": "IMG-S-P012-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.0884407309999915
+  },
+  {
+   "id": "IMG-S-P013-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.12055556100000331
+  },
+  {
+   "id": "IMG-S-P013-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.12666648900000155
+  },
+  {
+   "id": "IMG-S-P013-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.15096122599999262
+  },
+  {
+   "id": "IMG-S-P013-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.09180600199999844
+  },
+  {
+   "id": "IMG-S-P013-5-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1318203060000087
+  },
+  {
+   "id": "IMG-S-P013-5-RX-P1",
+   "profile": "P1",
+   "seconds": 0.14023448699998653
+  },
+  {
+   "id": "IMG-S-P013-5-RX-P2",
+   "profile": "P2",
+   "seconds": 0.15543359399998735
+  },
+  {
+   "id": "IMG-S-P013-5-RX-P3",
+   "profile": "P3",
+   "seconds": 0.21479451900000868
+  },
+  {
+   "id": "IMG-S-P014-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1619570970000268
+  },
+  {
+   "id": "IMG-S-P014-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.16295451999997113
+  },
+  {
+   "id": "IMG-S-P014-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.16219033299995544
+  },
+  {
+   "id": "IMG-S-P014-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.12288645200004567
+  },
+  {
+   "id": "IMG-S-P014-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.12518263499998739
+  },
+  {
+   "id": "IMG-S-P014-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.12863432099999272
+  },
+  {
+   "id": "IMG-S-P014-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.13118865000001279
+  },
+  {
+   "id": "IMG-S-P014-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.12210548500002005
+  },
+  {
+   "id": "IMG-S-P015-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.14753213500000584
+  },
+  {
+   "id": "IMG-S-P015-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.15473176699998703
+  },
+  {
+   "id": "IMG-S-P015-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.15651572899997745
+  },
+  {
+   "id": "IMG-S-P015-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.10827664300001061
+  },
+  {
+   "id": "IMG-S-P016-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.10615062400000852
+  },
+  {
+   "id": "IMG-S-P016-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.10991435599999022
+  },
+  {
+   "id": "IMG-S-P016-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.10925589099997524
+  },
+  {
+   "id": "IMG-S-P016-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.09675543800000241
+  },
+  {
+   "id": "IMG-S-P017-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1513770930000078
+  },
+  {
+   "id": "IMG-S-P017-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.15844583500000908
+  },
+  {
+   "id": "IMG-S-P017-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.1589513260000217
+  },
+  {
+   "id": "IMG-S-P017-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.13898165800003426
+  },
+  {
+   "id": "IMG-S-P017-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1259999339999922
+  },
+  {
+   "id": "IMG-S-P017-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.13446199300000217
+  },
+  {
+   "id": "IMG-S-P017-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.13331284500003449
+  },
+  {
+   "id": "IMG-S-P017-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.10489606900000581
+  },
+  {
+   "id": "IMG-S-P018-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.15057337099995038
+  },
+  {
+   "id": "IMG-S-P018-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.15620470300001443
+  },
+  {
+   "id": "IMG-S-P018-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.1577460530000394
+  },
+  {
+   "id": "IMG-S-P018-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.12593788999998878
+  },
+  {
+   "id": "IMG-S-P019-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.09715071800002306
+  },
+  {
+   "id": "IMG-S-P019-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.0997770369999671
+  },
+  {
+   "id": "IMG-S-P019-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.10019530000005261
+  },
+  {
+   "id": "IMG-S-P019-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.087714018999975
+  },
+  {
+   "id": "IMG-S-P019-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.13709211699995194
+  },
+  {
+   "id": "IMG-S-P019-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.12210596599999235
+  },
+  {
+   "id": "IMG-S-P019-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.12741647199999306
+  },
+  {
+   "id": "IMG-S-P019-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.09966036800000211
+  },
+  {
+   "id": "IMG-S-P020-5-RX-P0",
+   "profile": "P0",
+   "seconds": 0.17714048999999932
+  },
+  {
+   "id": "IMG-S-P020-5-RX-P1",
+   "profile": "P1",
+   "seconds": 0.18751764699999285
+  },
+  {
+   "id": "IMG-S-P020-5-RX-P2",
+   "profile": "P2",
+   "seconds": 0.19210611800002653
+  },
+  {
+   "id": "IMG-S-P020-5-RX-P3",
+   "profile": "P3",
+   "seconds": 0.13659924600000295
+  },
+  {
+   "id": "IMG-S-P021-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.10658742599997595
+  },
+  {
+   "id": "IMG-S-P021-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.10921996600001194
+  },
+  {
+   "id": "IMG-S-P021-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.11002879500000518
+  },
+  {
+   "id": "IMG-S-P021-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.09260356800001546
+  },
+  {
+   "id": "IMG-S-P021-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.12012462899997445
+  },
+  {
+   "id": "IMG-S-P021-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.12236336600000186
+  },
+  {
+   "id": "IMG-S-P021-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.13782196599998997
+  },
+  {
+   "id": "IMG-S-P021-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.11056742700003497
+  },
+  {
+   "id": "IMG-S-P022-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.11737536700002238
+  },
+  {
+   "id": "IMG-S-P022-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.12011620099997344
+  },
+  {
+   "id": "IMG-S-P022-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.1209732659999645
+  },
+  {
+   "id": "IMG-S-P022-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.09334196200001088
+  },
+  {
+   "id": "IMG-S-P024-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.15539882800004534
+  },
+  {
+   "id": "IMG-S-P024-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.16541410399997858
+  },
+  {
+   "id": "IMG-S-P024-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.16550446799999463
+  },
+  {
+   "id": "IMG-S-P024-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.10841733800003794
+  },
+  {
+   "id": "IMG-S-P026-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.11438074000000142
+  },
+  {
+   "id": "IMG-S-P026-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.11747027699999535
+  },
+  {
+   "id": "IMG-S-P026-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.12979748699996208
+  },
+  {
+   "id": "IMG-S-P026-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.10371273700002348
+  },
+  {
+   "id": "IMG-S-P026-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.09898734600000125
+  },
+  {
+   "id": "IMG-S-P026-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.1011762829999725
+  },
+  {
+   "id": "IMG-S-P026-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.10174283599997125
+  },
+  {
+   "id": "IMG-S-P026-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.08325764300002447
+  },
+  {
+   "id": "IMG-S-P027-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.20726285900002495
+  },
+  {
+   "id": "IMG-S-P027-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.2241671829999632
+  },
+  {
+   "id": "IMG-S-P027-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.2217808529999843
+  },
+  {
+   "id": "IMG-S-P027-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.1734552990000111
+  },
+  {
+   "id": "IMG-S-P028-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1507289869999795
+  },
+  {
+   "id": "IMG-S-P028-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.17634707700000263
+  },
+  {
+   "id": "IMG-S-P028-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.1543929630000207
+  },
+  {
+   "id": "IMG-S-P028-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.12395262499995852
+  },
+  {
+   "id": "IMG-S-P028-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.12581868299997723
+  },
+  {
+   "id": "IMG-S-P028-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.1414205159999824
+  },
+  {
+   "id": "IMG-S-P028-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.1363207539999962
+  },
+  {
+   "id": "IMG-S-P028-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.11157761499998742
+  },
+  {
+   "id": "IMG-S-P028-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.10717762100000527
+  },
+  {
+   "id": "IMG-S-P028-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.10958956199999648
+  },
+  {
+   "id": "IMG-S-P028-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.10986071500002481
+  },
+  {
+   "id": "IMG-S-P028-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.09035348899999462
+  },
+  {
+   "id": "IMG-S-P029-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.16387860999998338
+  },
+  {
+   "id": "IMG-S-P029-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.24361730700002227
+  },
+  {
+   "id": "IMG-S-P029-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.25704932800005054
+  },
+  {
+   "id": "IMG-S-P029-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.1946480390000147
+  },
+  {
+   "id": "IMG-S-P030-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.19429790599997432
+  },
+  {
+   "id": "IMG-S-P030-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.1451241990000085
+  },
+  {
+   "id": "IMG-S-P030-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.1464208070000268
+  },
+  {
+   "id": "IMG-S-P030-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.0948532900000032
+  },
+  {
+   "id": "IMG-S-P030-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.09580339899997625
+  },
+  {
+   "id": "IMG-S-P030-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.09879233300000578
+  },
+  {
+   "id": "IMG-S-P030-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.10009776000003967
+  },
+  {
+   "id": "IMG-S-P030-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.0873882839999851
+  }
+ ]
+}

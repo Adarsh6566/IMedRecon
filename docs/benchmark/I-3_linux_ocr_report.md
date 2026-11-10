@@ -143,7 +143,11 @@ By class (exact, shipped): strength 90%, quantity 90%, frequency 92%, duration 9
 
 * Upload -> queue -> worker (Landlock on) -> Tesseract -> artefacts, via the web interface: four stress cases (clean, 8 degree skew, 3-page scanned PDF, look-alike pairs) and the I-1 prescription image; blank page = `no_text_found`; a heavily noisy scan =
   `failed / recognition_failed` with no artefact. Checks: engine and confidences in [0, 1]; word boxes on the gold lines in the original page's pixels; page numbers 1-3 and `px@200dpi`; critical tokens exact (100% / >=97% / >=70% / >=95%).
-* The whole benchmark was also run inside the worker image (`--network none`, read-only root) to quantify the packaged Tesseract (artifact `ocr-container`, engine and data versions and the `eng.traineddata` SHA-256 recorded).
+* The whole benchmark was also run inside the worker image (`--network none`, read-only root, results in `imrbench/baselines/i3-linux-ocr/container/`). The image carries Debian's **Tesseract 5.3.0** (`tesseract-ocr 5.3.0-2`, `tesseract-ocr-eng 1:4.1.0-2`,
+  Leptonica 1.82.0, Ghostscript 10.0.0); the hosted-runner comparison above used Ubuntu's 5.3.4. **The two reproduce each other:** identical CER on P0-P2 (0.26 / 1.14 / 0.59% with straightening), identical extraction rows for P0-P2 (correct 99.2 / 98.8 / 98.2%),
+  identical stress result (91.9% exact, 8 wrong-or-missing tokens without a low-confidence signal, 32 flagged), identical P3 (78.6% correct; 42 documents fail explicitly and 7 return unusable text, against 43 and 6 on 5.3.4). The language data pinned for this image:
+  `eng.traineddata` SHA-256 `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`. Speed in the container on its hosted runner: 0.20 s per page (p95 0.31 s) with straightening, 0.14 s without; peak memory 43 MB.
+* The deployment smoke test (`deploy/smoke_test.py`) now has 122 checks, all passing in CI; the OCR ones are listed above.
 
 ## 9. Reproduce
 
