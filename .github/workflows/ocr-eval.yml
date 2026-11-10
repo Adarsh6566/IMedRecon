@@ -43,39 +43,22 @@ jobs:
           python -m imrbench.ocr_compare run --engine rapidocr --scale 1 --limit 5 --no-conditions --out /tmp/smoke2 | tail -12
       - name: Stored Windows OCR output scored by the same code
         run: python -m imrbench.ocr_compare windows --out artifacts/ocr-eval/windows
-      - name: Tesseract psm 6 scale 1 (recognition metrics only)
-        run: python -m imrbench.ocr_compare run --engine tesseract --psm 6 --scale 1 --no-conditions --out artifacts/ocr-eval/tesseract-psm6-scale1 > /dev/null
-      - name: Tesseract psm 3 scale 1 (recognition metrics only)
-        run: python -m imrbench.ocr_compare run --engine tesseract --psm 3 --scale 1 --no-conditions --out artifacts/ocr-eval/tesseract-psm3-scale1 > /dev/null
-      - name: RapidOCR scale 1 (recognition metrics only)
-        run: python -m imrbench.ocr_compare run --engine rapidocr --scale 1 --no-conditions --out artifacts/ocr-eval/rapidocr-scale1 > /dev/null
-      - name: Pre-processing round - tesseract psm 3, baseline
+      - name: Production adapter, no straightening (tesseract psm 3) - recognition, extraction impact, failure cases
         run: |
-          python -m imrbench.ocr_compare run --engine tesseract --psm 3 --scale 1  --out artifacts/ocr-eval/pre-baseline > /dev/null
-          python -m imrbench.ocr_stress run --engine tesseract --psm 3 --scale 1  --out artifacts/ocr-eval/prestress-baseline > /dev/null
-      - name: Pre-processing round - tesseract psm 3, clean
+          python -m imrbench.ocr_compare run --engine production --psm 3 --out artifacts/ocr-eval/production-psm3 > /dev/null
+          python -m imrbench.ocr_stress run --engine production --psm 3 --out artifacts/ocr-eval/stress-production-psm3 > /dev/null
+      - name: Production adapter, with straightening (tesseract psm 3 + deskew) - recognition, extraction impact, failure cases
         run: |
-          python -m imrbench.ocr_compare run --engine tesseract --psm 3 --scale 1 --clean --no-conditions --out artifacts/ocr-eval/pre-clean > /dev/null
-          python -m imrbench.ocr_stress run --engine tesseract --psm 3 --scale 1 --clean --out artifacts/ocr-eval/prestress-clean > /dev/null
-      - name: Pre-processing round - tesseract psm 3, deskew
+          python -m imrbench.ocr_compare run --engine production --psm 3 --deskew --out artifacts/ocr-eval/production-psm3-deskew > /dev/null
+          python -m imrbench.ocr_stress run --engine production --psm 3 --deskew --out artifacts/ocr-eval/stress-production-psm3-deskew > /dev/null
+      - name: RapidOCR (scale 2, its better setting) with extraction impact
         run: |
-          python -m imrbench.ocr_compare run --engine tesseract --psm 3 --scale 1 --deskew --no-conditions --out artifacts/ocr-eval/pre-deskew > /dev/null
-          python -m imrbench.ocr_stress run --engine tesseract --psm 3 --scale 1 --deskew --out artifacts/ocr-eval/prestress-deskew > /dev/null
-      - name: Pre-processing round - tesseract psm 3, clean+deskew
-        run: |
-          python -m imrbench.ocr_compare run --engine tesseract --psm 3 --scale 1 --clean --deskew --out artifacts/ocr-eval/pre-clean-deskew > /dev/null
-          python -m imrbench.ocr_stress run --engine tesseract --psm 3 --scale 1 --clean --deskew --out artifacts/ocr-eval/prestress-clean-deskew > /dev/null
-      - name: Failure-case set (small, skewed, low-resolution, fax-like, noisy, table, multi-page PDF, look-alike names and strengths)
-        run: |
-          for psm in 3 4 6; do for scale in 1 2; do
-            python -m imrbench.ocr_stress run --engine tesseract --psm $psm --scale $scale --out artifacts/ocr-eval/stress-tesseract-psm$psm-scale$scale > /dev/null
-          done; done
-          for scale in 1 2; do
-            python -m imrbench.ocr_stress run --engine rapidocr --scale $scale --out artifacts/ocr-eval/stress-rapidocr-scale$scale > /dev/null
-          done
-          python -m imrbench.ocr_stress report --runs artifacts/ocr-eval/stress-* artifacts/ocr-eval/prestress-* --out artifacts/ocr-eval/stress-report.md > /dev/null
+          python -m imrbench.ocr_compare run --engine rapidocr --scale 2 --out artifacts/ocr-eval/rapidocr-scale2 > /dev/null
+          python -m imrbench.ocr_stress run --engine rapidocr --scale 2 --out artifacts/ocr-eval/stress-rapidocr-scale2 > /dev/null
+      - name: Failure-case report
+        run: python -m imrbench.ocr_stress report --runs artifacts/ocr-eval/stress-* --out artifacts/ocr-eval/stress-report.md > /dev/null
       - name: Report
-        run: python -m imrbench.ocr_compare report --runs artifacts/ocr-eval/windows artifacts/ocr-eval/tesseract-psm* artifacts/ocr-eval/rapidocr-scale* artifacts/ocr-eval/pre-* --out artifacts/ocr-eval/report.md
+        run: python -m imrbench.ocr_compare report --runs artifacts/ocr-eval/windows artifacts/ocr-eval/production-psm3 artifacts/ocr-eval/production-psm3-deskew artifacts/ocr-eval/rapidocr-scale2 --out artifacts/ocr-eval/report.md
       - uses: actions/upload-artifact@v4
         if: always()
         with:

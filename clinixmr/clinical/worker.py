@@ -10,7 +10,7 @@ import re
 
 from imedrecon.app.service import Analysis, _View
 from imedrecon.ingest.adapters.ghostscript_pdf import ghostscript_available
-from imedrecon.ingest.adapters.windows_ocr import windows_ocr_available
+from imedrecon.ingest.adapters.dispatch import image_ocr_available
 from imedrecon.ingest.contract import CONTRACT_VERSION, AdapterError
 from imedrecon.ingest.druglex import DrugLex
 from imedrecon.ingest.history import read_history
@@ -55,7 +55,7 @@ class Engines:
         if kind == "document":
             if file_type == "pdf":
                 return None if ghostscript_available() else "pdf_engine_unavailable"
-            return None if windows_ocr_available() else "ocr_unavailable"
+            return None if image_ocr_available() else "ocr_unavailable"
         if kind == "dictation":
             from imedrecon.ingest.adapters.whisper_asr import whisper_available
             return None if whisper_available(self.whisper_model) else "asr_unavailable"

@@ -54,15 +54,16 @@ class RaisesAdapterError(FakeEngines):
 
 
 def real_readers_problem(sample_image_path):
-    """None if the real Windows OCR and Ghostscript readers work on this machine, else a short reason (tests skip with it rather than fail)."""
+    """None if this machine's real image reader (Windows OCR, or Tesseract on Linux) and Ghostscript work, else a short reason (tests skip with it rather than fail)."""
+    from imedrecon.ingest.adapters.dispatch import default_image_reader
     from imedrecon.ingest.adapters.ghostscript_pdf import ghostscript_available
-    from imedrecon.ingest.adapters.windows_ocr import WindowsOcrReader, windows_ocr_available
-    if not (windows_ocr_available() and ghostscript_available()):
-        return "Windows OCR and Ghostscript are needed"
+    reader = default_image_reader()
+    if reader is None or not ghostscript_available():
+        return "an OCR engine (Windows OCR or Tesseract) and Ghostscript are needed"
     try:                                          # the engine can exist and still lack an OCR language pack
-        WindowsOcrReader().read(sample_image_path, "S-PROBE")
+        reader.read(sample_image_path, "S-PROBE")
     except AdapterError as exc:
-        return "Windows OCR cannot read here: %s" % str(exc)[:80]
+        return "%s cannot read here: %s" % (getattr(reader, "name", "the OCR engine"), str(exc)[:80])
     return None
 
 

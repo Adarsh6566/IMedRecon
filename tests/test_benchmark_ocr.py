@@ -70,8 +70,8 @@ class CoordinateMapping(unittest.TestCase):
     def test_mapped_boxes_never_leave_the_page_and_are_at_least_one_pixel(self):
         class P:
             pass
-        from imrbench.candidates.common import Prepared
-        p = Prepared("x", 2.0, (100, 50), (200, 100))
+        from imedrecon.ingest.adapters.ocr_prep import Prepared
+        p = Prepared("x", (100, 50), (200, 100), 2.0, 0.0, (200, 100))
         x, y, w, h = p.to_original(190, 90, 40, 40)                      # partly outside the prepared page
         self.assertLessEqual(x + w, 100)
         self.assertLessEqual(y + h, 50)

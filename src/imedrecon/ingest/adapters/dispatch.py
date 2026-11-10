@@ -5,6 +5,7 @@ import os
 
 from ..contract import AdapterError, DocumentReader, RecognizedSource
 from .ghostscript_pdf import GhostscriptPdfReader, ghostscript_available
+from .tesseract_ocr import TesseractOcrReader, tesseract_available
 from .windows_ocr import IMAGE_SUFFIXES, WindowsOcrReader, windows_ocr_available
 
 
@@ -27,8 +28,21 @@ class DocumentDispatcher:
         return reader.read(path, source_id)
 
 
+def image_ocr_available() -> bool:
+    return windows_ocr_available() or tesseract_available()
+
+
+def default_image_reader() -> DocumentReader | None:
+    """The image reader of this machine: the Windows engine on Windows, Tesseract elsewhere (or on Windows when the Windows engine is missing). One engine per deployment, never both."""
+    if windows_ocr_available():
+        return WindowsOcrReader()
+    if tesseract_available():
+        return TesseractOcrReader(deskew=True)       # straightening is on: measured in docs/benchmark/I-3_linux_ocr_report.md
+    return None
+
+
 def default_document_reader() -> DocumentDispatcher:
-    """Windows OCR for images, Ghostscript for PDFs (with Windows OCR for pages without text) when those components exist on this machine."""
-    image = WindowsOcrReader() if windows_ocr_available() else None
+    """The image reader above for images, Ghostscript for PDFs (with the same image reader for pages without a text layer) when those components exist on this machine."""
+    image = default_image_reader()
     pdf = GhostscriptPdfReader(image_reader=image) if ghostscript_available() else None
     return DocumentDispatcher(image, pdf)

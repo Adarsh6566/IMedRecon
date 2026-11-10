@@ -2,7 +2,7 @@
 # One Dockerfile, four targets: web, worker, proxy, db. Build context is the repository root:
 #   docker build -f deploy/Dockerfile --target web .
 # The web image holds NO image/PDF/audio decoder and NO intelligence package: an uploaded file is never opened by the internet-facing process.
-# The worker image holds Ghostscript and the intelligence package (src/imedrecon) and nothing that serves HTTP.
+# The worker image holds Ghostscript, Tesseract (+ English data) and the intelligence package (src/imedrecon) and nothing that serves HTTP.
 ARG PYTHON_IMAGE=python:3.11-slim-bookworm
 ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.27-alpine
 ARG POSTGRES_IMAGE=postgres:16
@@ -32,7 +32,7 @@ CMD ["gunicorn", "clinixmr.wsgi:application", "--bind", "0.0.0.0:8000", "--worke
 
 # ------------------------------------------------------------------ worker
 FROM base AS worker
-RUN apt-get update && apt-get install -y --no-install-recommends ghostscript && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ghostscript tesseract-ocr tesseract-ocr-eng && rm -rf /var/lib/apt/lists/*
 COPY requirements/web.txt requirements/ci.txt /tmp/req/
 RUN pip install -r /tmp/req/web.txt -r /tmp/req/ci.txt && rm -rf /tmp/req
 COPY manage.py /app/manage.py

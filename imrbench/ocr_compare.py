@@ -83,6 +83,11 @@ def make_reader(engine: str, psm: int, scale: float, clean: bool = False, deskew
     if engine == "tesseract":
         from .candidates.tesseract import TesseractReader
         return TesseractReader(psm=psm, scale=scale, clean=clean, deskew=deskew)
+    if engine == "production":                                   # the adapter that ships (imedrecon.ingest.adapters.tesseract_ocr), not a candidate
+        from imedrecon.ingest.adapters.tesseract_ocr import TesseractOcrReader
+        reader = TesseractOcrReader(psm=psm, clean=clean, deskew=deskew)
+        reader.config = "production-" + reader.config
+        return reader
     if engine == "rapidocr":
         from .candidates.rapidocr import RapidOcrReader
         return RapidOcrReader(scale=scale, clean=clean, deskew=deskew)

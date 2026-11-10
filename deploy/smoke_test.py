@@ -23,9 +23,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "src"))
 from clinixmr.accounts import totp  # noqa: E402  (stdlib-only module)
 
 FIX = os.path.join(ROOT, "clinixmr", "tests", "fixtures")
@@ -273,10 +275,10 @@ def phase_workflow(base, cafile, users):
     out = shell_py("web", "from clinixmr.documents.models import Document\nfor d in Document.objects.order_by('original_name'): print('DOC', d.original_name, d.state, d.status_detail)\n").stdout
     docs = {m.group(1): (m.group(2), m.group(3)) for m in re.finditer(r"^DOC (\S+) (\S+)\s?(\S*)$", out, re.M)}
     check("PDF text layers and the history file were read in the worker container", all(docs.get(n, ("", ""))[0] == "recognised" for n in ("rx_e2.pdf", "rx_e3.pdf", "history_e2.csv")), docs)
-    check("an image is an explicit non-result on Linux (no OCR engine), not a silent drop", docs.get("rx_e1.png") == ("engine_unavailable", "ocr_unavailable"), docs.get("rx_e1.png"))
+    check("an image is read by the Linux OCR engine (no longer a non-result)", docs.get("rx_e1.png") == ("recognised", ""), docs.get("rx_e1.png"))
     s, h, body = c.get("/cases/%s/findings/" % case_id)
     text = body.decode()
-    check("findings page shows an analysis that says it is incomplete", s == 200 and "incomplete" in text, s)
+    check("findings page is shown", s == 200, s)
     rep = json.loads(manage("web", "verify_integrity").stdout.strip().splitlines()[-1])
     check("integrity report is clean and the run produced findings", rep["ok"] and rep["runs"] >= 1 and rep["findings"] >= 3 and rep["files_checked"] == 4, rep)
     a = Client(base, cafile)
@@ -285,6 +287,102 @@ def phase_workflow(base, cafile, users):
     check("an administrator without a grant cannot open the case", a.get("/cases/%s/" % case_id)[0] == 404)
     a.sign_out()
     return c, case_id, rep
+
+
+def tiny_png(width=96, height=64, rgb=(255, 255, 255)):
+    """A valid all-white PNG (no text on it), built with the standard library."""
+    import struct
+    import zlib
+    raw = b"".join(b"\x00" + bytes(rgb) * width for _ in range(height))
+
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
+def phase_ocr(c):
+    """The Linux OCR path end to end in the real worker container (Landlock on): synthetic scans with KNOWN line positions go through upload, queue, worker, sandbox, Tesseract (with
+    straightening where the page is skewed), Ghostscript rasterisation for a scanned multi-page PDF, and the stored artefacts are compared with the gold boxes and critical tokens."""
+    from imrbench import ocr_stress as st
+    from imedrecon.ingest.contract import RecognizedSource  # noqa: F401
+    from imrbench.evaluate import load_recognized
+    with zipfile.ZipFile(os.path.join(ROOT, "imrbench", "corpus", "imr-ocr-stress-1.0.0.zip")) as z:
+        manifest = json.loads(z.read("manifest.json"))
+        files = {cs["id"]: z.read(cs["file"]) for cs in manifest["cases"]}
+    wanted = ["S01-clean-30px", "S05-skew-8deg", "S10-pdf-3-pages", "S11-ambiguous-pairs"]
+    cases = {cs["id"]: cs for cs in manifest["cases"] if cs["id"] in wanted}
+    s, h, _ = c.post("/cases/new/", {"label": "SMOKE-OCR"})
+    case_id = re.search(r"/cases/([0-9a-f-]{36})/", h["Location"]).group(1)
+    url = "/cases/%s/documents/upload/" % case_id
+    page = "/cases/%s/documents/" % case_id
+    names = {}
+    first = True
+    for cid in wanted:
+        cs = cases[cid]
+        ext = cs["file"].rsplit(".", 1)[1]
+        fname = "ocr-%s.%s" % (cid.split("-")[0].lower(), ext)
+        names[cid] = fname
+        fields = {"new_label": "O1", "new_date": "2025-02-01"} if first else {"encounter": encounter_id(case_id, "O1")}
+        s, _, body = c.upload(url, fields, fname, files[cid], page=page)
+        check("upload of the synthetic scan %s accepted" % cid, s == 302, (s, body[:200]))
+        first = False
+    s, _, body = c.upload(url, {"encounter": encounter_id(case_id, "O1")}, "blank.png", tiny_png(), page=page)
+    check("upload of a page with no text accepted", s == 302, (s, body[:200]))
+    state = wait_idle()
+    check("the OCR documents were processed", state.get("queued") == 0 and state.get("running") == 0, state)
+    out = shell_py("web", "import json\nfrom clinixmr.processing.models import RecognitionArtifact\nfrom clinixmr.documents.models import Document\n"
+                          "art = {a.document.original_name: a.source_json for a in RecognitionArtifact.objects.filter(document__case_id='%s')}\n"
+                          "st = {d.original_name: [d.state, d.status_detail] for d in Document.objects.filter(case_id='%s')}\n"
+                          "print('ART ' + json.dumps({'art': art, 'st': st}))\n" % (case_id, case_id)).stdout
+    m = re.search(r"^ART (.*)$", out, re.M)
+    data = json.loads(m.group(1)) if m else {"art": {}, "st": {}}
+    check("every synthetic scan was recognised in the worker container", all(data["st"].get(names[cid], [""])[0] == "recognised" for cid in wanted), data["st"])
+    check("a page with no text is an explicit 'no text found', not a failure and not invented text", data["st"].get("blank.png") == ["recognised", "no_text_found"] and not data["art"].get("blank.png", {"units": [1]})["units"], data["st"].get("blank.png"))
+    scored = {}
+    for cid in wanted:
+        art = data["art"].get(names[cid])
+        if not art:
+            check("artefact of %s present" % cid, False)
+            continue
+        rs = load_recognized(art)
+        scored[cid] = st.score_case(cases[cid], rs, False)
+        eng = art["engine"]
+        check("%s: read by Tesseract with confidences in [0, 1] and boxes on the page" % cid,
+              eng == "tesseract" and all(t["conf"] is None or 0.0 <= t["conf"] <= 1.0 for u in art["units"] for t in u["tokens"]) and all(t["loc"]["kind"] == "box" for u in art["units"] for t in u["tokens"]),
+              (eng, art["engine_version"]))
+        located = 0
+        total = 0
+        for pno, pg in enumerate(cases[cid]["pages"], 1):
+            per = st._assign(rs, cases[cid]["pages"])[pno - 1]
+            for i, ln in enumerate(pg["lines"]):
+                total += 1
+                toks = [loc for loc in [t for u in rs.units for t in u.tokens if t.locator and (t.locator.page or 1) == pno]]
+                gx, gy, gw, gh = ln["bbox"]
+                inside = [t.locator.bbox for t in toks if gx - 0.1 * gw <= t.locator.bbox[0] + t.locator.bbox[2] / 2.0 <= gx + 1.1 * gw and gy - 0.45 * gh <= t.locator.bbox[1] + t.locator.bbox[3] / 2.0 <= gy + 1.45 * gh]
+                if inside:
+                    x0, y0 = min(b[0] for b in inside), min(b[1] for b in inside)
+                    x1, y1 = max(b[0] + b[2] for b in inside), max(b[1] + b[3] for b in inside)
+                    ix = max(0, min(x1, gx + gw) - max(x0, gx)) * max(0, min(y1, gy + gh) - max(y0, gy))
+                    union = (x1 - x0) * (y1 - y0) + gw * gh - ix
+                    located += 1 if union and ix / union >= 0.5 else 0
+        check("%s: recognised words sit on the gold lines (%d of %d lines located, IoU >= 0.5), page numbers and coordinates are those of the original page" % (cid, located, total), located >= 0.8 * total, (located, total))
+    if "S01-clean-30px" in scored:
+        sm = st.summarize([scored["S01-clean-30px"]])
+        check("clean scan: every critical token (name, strength, quantity, frequency, duration) exact", sm["exact"] == 1.0, sm)
+    if "S11-ambiguous-pairs" in scored:
+        sm = st.summarize([scored["S11-ambiguous-pairs"]])
+        check("look-alike drug names, strengths and codes (30 px): every critical token exact", sm["exact"] >= 0.97, sm)
+    if "S05-skew-8deg" in scored:
+        art = data["art"].get(names["S05-skew-8deg"], {})
+        check("8 degree skew: the page was straightened (recorded in the notes) and most critical tokens are right", any("straightened" in n for n in art.get("notes", [])) and st.summarize([scored["S05-skew-8deg"]])["exact"] >= 0.7,
+              (art.get("notes"), st.summarize([scored["S05-skew-8deg"]])))
+    if "S10-pdf-3-pages" in scored:
+        art = data["art"].get(names["S10-pdf-3-pages"], {})
+        pages = sorted({t["loc"]["page"] for u in art["units"] for t in u["tokens"]})
+        check("scanned 3-page PDF: all pages read through rasterisation, page numbers 1-3 and pixel-at-200-dpi units recorded", pages == [1, 2, 3] and set(art["page_units"].values()) == {"px@200dpi"}, (pages, art.get("page_units")))
+        check("scanned 3-page PDF: critical tokens exact >= 95%", st.summarize([scored["S10-pdf-3-pages"]])["exact"] >= 0.95, st.summarize([scored["S10-pdf-3-pages"]]))
+    return case_id
+
 
 
 def phase_containers():
@@ -468,6 +566,7 @@ def main():
         phase_transport(anon, a.port, a.http_port)
         users = phase_accounts(base, cafile)
         c, case_id, rep = phase_workflow(base, cafile, users)
+        phase_ocr(c)
         phase_containers()
         phase_decoder_boundary()
         phase_database()

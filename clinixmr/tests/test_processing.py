@@ -550,7 +550,8 @@ class RealEngines(Base):
         art = RecognitionArtifact.objects.get(document=d1).source_json
         self.assertGreaterEqual(len(art["units"]), 3)
         self.assertIn("500", " ".join(u["text"] for u in art["units"]))
-        self.assertTrue(all(t["loc"]["kind"] == "box" and t["conf"] is None for u in art["units"] for t in u["tokens"]))      # real geometry; Windows OCR reports no confidence
+        self.assertTrue(all(t["loc"]["kind"] == "box" and (t["conf"] is None or 0.0 <= t["conf"] <= 1.0) for u in art["units"] for t in u["tokens"]))      # real geometry; confidence only if the engine reports one
+        no_confidence = all(t["conf"] is None for u in art["units"] for t in u["tokens"])
         run = AnalysisRun.objects.order_by("-number").first()
         self.assertGreater(run.finding_count, 0)
         evs = [ev for f in Finding.objects.filter(run=run) for ev in f.payload["evidence"]]
@@ -559,7 +560,7 @@ class RealEngines(Base):
         for ev in evs:
             x, y, w, h = ev["locator"]["bbox"]
             self.assertTrue(0 <= x and 0 <= y and w > 0 and h > 0)
-            if ev["source"]["name"] in image_ids:
+            if ev["source"]["name"] in image_ids and no_confidence:
                 self.assertNotEqual(ev["evidence_state"], "clear")                      # recognised pixels from an engine with no confidence can never be clear evidence
         pdf_art = RecognitionArtifact.objects.get(document=d3).source_json
         self.assertTrue(pdf_art["units"] and all(u["extras"]["exact"] for u in pdf_art["units"]))        # a digital text layer is exact, so its evidence may be clear
