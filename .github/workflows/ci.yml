@@ -103,12 +103,11 @@ jobs:
           mkdir -p ocr-container && chmod 777 ocr-container
           for flags in "" "--deskew"; do
             tag=$( [ -z "$flags" ] && echo plain || echo deskew )
-            docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD/imrbench:/bench/imrbench:ro" -v "$PWD/ocr-container:/out" -e PYTHONPATH=/bench:/app/src --entrypoint python imedrecon-worker:local               -m imrbench.ocr_compare run --engine production --psm 3 $flags --out /out/main-$tag > /dev/null
-            docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD/imrbench:/bench/imrbench:ro" -v "$PWD/ocr-container:/out" -e PYTHONPATH=/bench:/app/src --entrypoint python imedrecon-worker:local               -m imrbench.ocr_stress run --engine production --psm 3 $flags --out /out/stress-$tag > /dev/null
+            docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD/imrbench:/bench/imrbench:ro" -v "$PWD/ocr-container:/out" -e PYTHONPATH=/bench:/app/src --entrypoint python imedrecon-worker:local -m imrbench.ocr_compare run --engine production --psm 3 $flags --out /out/main-$tag > /dev/null
+            docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD/imrbench:/bench/imrbench:ro" -v "$PWD/ocr-container:/out" -e PYTHONPATH=/bench:/app/src --entrypoint python imedrecon-worker:local -m imrbench.ocr_stress run --engine production --psm 3 $flags --out /out/stress-$tag > /dev/null
           done
           { docker run --rm --entrypoint tesseract imedrecon-worker:local --version 2>&1 | head -3
-            docker run --rm --entrypoint sh imedrecon-worker:local -c 'dpkg-query -W -f="${Package} ${Version}
-" tesseract-ocr tesseract-ocr-eng libtesseract5 libleptonica6 ghostscript 2>/dev/null; sha256sum /usr/share/tesseract-ocr/*/tessdata/eng.traineddata'
+            docker run --rm --entrypoint sh imedrecon-worker:local -c "dpkg -l tesseract-ocr tesseract-ocr-eng ghostscript 2>/dev/null | tail -n 3 | awk '{print \$2, \$3}'; sha256sum /usr/share/tesseract-ocr/*/tessdata/eng.traineddata"
           } | tee ocr-container/engine-and-data-versions.txt
       - uses: actions/upload-artifact@v4
         if: always()
