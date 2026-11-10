@@ -123,6 +123,15 @@ class QueueVisibility(Three):
         self.assertIn("recent_failures", report["problems"])
         self.assertEqual(code, 1)
 
+    def test_a_file_that_cannot_be_read_here_is_reported_separately_and_is_not_a_failure(self):
+        self.upload_three()
+        from clinixmr.processing import jobs
+        job = jobs.claim_next("w1")
+        Job.objects.filter(pk=job.pk).update(state="failed", outcome="ocr_unavailable", finished_at=timezone.now(), lease_until=None)
+        report, code = self.run_cmd("--fail-on-stale")
+        self.assertEqual(report["explicit_non_results_in_window"], {"ocr_unavailable": 1})
+        self.assertEqual((report["failed_in_window"], "recent_failures" in report["problems"]), ({}, False))
+
     def test_the_report_carries_no_case_document_or_user_data(self):
         self.upload_three()
         report, _ = self.run_cmd()

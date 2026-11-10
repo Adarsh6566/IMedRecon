@@ -109,9 +109,7 @@ def mfa_enrol(request):
         if codes is not None:
             return render(request, "web/account/mfa_codes.html", {"codes": codes, "first": True})
         form.add_error("code", "That code did not match. Check the time on your device and try the next code.")
-    secret = mfa.pending_secret(request.user) if request.method == "POST" else None
-    if secret is None:
-        secret = mfa.begin_enrolment(request.user)
+    secret = mfa.pending_secret(request.user) or mfa.begin_enrolment(request.user)          # reloading the page must not change the key the user is typing into an app
     return render(request, "web/account/mfa_enrol.html", {"form": form, "secret": secret, "uri": totp.provisioning_uri(secret, request.user.username),
                                                          "replacing": mfa.has_mfa(request.user)})
 

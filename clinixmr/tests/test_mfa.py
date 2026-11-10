@@ -251,6 +251,12 @@ class Enrolment(TestCase):
             r = client.post("/account/mfa/enrol/", {"password": PASSWORD, "code": code_for(secret)})
         return secret, r
 
+    def test_reloading_the_enrolment_page_keeps_the_same_secret(self):
+        a = self.client.get("/account/mfa/enrol/").context["secret"]
+        b = self.client.get("/account/mfa/enrol/").context["secret"]
+        self.assertEqual(a, b)
+        self.assertEqual(mfa.pending_secret(self.user), a)
+
     def test_everything_redirects_to_enrolment_until_it_is_done(self):
         for url in ("/", "/cases/", "/manage/users/"):
             r = self.client.get(url)

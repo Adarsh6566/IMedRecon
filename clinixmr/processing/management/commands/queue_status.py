@@ -14,6 +14,9 @@ from django.utils import timezone
 
 from clinixmr.processing.models import Job
 
+# job outcomes that mean "this file cannot be read on this deployment" (explicit non-results), as opposed to something going wrong
+EXPECTED_NON_RESULTS = {"unsupported_format", "ocr_unavailable", "pdf_engine_unavailable", "asr_unavailable"}
+
 
 class Command(BaseCommand):
     help = "Print queue statistics as JSON; optionally exit non-zero when the queue looks stuck."
@@ -30,7 +33,9 @@ class Command(BaseCommand):
         age = int((now - oldest).total_seconds()) if oldest else 0
         expired = Job.objects.filter(state="running", lease_until__lt=now).count()
         since = now - datetime.timedelta(hours=window_hours)
-        failed = {(r["outcome"] or "unknown"): r["n"] for r in Job.objects.filter(state="failed", finished_at__gte=since).values("outcome").annotate(n=Count("id"))}
+        recent = {(r["outcome"] or "unknown"): r["n"] for r in Job.objects.filter(state="failed", finished_at__gte=since).values("outcome").annotate(n=Count("id"))}
+        non_results = {k: v for k, v in recent.items() if k in EXPECTED_NON_RESULTS}          # a file nobody can read here is an answer, not a malfunction
+        failed = {k: v for k, v in recent.items() if k not in EXPECTED_NON_RESULTS}
         problems = []
         if age > max_queued_age:
             problems.append("queued_too_long")
@@ -39,7 +44,7 @@ class Command(BaseCommand):
         if failed:
             problems.append("recent_failures")
         report = {"queued": counts.get("queued", 0), "running": counts.get("running", 0), "succeeded": counts.get("succeeded", 0), "failed_total": counts.get("failed", 0),
-                  "oldest_queued_seconds": age, "running_past_lease": expired, "failed_in_window": failed, "window_hours": window_hours, "problems": problems}
+                  "oldest_queued_seconds": age, "running_past_lease": expired, "failed_in_window": failed, "explicit_non_results_in_window": non_results, "window_hours": window_hours, "problems": problems}
         self.stdout.write(json.dumps(report, sort_keys=True))
         if fail_on_stale and problems:
             raise SystemExit(1)

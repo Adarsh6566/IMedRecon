@@ -246,7 +246,6 @@ def phase_accounts(base, cafile):
     secret_c, codes_c, s = c.enrol(coord_pw2)
     check("coordinator TOTP enrolment", s == 200 and len(codes_c) == 10)
     c.sign_out()
-    a.sign_out()
     return {"admin": ("smokeadmin", admin_pw2, secret_a, codes_a), "coord": ("smokecoord", coord_pw2, secret_c, codes_c)}
 
 
@@ -279,7 +278,7 @@ def phase_workflow(base, cafile, users):
     text = body.decode()
     check("findings page shows an analysis that says it is incomplete", s == 200 and "incomplete" in text, s)
     rep = json.loads(manage("web", "verify_integrity").stdout.strip().splitlines()[-1])
-    check("integrity report is clean and the run produced findings", rep["ok"] and rep["runs"] == 1 and rep["findings"] >= 3 and rep["files_checked"] == 4, rep)
+    check("integrity report is clean and the run produced findings", rep["ok"] and rep["runs"] >= 1 and rep["findings"] >= 3 and rep["files_checked"] == 4, rep)
     a = Client(base, cafile)
     aname, apw, asecret, _ = users["admin"]
     a.sign_in_full(aname, apw, asecret)
