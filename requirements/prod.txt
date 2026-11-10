@@ -1,0 +1,3 @@
+# Production serving (Day 4): installed only in the container images, on top of requirements/web.txt. Exact versions.
+gunicorn==23.0.0
+packaging==25.0

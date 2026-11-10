@@ -78,3 +78,30 @@ jobs:
           python manage.py test clinixmr.tests.test_postgres -v 2 2>&1 | tee pg-only.log
           ! grep -qi "skipped" pg-only.log
           grep -Eq "^Ran [1-9][0-9] tests" pg-only.log
+
+  deploy:
+    # Builds the real images and runs the compose stack on a Linux runner with synthetic documents: the first and only place the containers, TLS, network isolation, database roles,
+    # backup and restore are exercised. Throw-away secrets are generated for the run.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Generate throw-away secrets and certificates
+        run: sh deploy/make_secrets.sh deploy/secrets localhost
+      - name: Build the images and start the stack
+        run: |
+          docker compose -f deploy/compose.yaml up -d --build
+          sh deploy/wait_healthy.sh
+      - name: Deployment smoke test (synthetic documents, hardening, logs, worker failure, backup and restore)
+        run: python deploy/smoke_test.py
+      - name: Container logs
+        if: always()
+        run: docker compose -f deploy/compose.yaml logs --no-color --tail=400 > compose-logs.txt 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compose-logs
+          path: compose-logs.txt

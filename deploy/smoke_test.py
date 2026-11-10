@@ -1,0 +1,469 @@
+#!/usr/bin/env python3
+"""End-to-end deployment smoke test against a RUNNING compose stack, using synthetic documents only. Standard library only (plus the repository's own TOTP module).
+
+    deploy/make_secrets.sh && docker compose -f deploy/compose.yaml up -d --build && sh deploy/wait_healthy.sh
+    python deploy/smoke_test.py            # add --skip-restore to leave the stack running with its data
+
+It drives the real thing over HTTPS through the proxy: bootstrap administrator, forced password change, mandatory TOTP enrolment, user creation, a case, uploads, the separate worker,
+findings, authorisation, then inspects the containers (read-only root, non-root, capabilities, resource limits, networks, no egress), the database roles and TLS, secrets and logs,
+worker-failure visibility, a backup, destruction of every volume and a restore, and checks that the restored system is identical (audit head hash, counts, file hashes).
+Every check prints PASS or FAIL; the exit status is 1 if any failed. This is a smoke test: it shows the stack works as configured, not that it is secure or production-ready.
+"""
+import argparse
+import http.cookiejar
+import json
+import os
+import re
+import socket
+import ssl
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from clinixmr.accounts import totp  # noqa: E402  (stdlib-only module)
+
+FIX = os.path.join(ROOT, "clinixmr", "tests", "fixtures")
+COMPOSE = ["docker", "compose", "-f", os.path.join(ROOT, "deploy", "compose.yaml")]
+RESULTS = []
+LAST_STEP = {}          # secret -> newest TOTP step this test has used (the server refuses anything not newer)
+
+
+def check(name, ok, detail=""):
+    RESULTS.append((name, bool(ok)))
+    print("%s  %s%s" % ("PASS" if ok else "FAIL", name, ("   [" + str(detail)[:300] + "]") if (detail and not ok) else ""), flush=True)
+    return bool(ok)
+
+
+def dc(*args, stdin=None, ok=True, timeout=300):
+    p = subprocess.run(COMPOSE + list(args), input=stdin, capture_output=True, text=True, cwd=ROOT, timeout=timeout)
+    if ok and p.returncode != 0:
+        raise RuntimeError("docker compose %s failed (%d): %s" % (" ".join(args), p.returncode, (p.stdout + p.stderr)[-1500:]))
+    return p
+
+
+def manage(service, *args, ok=True):
+    return dc("exec", "-T", service, "python", "manage.py", *args, ok=ok)
+
+
+def shell_py(service, code):
+    return dc("exec", "-T", service, "python", "manage.py", "shell", "-c", code, ok=False)
+
+
+# ------------------------------------------------------------------ HTTP client with a cookie jar, CSRF and no automatic redirects
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+class Client:
+    def __init__(self, base, cafile):
+        self.base = base
+        ctx = ssl.create_default_context(cafile=cafile)
+        self.jar = http.cookiejar.CookieJar()
+        self.opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx), urllib.request.HTTPCookieProcessor(self.jar), NoRedirect)
+
+    def request(self, method, path, data=None, headers=None):
+        h = {"Origin": self.base, "Referer": self.base + "/", "User-Agent": "imedrecon-smoke"}
+        h.update(headers or {})
+        req = urllib.request.Request(self.base + path, data=data, headers=h, method=method)
+        try:
+            with self.opener.open(req, timeout=60) as r:
+                return r.status, dict(r.headers), r.read()
+        except urllib.error.HTTPError as e:
+            return e.code, dict(e.headers), e.read()
+
+    def get(self, path):
+        return self.request("GET", path)
+
+    def token(self, path):
+        status, _, body = self.get(path)
+        m = re.search(rb'name="csrfmiddlewaretoken" value="([^"]+)"', body)
+        if not m:
+            raise RuntimeError("no CSRF token on %s (status %s)" % (path, status))
+        return m.group(1).decode()
+
+    def post(self, path, fields, page=None):
+        fields = dict(fields, csrfmiddlewaretoken=self.token(page or path))
+        return self.request("POST", path, urllib.parse.urlencode(fields).encode(), {"Content-Type": "application/x-www-form-urlencoded"})
+
+    def upload(self, path, fields, filename, content, page):
+        boundary = "----smoke" + uuid.uuid4().hex
+        fields = dict(fields, csrfmiddlewaretoken=self.token(page))
+        parts = []
+        for k, v in fields.items():
+            parts.append(("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (boundary, k, v)).encode())
+        parts.append(("--%s\r\nContent-Disposition: form-data; name=\"file\"; filename=\"%s\"\r\nContent-Type: application/octet-stream\r\n\r\n" % (boundary, filename)).encode() + content + b"\r\n")
+        parts.append(("--%s--\r\n" % boundary).encode())
+        return self.request("POST", path, b"".join(parts), {"Content-Type": "multipart/form-data; boundary=" + boundary})
+
+    # --- account flows
+    def sign_in_password(self, username, password):
+        return self.post("/login/", {"username": username, "password": password}, page="/login/")
+
+    def fresh_code(self, secret):
+        """A valid code for a step newer than the last one this client used (waits for the clock if there is none)."""
+        last = LAST_STEP.get(secret, 0)
+        for _ in range(80):
+            now = totp.step_at()
+            for step in (now - 1, now, now + 1):
+                if step > last:
+                    LAST_STEP[secret] = step
+                    return totp.hotp(secret, step)
+            time.sleep(1)
+        raise RuntimeError("no usable TOTP step")
+
+    def change_password(self, old, new):
+        return self.post("/account/password/", {"old_password": old, "new_password1": new, "new_password2": new})
+
+    def enrol(self, password):
+        status, _, body = self.get("/account/mfa/enrol/")
+        secret = re.search(rb'<code class="secret">([A-Z2-7]+)</code>', body).group(1).decode()
+        code = self.fresh_code(secret)
+        status, _, body = self.post("/account/mfa/enrol/", {"password": password, "code": code}, page="/account/mfa/enrol/")
+        codes = re.findall(rb"<li><code>([a-z0-9-]+)</code></li>", body)
+        return secret, [c.decode() for c in codes], status
+
+    def sign_in_full(self, username, password, secret):
+        status, headers, _ = self.sign_in_password(username, password)
+        if headers.get("Location") != "/mfa/verify/":
+            raise RuntimeError("expected the second step after the password, got %s %s" % (status, headers.get("Location")))
+        return self.post("/mfa/verify/", {"code": self.fresh_code(secret)})
+
+    def sign_out(self):
+        return self.post("/logout/", {}, page="/")
+
+
+def new_password():
+    return "Aa1!" + uuid.uuid4().hex + uuid.uuid4().hex[:8]
+
+
+# ------------------------------------------------------------------ the phases
+
+
+def wait_idle(timeout=240):
+    end = time.time() + timeout
+    last = {}
+    while time.time() < end:
+        out = manage("web", "queue_status", ok=False).stdout.strip().splitlines()
+        try:
+            last = json.loads(out[-1])
+        except (ValueError, IndexError):
+            time.sleep(2)
+            continue
+        if last["queued"] == 0 and last["running"] == 0:
+            return last
+        time.sleep(2)
+    return last
+
+
+def encounter_id(case_id, label):
+    out = shell_py("web", "from clinixmr.cases.models import Encounter\nprint('ENC', Encounter.objects.get(case_id='%s', label='%s').pk)\n" % (case_id, label)).stdout
+    return re.search(r"ENC ([0-9a-f-]{36})", out).group(1)
+
+
+def phase_stack(secrets_dir):
+    raw = dc("ps", "--all", "--format", "json").stdout.strip()
+    ps = json.loads(raw) if raw.startswith("[") else [json.loads(line) for line in raw.splitlines() if line.strip()]
+    by = {p["Service"]: p for p in ps}
+    for svc in ("db", "web", "worker", "proxy"):
+        check("service %s is running and healthy" % svc, by.get(svc, {}).get("State") == "running" and by[svc].get("Health") == "healthy", by.get(svc))
+    check("migrate job finished successfully", by.get("migrate", {}).get("ExitCode") == 0 and by["migrate"]["State"] == "exited", by.get("migrate"))
+
+
+def phase_transport(c, host_port, plain_port):
+    s, h, b = c.get("/healthz/")
+    check("liveness over HTTPS", s == 200 and json.loads(b) == {"status": "ok"})
+    s, h, b = c.get("/readyz/")
+    check("readiness over HTTPS (database reachable, migrations applied)", s == 200 and json.loads(b) == {"status": "ok"})
+    s, h, b = c.get("/login/")
+    low = {k.lower(): v for k, v in h.items()}
+    check("HSTS header", "max-age=31536000" in low.get("strict-transport-security", ""))
+    check("CSP without unsafe-inline", "default-src 'self'" in low.get("content-security-policy", "") and "unsafe-inline" not in low.get("content-security-policy", ""))
+    check("clickjacking, sniffing and caching headers", low.get("x-frame-options") == "DENY" and low.get("x-content-type-options") == "nosniff" and "no-store" in low.get("cache-control", ""))
+    check("server header reveals no version", re.fullmatch(r"nginx", low.get("server", "nginx")) is not None, low.get("server"))
+    check("request id returned", bool(low.get("x-request-id")))
+    s, h, b = c.get("/static/web/app.css")
+    check("static file served by the proxy with a long cache lifetime", s == 200 and "immutable" in {k.lower(): v for k, v in h.items()}.get("cache-control", ""))
+    s, h, b = c.get("/cases/")
+    check("anonymous access to a private page redirects to sign-in", s == 302 and h.get("Location", "").startswith("/login/"))
+    ctx = ssl.create_default_context(cafile=os.path.join(ROOT, "deploy", "secrets", "proxy.crt"))
+    with socket.create_connection(("localhost", host_port), timeout=10) as sock, ctx.wrap_socket(sock, server_hostname="localhost") as tls:
+        check("TLS 1.2 or newer negotiated", tls.version() in ("TLSv1.2", "TLSv1.3"), tls.version())
+    old = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    old.check_hostname = False
+    old.verify_mode = ssl.CERT_NONE
+    try:
+        old.maximum_version = ssl.TLSVersion.TLSv1_1
+        with socket.create_connection(("localhost", host_port), timeout=10) as sock, old.wrap_socket(sock, server_hostname="localhost"):
+            check("TLS 1.1 is refused", False)
+    except (ssl.SSLError, OSError, ValueError):
+        check("TLS 1.1 is refused", True)
+    req = urllib.request.Request("http://localhost:%d/login/" % plain_port, method="GET")
+    try:
+        urllib.request.build_opener(NoRedirect).open(req, timeout=10)
+        check("plain HTTP redirects to HTTPS", False)
+    except urllib.error.HTTPError as e:
+        check("plain HTTP redirects to HTTPS", e.code == 308 and e.headers.get("Location", "").startswith("https://"), e.headers.get("Location"))
+    try:
+        socket.create_connection(("localhost", 8000), timeout=3).close()
+        check("the web server's own port is not published", False)
+    except OSError:
+        check("the web server's own port is not published", True)
+
+
+def phase_accounts(base, cafile):
+    admin_pw, coord_pw = new_password(), new_password()
+    env = {"CLINIXMR_BOOTSTRAP_PASSWORD": admin_pw}
+    p = subprocess.run(COMPOSE + ["exec", "-T", "-e", "CLINIXMR_BOOTSTRAP_PASSWORD=" + admin_pw, "web", "python", "manage.py", "bootstrap_admin", "smokeadmin"], capture_output=True, text=True, cwd=ROOT)
+    check("bootstrap administrator created", p.returncode == 0, p.stdout + p.stderr)
+    a = Client(base, cafile)
+    s, h, _ = a.sign_in_password("smokeadmin", admin_pw)
+    check("first sign-in is sent to the forced password change", s == 302 and h.get("Location") == "/account/password/", h)
+    admin_pw2 = new_password()
+    s, h, _ = a.change_password(admin_pw, admin_pw2)
+    check("after the password change the second factor must be set up", s == 302, h)
+    s, h, _ = a.get("/")
+    check("nothing but enrolment is reachable before TOTP is set up", s == 302 and h.get("Location") == "/account/mfa/enrol/", h)
+    secret_a, codes_a, s = a.enrol(admin_pw2)
+    check("TOTP enrolment succeeds and shows 10 recovery codes once", s == 200 and len(codes_a) == 10, (s, len(codes_a)))
+    check("administrator reaches the dashboard after enrolment", a.get("/")[0] == 200)
+    s, h, _ = a.post("/manage/users/new/", {"username": "smokecoord", "display_name": "Smoke Coordinator", "role": "coordinator", "password": coord_pw}, page="/manage/users/new/")
+    check("administrator creates a coordinator", s == 302, s)
+    a.sign_out()
+    c = Client(base, cafile)
+    s, h, _ = c.sign_in_password("smokecoord", coord_pw)
+    check("coordinator first sign-in -> password change", h.get("Location") == "/account/password/")
+    coord_pw2 = new_password()
+    c.change_password(coord_pw, coord_pw2)
+    secret_c, codes_c, s = c.enrol(coord_pw2)
+    check("coordinator TOTP enrolment", s == 200 and len(codes_c) == 10)
+    c.sign_out()
+    a.sign_out()
+    return {"admin": ("smokeadmin", admin_pw2, secret_a, codes_a), "coord": ("smokecoord", coord_pw2, secret_c, codes_c)}
+
+
+def phase_workflow(base, cafile, users):
+    name, pw, secret, _ = users["coord"]
+    c = Client(base, cafile)
+    s, h, _ = c.sign_in_full(name, pw, secret)
+    check("two-step sign-in (password then TOTP) works through the proxy", s == 302 and h.get("Location") == "/", (s, h))
+    s, h, _ = c.post("/cases/new/", {"label": "SMOKE-001"})
+    check("case created", s == 302 and "/cases/" in h.get("Location", ""), (s, h))
+    case_id = re.search(r"/cases/([0-9a-f-]{36})/", h["Location"]).group(1)
+    upload_url = "/cases/%s/documents/upload/" % case_id
+    plan = [("rx_e1.png", "E1", "2025-01-06"), ("rx_e2.pdf", "E2", "2025-04-07"), ("history_e2.csv", None, None), ("rx_e3.pdf", "E3", "2025-07-14")]
+    encounter = {}
+    for fname, label, date in plan:
+        with open(os.path.join(FIX, fname), "rb") as fh:
+            content = fh.read()
+        fields = {"new_label": label, "new_date": date} if label else {"encounter": encounter["E2"]}
+        s, h, body = c.upload(upload_url, fields, fname, content, page=upload_url)
+        check("upload %s accepted" % fname, s == 302, (s, body[:200]))
+        if label == "E2":
+            encounter["E2"] = encounter_id(case_id, "E2")
+    state = wait_idle()
+    check("the separate worker drained the queue", state.get("queued") == 0 and state.get("running") == 0, state)
+    out = shell_py("web", "from clinixmr.documents.models import Document\nfor d in Document.objects.order_by('original_name'): print('DOC', d.original_name, d.state, d.status_detail)\n").stdout
+    docs = {m.group(1): (m.group(2), m.group(3)) for m in re.finditer(r"^DOC (\S+) (\S+)\s?(\S*)$", out, re.M)}
+    check("PDF text layers and the history file were read in the worker container", all(docs.get(n, ("", ""))[0] == "recognised" for n in ("rx_e2.pdf", "rx_e3.pdf", "history_e2.csv")), docs)
+    check("an image is an explicit non-result on Linux (no OCR engine), not a silent drop", docs.get("rx_e1.png") == ("engine_unavailable", "ocr_unavailable"), docs.get("rx_e1.png"))
+    s, h, body = c.get("/cases/%s/findings/" % case_id)
+    text = body.decode()
+    check("findings page shows an analysis that says it is incomplete", s == 200 and "incomplete" in text, s)
+    rep = json.loads(manage("web", "verify_integrity").stdout.strip().splitlines()[-1])
+    check("integrity report is clean and the run produced findings", rep["ok"] and rep["runs"] == 1 and rep["findings"] >= 3 and rep["files_checked"] == 4, rep)
+    a = Client(base, cafile)
+    aname, apw, asecret, _ = users["admin"]
+    a.sign_in_full(aname, apw, asecret)
+    check("an administrator without a grant cannot open the case", a.get("/cases/%s/" % case_id)[0] == 404)
+    a.sign_out()
+    return c, case_id, rep
+
+
+def phase_containers():
+    for svc in ("web", "worker", "proxy", "migrate"):
+        cid = dc("ps", "--all", "-q", svc).stdout.strip().splitlines()[0]
+        info = json.loads(subprocess.run(["docker", "inspect", cid], capture_output=True, text=True).stdout)[0]
+        hc, cfg = info["HostConfig"], info["Config"]
+        check("%s: read-only root filesystem" % svc, hc["ReadonlyRootfs"] is True)
+        check("%s: all capabilities dropped, no-new-privileges" % svc, hc["CapDrop"] == ["ALL"] and "no-new-privileges:true" in (hc["SecurityOpt"] or []), (hc["CapDrop"], hc["SecurityOpt"]))
+        check("%s: memory and pids limits" % svc, hc["Memory"] > 0 and hc["PidsLimit"] and hc["PidsLimit"] > 0, (hc["Memory"], hc["PidsLimit"]))
+        if svc in ("web", "worker", "migrate"):
+            check("%s: runs as a non-root user" % svc, cfg["User"] == "10001:10001", cfg["User"])
+        if svc in ("web", "worker"):
+            check("%s: CPU limit" % svc, hc["NanoCpus"] > 0, hc["NanoCpus"])
+        if svc == "worker":
+            nets = set(info["NetworkSettings"]["Networks"])
+            check("worker is attached to the internal jobs network only", nets == {"imedrecon_jobs"}, nets)
+            data = [m for m in info["Mounts"] if m["Destination"] == "/data"]
+            check("worker mounts the file store read-only", data and data[0]["RW"] is False, data)
+    for net in ("imedrecon_app", "imedrecon_jobs"):
+        inspected = json.loads(subprocess.run(["docker", "network", "inspect", net], capture_output=True, text=True).stdout)[0]
+        check("network %s has no route out (internal)" % net, inspected["Internal"] is True)
+    egress = "import socket\ntry:\n    socket.create_connection(('1.1.1.1', 53), 4)\n    print('CONNECTED')\nexcept OSError:\n    print('BLOCKED')\n"
+    for svc in ("worker", "web"):
+        out = dc("exec", "-T", svc, "python", "-c", egress, ok=False).stdout
+        check("%s cannot open a connection to the internet" % svc, "BLOCKED" in out and "CONNECTED" not in out, out)
+    p = dc("exec", "-T", "worker", "sh", "-c", "touch /app/should-fail 2>/dev/null && echo WROTE || echo REFUSED; touch /data/should-fail 2>/dev/null && echo WROTE || echo REFUSED; id -u", ok=False)
+    check("worker cannot write to its root filesystem or to the file store", p.stdout.split()[:2] == ["REFUSED", "REFUSED"] and p.stdout.split()[-1] == "10001", p.stdout)
+    p = dc("exec", "-T", "worker", "python", "-c", "import os;print(len(os.listdir('/scratch')) >= 0, os.access('/scratch', os.W_OK))", ok=False)
+    check("worker has a writable private scratch directory", "True True" in p.stdout, p.stdout)
+
+
+def phase_database():
+    p = dc("exec", "-T", "db", "psql", "-U", "postgres", "-d", "imedrecon", "-Atc", "select rolname, rolsuper, rolcreaterole, rolcreatedb from pg_roles where rolname like 'clinixmr_%' order by 1")
+    rows = [r.split("|") for r in p.stdout.strip().splitlines()]
+    check("the three application roles exist and none is superuser/createrole/createdb", [r[0] for r in rows] == ["clinixmr_owner", "clinixmr_web", "clinixmr_worker"] and all(r[1:] == ["f", "f", "f"] for r in rows), rows)
+    out = shell_py("web", "from django.db import connection\nc = connection.cursor()\nc.execute('select current_user')\nprint('USER', c.fetchone()[0])\n"
+                          "c.execute('select ssl from pg_stat_ssl where pid = pg_backend_pid()')\nprint('SSL', c.fetchone()[0])\n"
+                          "try:\n    c.execute(\"insert into processing_finding (id) values (gen_random_uuid())\")\n    print('FORGE allowed')\nexcept Exception as e:\n    print('FORGE', type(e).__name__)\n").stdout
+    check("web connects as clinixmr_web over TLS", "USER clinixmr_web" in out and "SSL True" in out, out)
+    check("the web role cannot insert machine results", "FORGE ProgrammingError" in out, out)
+    out = shell_py("worker", "from django.db import connection\nc = connection.cursor()\nc.execute('select current_user')\nprint('USER', c.fetchone()[0])\n"
+                            "try:\n    c.execute(\"update accounts_user set role = 'admin'\")\n    print('ESC allowed')\nexcept Exception as e:\n    print('ESC', type(e).__name__)\n").stdout
+    check("worker connects as clinixmr_worker and cannot touch accounts", "USER clinixmr_worker" in out and "ESC ProgrammingError" in out, out)
+    code = ("import psycopg\ntry:\n    psycopg.connect(host='db', dbname='imedrecon', user='clinixmr_web', password=open('/run/appsecrets/db_web_password').read(), sslmode='disable', connect_timeout=5)\n"
+            "    print('PLAINTEXT allowed')\nexcept Exception as e:\n    print('PLAINTEXT refused')\n")
+    out = dc("exec", "-T", "web", "python", "-c", code, ok=False).stdout
+    check("database refuses a connection without TLS", "PLAINTEXT refused" in out, out)
+
+
+def phase_secrets_and_logs(secrets_dir):
+    values = []
+    for name in ("django_secret_key", "field_keys", "db_admin_password", "db_owner_password", "db_web_password", "db_worker_password", "backup_passphrase"):
+        with open(os.path.join(secrets_dir, name)) as fh:
+            values.append(fh.read().strip())
+    blob = ""
+    for svc in ("web", "worker", "proxy", "db", "migrate"):
+        for cid in dc("ps", "--all", "-q", svc).stdout.split():
+            blob += subprocess.run(["docker", "inspect", cid], capture_output=True, text=True).stdout
+    check("no secret value appears in any container's configuration (docker inspect)", not any(v in blob for v in values))
+    envs = dc("exec", "-T", "web", "env").stdout + dc("exec", "-T", "worker", "env").stdout
+    check("no secret value is in the processes' environment", not any(v in envs for v in values))
+    logs = dc("logs", "--no-color", "web", "worker", "proxy", "migrate").stdout
+    check("no secret value appears in any log", not any(v in logs for v in values))
+    check("no uploaded file name appears in any log", not any(n in logs for n in ("rx_e1.png", "rx_e2.pdf", "rx_e3.pdf", "history_e2.csv", "SMOKE-001")))
+    lines = [re.sub(r"^\S+\s+\|\s", "", ln) for ln in logs.splitlines()]
+    parsed = []
+    for ln in lines:
+        if ln.startswith("{"):
+            try:
+                parsed.append(json.loads(ln))
+            except ValueError:
+                pass
+    web = [p for p in parsed if p.get("logger") == "clinixmr.access"]
+    check("web access log lines are JSON with a request id", len(web) >= 10 and all(p.get("request_id") for p in web), len(web))
+    check("worker logs job outcomes as structured events", any(p.get("msg") == "job finished" and p.get("kind") == "recognise" for p in parsed))
+    check("proxy writes JSON access lines with a request id", any(p.get("source") == "proxy" and p.get("request_id") for p in parsed))
+
+
+def phase_worker_failure(c, case_id):
+    dc("stop", "worker")
+    unique = b"start,drug,strength,frequency,duration,status\n2024-12-01,Metformin,500 mg,BD,30 days,active\n2024-11-01,Amlodipine,5 mg,OD,30 days,active\n"
+    url = "/cases/%s/documents/upload/" % case_id
+    s, _, body = c.upload(url, {"encounter": encounter_id(case_id, "E2")}, "extra.csv", unique, page=url)
+    check("an upload is accepted while the worker is down", s == 302, (s, body[:200]))
+    time.sleep(4)
+    p = manage("web", "queue_status", "--max-queued-age", "2", "--fail-on-stale", ok=False)
+    rep = json.loads(p.stdout.strip().splitlines()[-1])
+    check("queue_status reports a waiting job and exits non-zero when the worker is down", p.returncode == 1 and "queued_too_long" in rep["problems"] and rep["queued"] >= 1, (p.returncode, rep))
+    dc("start", "worker")
+    end = time.time() + 120
+    while time.time() < end:
+        cid = dc("ps", "-q", "worker").stdout.strip()
+        health = subprocess.run(["docker", "inspect", "--format", "{{.State.Health.Status}}", cid], capture_output=True, text=True).stdout.strip() if cid else ""
+        if health == "healthy":
+            break
+        time.sleep(3)
+    state = wait_idle()
+    check("after the worker restarts the waiting job is processed", state.get("queued") == 0 and state.get("running") == 0, state)
+    check("worker health check passes while the worker runs", dc("exec", "-T", "worker", "python", "manage.py", "worker_health", ok=False).returncode == 0)
+    p = manage("web", "queue_status", "--fail-on-stale", ok=False)
+    check("the queue is healthy again", p.returncode == 0, p.stdout)
+
+
+def phase_backup_restore(base, cafile, users, case_id, tmp):
+    secrets_dir = os.path.join(ROOT, "deploy", "secrets")
+    env = dict(os.environ, BACKUP_PASSPHRASE_FILE=os.path.join(secrets_dir, "backup_passphrase"))
+    before = json.loads(manage("web", "verify_integrity").stdout.strip().splitlines()[-1])
+    p = subprocess.run(["sh", os.path.join(ROOT, "deploy", "backup.sh"), tmp], env=env, capture_output=True, text=True, cwd=ROOT)
+    check("backup completed", p.returncode == 0, p.stdout + p.stderr)
+    dest = p.stdout.strip().splitlines()[-1]
+    files = sorted(os.listdir(dest))
+    check("backup is encrypted (no plaintext dump or archive on disk)", files == ["db.dump.gpg", "files.tar.gpg", "manifest.json"], files)
+    raw = open(os.path.join(dest, "db.dump.gpg"), "rb").read()
+    check("the encrypted dump does not contain the clinical label or file names", b"SMOKE-001" not in raw and b"rx_e2.pdf" not in raw)
+    manifest = json.load(open(os.path.join(dest, "manifest.json")))
+    check("manifest records the integrity report of the live system", manifest["integrity"]["audit_head"] == before["audit_head"] and manifest["integrity"]["ok"])
+    dc("down", "-v", "--remove-orphans", timeout=300)
+    gone = subprocess.run(["docker", "volume", "ls", "-q"], capture_output=True, text=True).stdout
+    check("every volume was destroyed (data and file store)", "imedrecon_pgdata" not in gone and "imedrecon_storage" not in gone, gone)
+    p = subprocess.run(["sh", os.path.join(ROOT, "deploy", "restore.sh"), dest], env=env, capture_output=True, text=True, cwd=ROOT, timeout=1200)
+    check("restore into empty volumes verified against the manifest (audit head, counts, file hashes)", p.returncode == 0 and "restore verified" in p.stdout, (p.stdout + p.stderr)[-800:])
+    after = json.loads(manage("web", "verify_integrity").stdout.strip().splitlines()[-1])
+    check("restored system equals the original", after["ok"] and all(after[k] == before[k] for k in ("audit_head", "audit_events", "documents", "artifacts", "runs", "findings")), (before, after))
+    c = Client(base, cafile)
+    name, pw, secret, codes = users["coord"]
+    c.sign_in_full(name, pw, secret)
+    s, h, body = c.get("/cases/%s/findings/" % case_id)
+    check("after the restore the coordinator signs in (password, TOTP) and sees the findings", s == 200 and b"Findings" in body, s)
+    out = shell_py("web", "from clinixmr.dbguards import *\nfrom django.db import connection\nc = connection.cursor()\nc.execute(\"select count(*) from pg_trigger where tgname like 'cmx_%' and not tgisinternal\")\nprint('TRIGGERS', c.fetchone()[0])\n").stdout
+    m = re.search(r"TRIGGERS (\d+)", out)
+    check("the database guards (triggers) came back with the restore", m and int(m.group(1)) >= 10, out)
+    return c
+
+
+def phase_rate_limit(c):
+    codes = []
+    for _ in range(16):
+        s, _, _ = c.request("POST", "/login/", urllib.parse.urlencode({"username": "nobody", "password": "x" * 14, "csrfmiddlewaretoken": "x"}).encode(),
+                            {"Content-Type": "application/x-www-form-urlencoded"})
+        codes.append(s)
+    check("the proxy rate-limits repeated sign-in attempts (HTTP 429)", 429 in codes, codes)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=int(os.environ.get("HTTPS_PORT", "8443")))
+    ap.add_argument("--http-port", type=int, default=int(os.environ.get("HTTP_PORT", "8080")))
+    ap.add_argument("--skip-restore", action="store_true")
+    ap.add_argument("--backup-dir", default=os.path.join(ROOT, "artifacts", "smoke-backups"))
+    a = ap.parse_args()
+    secrets_dir = os.path.join(ROOT, "deploy", "secrets")
+    cafile = os.path.join(secrets_dir, "proxy.crt")
+    base = "https://localhost:%d" % a.port
+    try:
+        phase_stack(secrets_dir)
+        anon = Client(base, cafile)
+        phase_transport(anon, a.port, a.http_port)
+        users = phase_accounts(base, cafile)
+        c, case_id, rep = phase_workflow(base, cafile, users)
+        phase_containers()
+        phase_database()
+        phase_secrets_and_logs(secrets_dir)
+        phase_worker_failure(c, case_id)
+        if not a.skip_restore:
+            os.makedirs(a.backup_dir, exist_ok=True)
+            c = phase_backup_restore(base, cafile, users, case_id, a.backup_dir)
+        phase_rate_limit(c)
+    except Exception as exc:                                    # noqa: BLE001
+        import traceback
+        traceback.print_exc()
+        check("smoke test ran to the end (%s)" % type(exc).__name__, False, str(exc))
+    failed = [n for n, ok in RESULTS if not ok]
+    print("\n%d checks, %d failed" % (len(RESULTS), len(failed)))
+    for n in failed:
+        print("  FAILED:", n)
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

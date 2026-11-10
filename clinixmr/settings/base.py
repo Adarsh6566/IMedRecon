@@ -75,6 +75,7 @@ INSTALLED_APPS = [                       # no admin site, no messages framework,
 ]
 
 MIDDLEWARE = [
+    "clinixmr.web.logs.RequestLogMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "clinixmr.web.middleware.RequestSizeLimitMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -139,6 +140,8 @@ DATA_UPLOAD_MAX_NUMBER_FIELDS = 200
 # there is deliberately no MEDIA_ROOT / MEDIA_URL: uploaded clinical files are never served by Django's static or media machinery.
 # They live under PRIVATE_STORAGE_ROOT, a directory outside the code and static trees, reachable only through authorised views (clinixmr.documents).
 PRIVATE_STORAGE_ROOT = env("CLINIXMR_STORAGE_ROOT") or str(BASE_DIR / "private_storage")
+# Scratch space for staged copies of uploads (worker). Default: inside the storage root; a worker with a read-only storage mount points this at a tmpfs.
+WORK_ROOT = env("CLINIXMR_WORK_ROOT") or None
 FILE_UPLOAD_HANDLERS = ["django.core.files.uploadhandler.TemporaryFileUploadHandler"]          # stream to disk, never hold a file in memory
 FILE_UPLOAD_TEMP_DIR = str(Path(PRIVATE_STORAGE_ROOT) / "incoming")                              # request temp files stay inside the private area, not in the shared system temp
 FILE_UPLOAD_PERMISSIONS = 0o600
@@ -166,12 +169,15 @@ LANGUAGE_CODE = "en"
 TIME_ZONE = "UTC"
 USE_TZ = True
 
-LOGGING = {                                  # request bodies and file contents are never logged; our own log lines carry ids only
+# Logging: request bodies and file contents are never logged; our own log lines carry ids only. CLINIXMR_LOG_FORMAT=json (the container default) writes one JSON object per line.
+LOG_FORMAT = env("CLINIXMR_LOG_FORMAT", "plain")
+LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
-    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
-    "root": {"handlers": ["console"], "level": "INFO"},
+    "filters": {"request_id": {"()": "clinixmr.web.logs.RequestIdFilter"}},
+    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s [%(request_id)s] %(message)s"}, "json": {"()": "clinixmr.web.logs.JsonFormatter"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json" if LOG_FORMAT == "json" else "plain", "filters": ["request_id"]}},
+    "root": {"handlers": ["console"], "level": env("CLINIXMR_LOG_LEVEL", "INFO")},
     "loggers": {"django.db.backends": {"level": "WARNING"}},
 }
 

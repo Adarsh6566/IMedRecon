@@ -5,6 +5,7 @@ the same transaction as the write, and `finish` only succeeds for the current cl
 cannot change a document, store an artefact or overwrite the outcome that the newer claim recorded.
 """
 import datetime
+import logging
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -15,6 +16,7 @@ from clinixmr.documents.models import Document
 
 from .models import Job
 
+log = logging.getLogger("clinixmr.queue")
 LEASE_SECONDS = 600
 ACTIVE = ("queued", "running")
 # documents in these states can be tried again; everything else is permanent (an unsupported type, an altered or missing file) or already fine
@@ -144,6 +146,7 @@ def reclaim_expired(now=None):
                     set_document_state_if(job.document_id, [Document.State.RECOGNISING, Document.State.QUEUED], Document.State.FAILED, "worker_lost")
                 if moved:
                     audit.record("job.failed", case=job.case_id, job=str(job.pk), kind=job.kind, reason="lease_expired")
+                    log.error("job abandoned by its worker and out of attempts", extra={"job": str(job.pk), "kind": job.kind, "worker": job.locked_by, "attempts": job.attempts})
                     if job.kind == Job.Kind.RECOGNISE:
                         enqueue_analyse(job.case_id)               # an analysis that deferred because of this file must not be the last word
             elif job.kind == Job.Kind.ANALYSE and Job.objects.filter(kind=Job.Kind.ANALYSE, case_id=job.case_id, state="queued").exists():
@@ -158,6 +161,7 @@ def reclaim_expired(now=None):
                     set_document_state_if(job.document_id, [Document.State.RECOGNISING], Document.State.QUEUED)
                 if moved:
                     audit.record("job.requeued", case=job.case_id, job=str(job.pk), kind=job.kind, reason="lease_expired")
+                    log.warning("job abandoned by its worker, requeued", extra={"job": str(job.pk), "kind": job.kind, "worker": job.locked_by, "attempts": job.attempts})
         n += bool(moved)
     return n
 

@@ -1,0 +1,170 @@
+# IMedRecon single-host deployment: reverse proxy (TLS) -> web -> PostgreSQL <- worker, plus a one-shot migrate job.
+#
+#   deploy/make_secrets.sh                      # once: creates deploy/secrets (or put your own files there)
+#   docker compose -f deploy/compose.yaml up -d --build && sh deploy/wait_healthy.sh
+#
+# Network layout (the point of three networks):
+#   edge  published ports, proxy only
+#   app   INTERNAL (no route out): proxy, web, db, migrate
+#   jobs  INTERNAL (no route out): worker, db
+# The web server and the worker therefore cannot open a connection to the internet; the worker can reach nothing but the database.
+name: imedrecon
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+x-app-env: &app-env
+  CLINIXMR_SETTINGS: clinixmr.settings.prod
+  CLINIXMR_ALLOWED_HOSTS: ${CLINIXMR_HOST:-localhost}
+  CLINIXMR_CSRF_TRUSTED_ORIGINS: ${CLINIXMR_ORIGIN:-https://localhost:8443}
+  CLINIXMR_BEHIND_PROXY: "true"
+  CLINIXMR_MFA_REQUIRED: "true"
+  CLINIXMR_LOG_FORMAT: json
+  CLINIXMR_STORAGE_ROOT: /data
+  CLINIXMR_DB_NAME: imedrecon
+  CLINIXMR_DB_HOST: db
+  CLINIXMR_DB_SSLMODE: verify-full
+  PGSSLROOTCERT: /run/secrets/db_ca_crt
+  DJANGO_SECRET_KEY_FILE: /run/appsecrets/django_secret_key
+  CLINIXMR_FIELD_KEYS_FILE: /run/appsecrets/field_keys
+
+x-appsecrets-tmpfs: &appsecrets-tmpfs "/run/appsecrets:uid=10001,gid=10001,mode=0700,size=1m"
+
+services:
+  db:
+    build: {context: .., dockerfile: deploy/Dockerfile, target: db}
+    image: imedrecon-db:local
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: imedrecon
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin_password
+    secrets: [db_admin_password, db_owner_password, db_web_password, db_worker_password, db_tls_crt, db_tls_key]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [app, jobs]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, FOWNER, DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    mem_limit: 1g
+    pids_limit: 256
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d imedrecon"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:                                   # one-shot, offline role: the only place the table-owner credentials are used
+    build: {context: .., dockerfile: deploy/Dockerfile, target: web}
+    image: imedrecon-web:local
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py apply_db_grants --web-role clinixmr_web --worker-role clinixmr_worker && python manage.py check --deploy --fail-level WARNING"]
+    environment:
+      <<: *app-env
+      CLINIXMR_DB_USER: clinixmr_owner
+      CLINIXMR_DB_PASSWORD_FILE: /run/appsecrets/db_owner_password
+    secrets: [django_secret_key, field_keys, db_owner_password, db_ca_crt]
+    volumes: [storage:/data]
+    tmpfs: ["/tmp:size=16m", *appsecrets-tmpfs]
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+    networks: [app]
+    mem_limit: 512m
+    pids_limit: 128
+    depends_on:
+      db: {condition: service_healthy}
+
+  web:
+    build: {context: .., dockerfile: deploy/Dockerfile, target: web}
+    image: imedrecon-web:local
+    <<: *hardening
+    environment:
+      <<: *app-env
+      CLINIXMR_DB_USER: clinixmr_web
+      CLINIXMR_DB_PASSWORD_FILE: /run/appsecrets/db_web_password
+    secrets: [django_secret_key, field_keys, db_web_password, db_ca_crt]
+    volumes: [storage:/data]
+    tmpfs: ["/tmp:size=64m", *appsecrets-tmpfs]
+    user: "10001:10001"
+    networks: [app]
+    mem_limit: 1g
+    cpus: 1.5
+    pids_limit: 256
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  worker:
+    build: {context: .., dockerfile: deploy/Dockerfile, target: worker}
+    image: imedrecon-worker:local
+    <<: *hardening
+    command: ["python", "manage.py", "process_jobs"]
+    environment:
+      <<: *app-env
+      CLINIXMR_DB_USER: clinixmr_worker
+      CLINIXMR_DB_PASSWORD_FILE: /run/appsecrets/db_worker_password
+      CLINIXMR_WORKER_ISOLATION: process
+      CLINIXMR_WORK_ROOT: /scratch/work
+      CLINIXMR_HEARTBEAT_FILE: /tmp/worker.heartbeat
+    secrets: [django_secret_key, field_keys, db_worker_password, db_ca_crt]
+    volumes: ["storage:/data:ro"]            # the worker reads uploaded files and can never change them
+    tmpfs: ["/tmp:size=16m", "/scratch:uid=10001,gid=10001,mode=0700,size=1g", *appsecrets-tmpfs]
+    user: "10001:10001"
+    networks: [jobs]
+    mem_limit: 4g
+    cpus: 2
+    pids_limit: 128
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "worker_health"]
+      interval: 20s
+      timeout: 15s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  proxy:
+    build: {context: .., dockerfile: deploy/Dockerfile, target: proxy}
+    image: imedrecon-proxy:local
+    <<: *hardening
+    ports:
+      - "${HTTPS_PORT:-8443}:8443"
+      - "${HTTP_PORT:-8080}:8080"
+    secrets: [proxy_tls_crt, proxy_tls_key]
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    networks: [edge, app]
+    mem_limit: 256m
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/nginx-health >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      web: {condition: service_healthy}
+
+networks:
+  edge: {}
+  app: {internal: true}
+  jobs: {internal: true}
+
+volumes:
+  pgdata: {}
+  storage: {}
+
+secrets:
+  django_secret_key: {file: "${SECRETS_DIR:-./secrets}/django_secret_key"}
+  field_keys: {file: "${SECRETS_DIR:-./secrets}/field_keys"}
+  db_admin_password: {file: "${SECRETS_DIR:-./secrets}/db_admin_password"}
+  db_owner_password: {file: "${SECRETS_DIR:-./secrets}/db_owner_password"}
+  db_web_password: {file: "${SECRETS_DIR:-./secrets}/db_web_password"}
+  db_worker_password: {file: "${SECRETS_DIR:-./secrets}/db_worker_password"}
+  db_ca_crt: {file: "${SECRETS_DIR:-./secrets}/db_ca.crt"}
+  db_tls_crt: {file: "${SECRETS_DIR:-./secrets}/db_server.crt"}
+  db_tls_key: {file: "${SECRETS_DIR:-./secrets}/db_server.key"}
+  proxy_tls_crt: {file: "${SECRETS_DIR:-./secrets}/proxy.crt"}
+  proxy_tls_key: {file: "${SECRETS_DIR:-./secrets}/proxy.key"}

@@ -44,9 +44,9 @@ class PrivateStorage:
         self.root = root
         self.incoming = os.path.join(root, "incoming")
         self.objects = os.path.join(root, "objects")
-        self.work = os.path.join(root, "work")
+        self.work = os.path.abspath(str(settings.WORK_ROOT)) if getattr(settings, "WORK_ROOT", None) else os.path.join(root, "work")
         for d in (self.root, self.incoming, self.objects, self.work):
-            os.makedirs(d, mode=0o700, exist_ok=True)
+            os.makedirs(d, mode=0o700, exist_ok=True)               # existing directories are left alone, so a read-only mount of the storage root works for reading
 
     def new_incoming(self):
         """(file object opened for binary writing, path) in quarantine. The caller commits or discards it."""

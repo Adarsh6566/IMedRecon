@@ -13,6 +13,7 @@ twice, or by a worker whose lease was reclaimed, therefore changes nothing the s
 import hashlib
 import json
 import logging
+import time
 
 from django.db import IntegrityError, transaction
 from django.db.models import Max
@@ -30,6 +31,16 @@ WAITING = [Document.State.QUEUED, Document.State.RECOGNISING]
 
 
 def run(job, engines):
+    started = time.monotonic()
+    result = _run(job, engines)
+    final = Job.objects.filter(pk=job.pk).values("state", "outcome", "attempts").first() or {}
+    level = logging.WARNING if final.get("state") == "failed" else logging.INFO
+    log.log(level, "job finished", extra={"job": str(job.pk), "kind": job.kind, "case": str(job.case_id), "state": final.get("state"), "outcome": final.get("outcome"),
+                                          "attempts": final.get("attempts"), "ms": int((time.monotonic() - started) * 1000)})
+    return result
+
+
+def _run(job, engines):
     try:
         if job.kind == Job.Kind.RECOGNISE:
             return _recognise(job, engines)

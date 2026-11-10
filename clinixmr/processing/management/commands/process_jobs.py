@@ -7,11 +7,25 @@ It claims jobs from the database, opens uploaded files (the only place decoders 
 Uploaded files are opened by a restricted child process (clinixmr.clinical.sandbox: scrubbed environment, scratch directory, time/memory/process limits, on Linux a network
 namespace where available). The worker itself still has the database credentials; it must run inside an operating-system sandbox/container for network and file isolation.
 """
+import logging
 import os
 import socket
+import threading
 import time
 
 from django.core.management.base import BaseCommand
+
+
+def start_heartbeat(path, interval=10.0):
+    def beat():
+        while True:
+            try:
+                with open(path, "w") as fh:
+                    fh.write(str(int(time.time())))
+            except OSError:
+                pass
+            time.sleep(interval)
+    threading.Thread(target=beat, name="heartbeat", daemon=True).start()
 
 
 class Command(BaseCommand):
@@ -36,6 +50,10 @@ class Command(BaseCommand):
         else:
             raise ImproperlyConfigured("CLINIXMR_WORKER_ISOLATION must be 'process' or 'none'")
         worker_id = "%s-%d" % (socket.gethostname()[:40], os.getpid())
+        beat = os.environ.get("CLINIXMR_HEARTBEAT_FILE")
+        if beat:
+            start_heartbeat(beat)                                       # a thread: it proves the process is alive even during a long job; stuck jobs are visible through `queue_status`
+        logging.getLogger("clinixmr.worker").info("worker started", extra={"worker": worker_id, "isolation": settings.WORKER_ISOLATION})
         total = 0
         while True:
             n = runner.work(worker_id, engines, max_jobs=None if max_jobs is None else max_jobs - total)
