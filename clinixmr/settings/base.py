@@ -161,6 +161,11 @@ MFA_FRESH_SECONDS = 600
 
 # the reader of an uploaded file runs in a restricted child process ("process"); "none" reads in the worker itself and is refused in production (settings.prod)
 WORKER_ISOLATION = env("CLINIXMR_WORKER_ISOLATION", "process")
+# Kernel-enforced filesystem boundary for the decoder child (Linux Landlock): "off", "auto" (apply when the kernel allows it, otherwise run and report the gap) or "required" (never
+# start a decoder without it; the worker refuses to start). Production requires "required".
+FS_ISOLATION = env("CLINIXMR_FS_ISOLATION", "auto")
+if FS_ISOLATION not in ("off", "auto", "required"):
+    raise ImproperlyConfigured("CLINIXMR_FS_ISOLATION must be off, auto or required")
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 

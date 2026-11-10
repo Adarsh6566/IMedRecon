@@ -109,7 +109,7 @@ def _recognise(job, engines):
                 return _settle(job, doc, Document.State.FAILED, "integrity_mismatch", "integrity_mismatch", False)
     except (StorageError, FileNotFoundError):
         return _settle(job, doc, Document.State.FAILED, "file_missing", "file_missing", False)
-    isolation = getattr(engines, "mode", "none")
+    label = engines.audit_label if hasattr(engines, "audit_label") else (lambda: getattr(engines, "mode", "none"))
     try:
         with storage.stage(doc.storage_key, route[1]) as staged:
             sid = worker.provisional_source_id(doc.pk)
@@ -118,13 +118,13 @@ def _recognise(job, engines):
             else:
                 dump = artifacts.dump_source(worker.recognise(engines, staged, doc.file_type, sid))
     except worker.Unsupported:
-        return _settle(job, doc, Document.State.UNSUPPORTED, "unsupported_format", "unsupported_format", False, sandbox=isolation)
+        return _settle(job, doc, Document.State.UNSUPPORTED, "unsupported_format", "unsupported_format", False, sandbox=label())
     except worker.EngineUnavailable as exc:
-        return _settle(job, doc, Document.State.ENGINE_UNAVAILABLE, exc.code, exc.code, False, sandbox=isolation)
+        return _settle(job, doc, Document.State.ENGINE_UNAVAILABLE, exc.code, exc.code, False, sandbox=label())
     except worker.RecognitionFailed as exc:
         log.info("recognition failed document=%s code=%s %s", doc.pk, exc.code, exc.detail if exc.detail.startswith("sandbox_") else "")
-        return _settle(job, doc, Document.State.FAILED, exc.code, exc.code, False, "RecognitionFailed", sandbox=isolation + (":" + exc.detail if exc.detail.startswith("sandbox_") else ""))
-    return _settle(job, doc, Document.State.RECOGNISED, "" if dump["units"] else "no_text_found", "recognised", True, dump=dump, sandbox=isolation)
+        return _settle(job, doc, Document.State.FAILED, exc.code, exc.code, False, "RecognitionFailed", sandbox=label() + (":" + exc.detail if exc.detail.startswith("sandbox_") else ""))
+    return _settle(job, doc, Document.State.RECOGNISED, "" if dump["units"] else "no_text_found", "recognised", True, dump=dump, sandbox=label())
 
 
 def _patient_id(case_id):

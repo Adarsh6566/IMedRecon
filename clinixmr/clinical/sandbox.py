@@ -10,9 +10,16 @@ What is enforced (and reported back in `Outcome.controls`, so the audit trail sa
   Linux / macOS    a new session, resource limits (address space, CPU time, file size, open files, no core dumps) and `no_new_privs`; a network namespace through
                    `unshare --net` when the host allows it (reported as `network_namespace`, absent when it does not).
 
-What is NOT enforced here, and is reported in `Outcome.not_enforced`: network isolation on Windows and on hosts where unprivileged network namespaces are unavailable, and any
-restriction on which files the child can read (it runs as the same operating-system user as the worker). Those need an operating-system sandbox around the worker (a container
-with no network and a read-only root, or bubblewrap / AppContainer); this module is the layer inside that, not a replacement for it.
+  Linux, with a policy   Landlock (clinixmr.clinical.landlock): the child can read only what the policy lists (its one assigned input file, the interpreter and libraries, the
+                   code, a few device nodes) and write only inside its own scratch directory; it cannot read the file store, other uploads, the secrets, /proc or the parent's memory,
+                   and (kernel 6.7+) cannot use TCP at all. Applied by the child to itself just before it executes the decoder; irreversible.
+
+`fs_mode` decides what a missing Landlock means: "off" (no policy), "auto" (apply when available, otherwise run and REPORT the gap), "required" (never run the decoder without the
+policy: the call returns reason `fs_isolation_unavailable` or `fs_isolation_failed`). Windows and macOS have no equivalent here, so "required" refuses to run there.
+
+What is NOT enforced here, and is reported in `Outcome.not_enforced`: network isolation on Windows and on hosts where unprivileged network namespaces are unavailable, and, without a
+Landlock policy, any restriction on which files the child can read (it runs as the same operating-system user as the worker). Those need an operating-system sandbox around the worker
+(a container with no network, bubblewrap / AppContainer); this module is the layer inside that, not a replacement for it.
 """
 import dataclasses
 import os
@@ -22,6 +29,8 @@ import subprocess
 import sys
 import tempfile
 import time
+
+from . import landlock
 
 IS_WINDOWS = os.name == "nt"
 ENV_ALLOW = ("PATH", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "PROCESSOR_ARCHITECTURE", "NUMBER_OF_PROCESSORS", "USERPROFILE", "LOCALAPPDATA", "APPDATA",
@@ -65,8 +74,9 @@ def child_environment(scratch, extra=None, source=None):
 
 
 def python_child(module, args, import_paths):
-    """Command line for `python -m module args` that ignores PYTHON* variables and user site-packages, and imports from exactly `import_paths` (plus the interpreter's own)."""
-    boot = ("import os,sys,runpy;sys.path[:0]=[p for p in os.environ['CLINIXMR_CHILD_PATH'].split(os.pathsep) if p];m=sys.argv[1];sys.argv=sys.argv[1:];"
+    """Command line for `python -m module args` that ignores PYTHON* variables and user site-packages, and imports from exactly `import_paths` (plus the interpreter's own and a
+    `code` directory inside the child's scratch directory, where a filesystem-restricted run places links to just the packages it needs)."""
+    boot = ("import os,sys,runpy;sys.path[:0]=[p for p in os.environ['CLINIXMR_CHILD_PATH'].split(os.pathsep) if p]+[os.path.join(os.getcwd(),'code')];m=sys.argv[1];sys.argv=sys.argv[1:];"
             "runpy.run_module(m,run_name='__main__',alter_sys=True)")
     return [sys.executable, "-E", "-s", "-c", boot, module, *args], {"CLINIXMR_CHILD_PATH": os.pathsep.join(import_paths)}
 
@@ -172,7 +182,7 @@ def _unshare_works():
     return _UNSHARE
 
 
-def _posix_preexec(limits):
+def _posix_preexec(limits, fs_policy=None):
     import resource
 
     def apply():
@@ -186,16 +196,25 @@ def _posix_preexec(limits):
                 ctypes.CDLL(None, use_errno=True).prctl(38, 1, 0, 0, 0)          # PR_SET_NO_NEW_PRIVS
             except Exception:                                                     # noqa: BLE001  a missing hardening step must not stop the child; it is not listed as enforced then
                 pass
+        if fs_policy is not None:
+            landlock.apply(fs_policy)             # an exception here aborts the start of the child: it never runs unrestricted when a policy was demanded
     return apply
 
 
 # ------------------------------------------------------------------ the runner
 
 
-def run(argv, limits=None, extra_env=None, result_name="result.json"):
+def fs_isolation_possible():
+    return (not IS_WINDOWS) and landlock.available()
+
+
+def run(argv, limits=None, extra_env=None, result_name="result.json", fs_policy=None, fs_mode="off"):
     """Start `argv` as a restricted child and wait for it. The child must write its answer to the path in $CLINIXMR_RESULT (a file in its scratch directory); stdout is discarded.
+    `fs_policy` is a callable(scratch_dir) -> landlock.Policy; `fs_mode` is "off", "auto" or "required" (see the module docstring).
     Returns an Outcome. Never raises for a misbehaving child (timeouts, crashes, over-large output); it raises only if the sandbox itself cannot be set up."""
     limits = limits or Limits()
+    if fs_mode not in ("off", "auto", "required"):
+        raise ValueError("fs_mode must be off, auto or required")
     scratch = tempfile.mkdtemp(prefix="sbx-")
     controls = ["scrubbed_environment", "private_scratch_cwd", "wall_timeout_tree_kill", "scratch_quota", "result_size_cap", "stdin_closed"]
     not_enforced = ["file_read_restriction (same OS user as the worker)"]
@@ -206,26 +225,46 @@ def run(argv, limits=None, extra_env=None, result_name="result.json"):
     job = proc = None
     try:
         kwargs, cmd = {}, list(argv)
+        policy = None
+        if fs_policy is not None and fs_mode != "off":
+            if fs_isolation_possible():
+                policy = fs_policy(scratch)
+            elif fs_mode == "required":
+                return Outcome(False, "fs_isolation_unavailable", None, b"", "", tuple(controls), ("file_read_restriction (Landlock unavailable here; the decoder was NOT started)",), time.monotonic() - started)
+            else:
+                not_enforced.append("file_read_restriction (Landlock unavailable on this host: the decoder can read what the worker can read)")
         if IS_WINDOWS:
             job = _make_job(limits)
             kwargs["creationflags"] = CREATE_SUSPENDED | CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
             controls += ["job_object_memory", "job_object_process_count", "job_object_cpu_time", "job_object_kill_on_close", "job_object_ui_restrictions"]
             not_enforced.append("network (no network isolation on Windows without a firewall rule or AppContainer)")
         else:
-            kwargs["preexec_fn"] = _posix_preexec(limits)
+            kwargs["preexec_fn"] = _posix_preexec(limits, policy)
             controls += ["new_session", "rlimit_address_space", "rlimit_cpu", "rlimit_file_size", "rlimit_open_files", "no_core_dumps"]
             if sys.platform.startswith("linux"):
                 controls.append("no_new_privs")
-            unshare = _unshare_works()
-            if unshare:
-                cmd = [unshare, "--net", "--map-root-user", *cmd]
-                controls.append("network_namespace")
+            if policy is not None:
+                abi = landlock.abi_version()
+                controls.append("fs_landlock_abi%d" % abi)
+                not_enforced.remove("file_read_restriction (same OS user as the worker)")
+                if abi >= 4 and policy.deny_tcp:
+                    controls.append("landlock_tcp_denied")
+                else:
+                    not_enforced.append("network (Landlock TCP rules need kernel 6.7+)")
             else:
-                not_enforced.append("network (unprivileged network namespaces unavailable on this host)")
+                unshare = _unshare_works()           # the wrapper writes /proc/self/uid_map, which a Landlock policy (rightly) forbids: it is used only without one
+                if unshare:
+                    cmd = [unshare, "--net", "--map-root-user", *cmd]
+                    controls.append("network_namespace")
+                else:
+                    not_enforced.append("network (unprivileged network namespaces unavailable on this host)")
             not_enforced.append("process_count (needs a container pids limit)")
         stderr_fh = open(stderr_path, "wb")
         try:
             proc = subprocess.Popen(cmd, cwd=scratch, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=stderr_fh, close_fds=True, **kwargs)
+        except subprocess.SubprocessError:                          # the child failed while applying its own restrictions (preexec): with a policy this is fail-closed
+            stderr_fh.close()
+            return Outcome(False, "fs_isolation_failed" if policy is not None else "start_failed", None, b"", "", tuple(controls), tuple(not_enforced), time.monotonic() - started)
         except OSError:
             stderr_fh.close()
             return Outcome(False, "start_failed", None, b"", "", tuple(controls), tuple(not_enforced), time.monotonic() - started)

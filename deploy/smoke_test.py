@@ -317,6 +317,29 @@ def phase_containers():
     check("worker has a writable private scratch directory", "True True" in p.stdout, p.stdout)
 
 
+def phase_decoder_boundary():
+    """The decoder's filesystem boundary, inside the real worker container, against the real file store, the real secrets and the real database address."""
+    p = dc("exec", "-T", "worker", "python", "manage.py", "sandbox_selftest", "--json", ok=False)
+    try:
+        report = json.loads(p.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        report = {"problems": ["no report: " + (p.stdout + p.stderr)[-500:]], "results": {}, "controls": [], "targets": {}}
+    check("decoder self-test: every probe refused by the kernel (other uploads, secrets, /proc, links, writes, exec, TCP)", p.returncode == 0 and not report["problems"], report["problems"])
+    check("the policy was really applied (Landlock) in the container", any(c.startswith("fs_landlock_abi") for c in report["controls"]), report["controls"])
+    tg = report.get("targets", {})
+    check("the probes targeted real uploaded files and real secret files", tg.get("stored_uploads_among_them", 0) >= 1 and any("/run/" in f for f in tg.get("forbidden_files", [])), tg)
+    res = report.get("results", {})
+    check("the decoder can read only its assigned file", res.get("read_assigned") == "allowed" and res.get("read_sibling_of_assigned") == "denied" and res.get("list_assigned_dir") == "denied", res)
+    check("the decoder cannot read the parent's memory or environment", all(res.get(k) == "denied" for k in ("read_proc_parent_mem", "read_proc_parent_environ")), res)
+    c = dc("exec", "-T", "worker", "python", "manage.py", "sandbox_selftest", "--control", ok=False)
+    check("control: the same probes WITHOUT the policy do reach the files (the test can see a hole)", c.returncode == 0 and "can see holes" in c.stdout, (c.stdout + c.stderr)[-400:])
+    out = shell_py("web", "from clinixmr.audit.models import AuditEvent\nfor e in AuditEvent.objects.filter(type='document.recognised'): print('ISO', e.payload.get('isolation'))\n").stdout
+    labels = re.findall(r"ISO (\S+)", out)
+    check("every document was read by a decoder under the filesystem policy (audit trail)", labels and all(x == "process+landlock" for x in labels), labels)
+    logs = dc("logs", "--no-color", "worker").stdout
+    check("the worker logged a passing boundary self-test at start-up", "decoder boundary self-test passed" in logs)
+
+
 def phase_database():
     p = dc("exec", "-T", "db", "psql", "-U", "postgres", "-d", "imedrecon", "-Atc", "select rolname, rolsuper, rolcreaterole, rolcreatedb from pg_roles where rolname like 'clinixmr_%' order by 1")
     rows = [r.split("|") for r in p.stdout.strip().splitlines()]
@@ -446,6 +469,7 @@ def main():
         users = phase_accounts(base, cafile)
         c, case_id, rep = phase_workflow(base, cafile, users)
         phase_containers()
+        phase_decoder_boundary()
         phase_database()
         phase_secrets_and_logs(secrets_dir)
         phase_worker_failure(c, case_id)

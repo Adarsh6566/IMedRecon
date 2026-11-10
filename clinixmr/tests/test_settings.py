@@ -19,7 +19,7 @@ from .helpers import make_user, sign_in
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GOOD = {"DJANGO_SECRET_KEY": "k" * 12 + "unique-production-secret-0123456789-abcdefghijklmnop", "CLINIXMR_ALLOWED_HOSTS": "app.example.org",
         "CLINIXMR_CSRF_TRUSTED_ORIGINS": "https://app.example.org", "CLINIXMR_DB_NAME": "imedrecon", "CLINIXMR_DB_USER": "imedrecon_app", "CLINIXMR_DB_PASSWORD": "db-secret-value",
-        "CLINIXMR_DB_HOST": "db.internal", "CLINIXMR_DB_SSLMODE": "verify-full", "CLINIXMR_MFA_REQUIRED": "true", "CLINIXMR_FIELD_KEYS": "BwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSY",
+        "CLINIXMR_DB_HOST": "db.internal", "CLINIXMR_DB_SSLMODE": "verify-full", "CLINIXMR_MFA_REQUIRED": "true", "CLINIXMR_FS_ISOLATION": "required", "CLINIXMR_FIELD_KEYS": "BwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSY",
         "CLINIXMR_STORAGE_ROOT": os.path.join(os.path.abspath(os.sep), "srv", "clinixmr-private")}
 
 
@@ -58,7 +58,8 @@ class ProductionSettingsFailClosed(SimpleTestCase):
                            ("short field key", {"CLINIXMR_FIELD_KEYS": "c2hvcnQ"}), ("field key is not base64", {"CLINIXMR_FIELD_KEYS": "!!!not base64!!!"}),
                            ("field key equals the secret key", {"CLINIXMR_FIELD_KEYS": "k" * 12 + "unique-production-secret-0123456789-abcdefghijklmnop"}),
                            ("field key listed twice", {"CLINIXMR_FIELD_KEYS": "BwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSY,BwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSY"}),
-                           ("worker isolation off", {"CLINIXMR_WORKER_ISOLATION": "none"})):
+                           ("worker isolation off", {"CLINIXMR_WORKER_ISOLATION": "none"}), ("filesystem isolation auto", {"CLINIXMR_FS_ISOLATION": "auto"}), ("filesystem isolation off", {"CLINIXMR_FS_ISOLATION": "off"}),
+                           ("filesystem isolation unset", {"CLINIXMR_FS_ISOLATION": None}), ("filesystem isolation misspelt", {"CLINIXMR_FS_ISOLATION": "yes"})):
             with self.subTest(label), self.assertRaises(ImproperlyConfigured):
                 load_prod(**env)
 

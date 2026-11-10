@@ -224,7 +224,7 @@ class WorkerUsesTheSandbox(TestCase):
         doc.refresh_from_db()
         self.assertEqual(doc.state, Document.State.RECOGNISED)
         ev = AuditEvent.objects.filter(type="document.recognised").latest("seq")
-        self.assertEqual(ev.payload["isolation"], "process")
+        self.assertIn(ev.payload["isolation"], ("process", "process+landlock"))   # the second where the kernel enforces the filesystem policy (Linux)
 
     def test_a_child_that_runs_out_of_time_fails_that_file_with_the_reason_audited(self):
         from clinixmr.audit.models import AuditEvent
@@ -239,7 +239,7 @@ class WorkerUsesTheSandbox(TestCase):
         doc.refresh_from_db()
         self.assertEqual((doc.state, doc.status_detail), (Document.State.FAILED, "recognition_failed"))
         ev = AuditEvent.objects.filter(type="document.not_recognised").latest("seq")
-        self.assertEqual(ev.payload["isolation"], "process:sandbox_timeout")
+        self.assertRegex(ev.payload["isolation"], r"^process(\+landlock)?:sandbox_timeout$")
 
 
 class ChildControlsItsScratchDirectory(SimpleTestCase):

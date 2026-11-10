@@ -105,3 +105,27 @@ jobs:
         with:
           name: compose-logs
           path: compose-logs.txt
+
+  sandbox-linux:
+    # The decoder's filesystem boundary against a real Linux kernel with Landlock, with the real readers (Ghostscript). Fast; the container-level check is in the `deploy` job.
+    runs-on: ubuntu-latest
+    env:
+      CLINIXMR_SETTINGS: clinixmr.settings.test
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements/web.txt
+      - run: python -m pip install -r requirements/web.txt -r requirements/ci.txt
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ghostscript
+      - name: Landlock must be available on this runner (otherwise the tests below would skip and prove nothing)
+        run: python -c "from clinixmr.clinical import landlock; v = landlock.abi_version(); print('landlock abi', v); assert v >= 1"
+      - name: Adversarial filesystem-boundary tests (plain unittest, real kernel)
+        shell: bash
+        run: python -m unittest clinixmr.tests.test_landlock -v 2>&1 | tee ll.log && ! grep -E "(Boundary|ControlRun|FunctionalityAndLimitsSurvive).*skipped" ll.log
+      - name: Worker path under the policy (real readers) and sandbox limits
+        shell: bash
+        run: python manage.py test clinixmr.tests.test_isolated_fs clinixmr.tests.test_sandbox -v 2 2>&1 | tee iso.log && ! grep -E "RealReadersUnderTheKernelPolicy.*skipped" iso.log

@@ -31,6 +31,8 @@ if len(set(FIELD_ENCRYPTION_KEYS)) != len(FIELD_ENCRYPTION_KEYS):  # noqa: F821
     raise ImproperlyConfigured("CLINIXMR_FIELD_KEYS lists the same key twice")
 if SECRET_KEY in FIELD_ENCRYPTION_KEYS:  # noqa: F821
     raise ImproperlyConfigured("CLINIXMR_FIELD_KEYS must differ from DJANGO_SECRET_KEY")
+if FS_ISOLATION != "required":  # noqa: F821
+    raise ImproperlyConfigured("CLINIXMR_FS_ISOLATION must be 'required' in production (the decoder must not be able to read other uploads or secrets)")
 if WORKER_ISOLATION != "process":  # noqa: F821
     raise ImproperlyConfigured("CLINIXMR_WORKER_ISOLATION must be 'process' in production")
 DATABASES = {"default": postgres_from_env()}

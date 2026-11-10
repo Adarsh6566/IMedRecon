@@ -23,6 +23,7 @@ x-app-env: &app-env
   CLINIXMR_BEHIND_PROXY: "true"
   CLINIXMR_MFA_REQUIRED: "true"
   CLINIXMR_LOG_FORMAT: json
+  CLINIXMR_FS_ISOLATION: required            # the decoder child gets a kernel-enforced filesystem policy or the worker does not start
   CLINIXMR_STORAGE_ROOT: /data
   CLINIXMR_DB_NAME: imedrecon
   CLINIXMR_DB_HOST: db

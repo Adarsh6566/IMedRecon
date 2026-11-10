@@ -5,10 +5,12 @@ dict that the runner stores like any other artefact.
 import importlib.util
 import json
 import os
+import shutil
+import tempfile
 
 import clinixmr
 
-from . import sandbox, worker
+from . import fs_policy, fs_probe, sandbox, worker
 
 AUDIO_TYPES = {"wav", "mp3", "m4a", "flac", "ogg"}
 
@@ -25,15 +27,34 @@ class IsolatedEngines:
 
     mode = "process"
 
-    def __init__(self, whisper_model="small", limits=None, python_paths=None):
+    def __init__(self, whisper_model="small", limits=None, python_paths=None, fs_mode="auto"):
+        """fs_mode: "off" | "auto" | "required" (see clinixmr.clinical.sandbox). "required" never starts a decoder without the kernel-enforced filesystem policy."""
         self.whisper_model = whisper_model
         self.limits = limits or sandbox.Limits()
-        self.paths = python_paths or [os.path.dirname(os.path.dirname(os.path.abspath(clinixmr.__file__))), os.path.dirname(os.path.dirname(os.path.abspath(importlib.util.find_spec("imedrecon").origin)))]
+        self.fs_mode = fs_mode
+        self.package_dirs = [os.path.dirname(os.path.abspath(clinixmr.__file__)), os.path.dirname(os.path.abspath(importlib.util.find_spec("imedrecon").origin))]
+        self.paths = python_paths or [os.path.dirname(d) for d in self.package_dirs]
         self.last_controls = ()
 
+    def audit_label(self):
+        """What actually isolated the last read, for the audit trail."""
+        return "process+landlock" if any(c.startswith("fs_landlock") for c in self.last_controls) else "process"
+
+    def _policy(self, scratch, staged_path):
+        """The decoder may read: its one input file, the interpreter and libraries, and exactly the two code packages it needs (linked into its scratch directory, so the rest of the
+        application tree, the storage directory and the secrets stay out of reach); it may write only in its scratch directory."""
+        code = os.path.join(scratch, "code")
+        os.makedirs(code, exist_ok=True)
+        for name, target in (("clinixmr", self.package_dirs[0]), ("imedrecon", self.package_dirs[1])):
+            os.symlink(target, os.path.join(code, name))
+        return fs_policy.decoder_policy(scratch, staged_path, extra_read_exec=self.package_dirs)
+
     def isolated_read(self, staged_path, file_type, source_id):
-        cmd, extra = sandbox.python_child("clinixmr.clinical.sandbox_child", ["--input", staged_path, "--type", file_type, "--sid", source_id, "--whisper", self.whisper_model], self.paths)
-        out = sandbox.run(cmd, _limits(file_type, self.limits), extra_env=extra)
+        args = ["--input", staged_path, "--type", file_type, "--sid", source_id, "--whisper", self.whisper_model]
+        restricted = self.fs_mode != "off" and sandbox.fs_isolation_possible()
+        cmd, extra = sandbox.python_child("clinixmr.clinical.sandbox_child", args, [] if restricted else self.paths)
+        out = sandbox.run(cmd, _limits(file_type, self.limits), extra_env=extra, fs_mode=self.fs_mode,
+                          fs_policy=(lambda scratch: self._policy(scratch, staged_path)) if self.fs_mode != "off" else None)
         self.last_controls = out.controls
         if not out.ok:
             raise worker.RecognitionFailed("recognition_failed", "sandbox_" + out.reason)
@@ -59,3 +80,54 @@ class IsolatedEngines:
         if status == "failed" and isinstance(answer.get("code"), str):
             raise worker.RecognitionFailed(answer["code"], answer.get("detail", ""))
         raise worker.RecognitionFailed("recognition_failed", "sandbox_bad_result")
+
+
+    # ------------------------------------------------------------------ self-test of the filesystem boundary (used at worker start-up and by `manage.py sandbox_selftest`)
+
+    def selftest(self, storage_root, secret_paths=(), tcp=None, work_root=None, control=False):
+        """Run the adversarial probes of `fs_probe` against THIS deployment's real targets (the real storage directory and its files, the real secret files, the database address) in a
+        child restricted exactly like a decoder. Returns {"problems": [...], "results": {...}, "controls": (...), "not_enforced": (...)}; no problems means the boundary held.
+        `control=True` runs the same probes WITHOUT the policy and expects them to succeed, which shows the probes can see a hole."""
+        base = tempfile.mkdtemp(prefix="selftest-", dir=work_root or None)
+        decoy_dir = tempfile.mkdtemp(prefix="selftest-decoy-")
+        try:
+            job = os.path.join(base, "job-1")
+            os.makedirs(job)
+            assigned, sibling = os.path.join(job, "input.bin"), os.path.join(job, "other-job-input.bin")
+            for path in (assigned, sibling):
+                with open(path, "wb") as fh:
+                    fh.write(os.urandom(64))
+            decoy = os.path.join(decoy_dir, "another-patients-record")
+            with open(decoy, "wb") as fh:
+                fh.write(b"decoy")
+            program = os.path.join(base, "not-allowed-to-run.sh")
+            with open(program, "w") as fh:
+                fh.write("#!/bin/sh\nexit 0\n")
+            os.chmod(program, 0o755)
+            stored = []
+            objects = os.path.join(storage_root, "objects")
+            for dirpath, _dirs, files in os.walk(objects):
+                stored += [os.path.join(dirpath, f) for f in files]
+                if len(stored) >= 3:
+                    break
+            files = [decoy] + [p for p in secret_paths if os.path.isfile(p)] + stored[:3]
+            dirs = [d for d in {storage_root, objects, os.path.dirname(base), *[os.path.dirname(p) for p in secret_paths]} if os.path.isdir(d)]
+            writable = [d for d in (job, os.path.dirname(base), storage_root, objects) if os.path.isdir(d)]
+            cfg = fs_probe.config(assigned, sibling, files, sorted(dirs), writable, exec_target=program, tcp=tcp)
+            builder = lambda scratch: fs_policy.decoder_policy(scratch, assigned)          # noqa: E731
+            mode = "off" if control else ("required" if self.fs_mode == "required" else "auto")
+            results, outcome = fs_probe.run_probes(sandbox, builder, mode, cfg)
+            if results is None:
+                return {"problems": ["the probe child did not run: %s %s" % (outcome.reason, outcome.stderr_tail[-200:])], "results": {}, "controls": outcome.controls,
+                        "not_enforced": outcome.not_enforced}
+            from . import landlock
+            applied = any(c.startswith("fs_landlock") for c in outcome.controls)
+            if not control and not applied:
+                problems = ["the filesystem policy was not applied (%s)" % "; ".join(outcome.not_enforced)]
+            else:
+                problems = fs_probe.evaluate(results, cfg, landlock.abi_version(), control=control)
+            return {"problems": problems, "results": results, "controls": outcome.controls, "not_enforced": outcome.not_enforced,
+                    "targets": {"forbidden_files": files, "forbidden_dirs": sorted(dirs), "stored_uploads_among_them": len(stored[:3])}}
+        finally:
+            shutil.rmtree(base, ignore_errors=True)
+            shutil.rmtree(decoy_dir, ignore_errors=True)

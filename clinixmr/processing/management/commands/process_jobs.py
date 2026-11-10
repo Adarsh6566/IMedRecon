@@ -37,13 +37,32 @@ class Command(BaseCommand):
         parser.add_argument("--max-jobs", type=int, default=None)
         parser.add_argument("--whisper-model", default="small")
 
+    def preflight(self, engines, settings):
+        """Before taking any job: prove, with the adversarial probes and this deployment's real files and secrets, that the decoder cannot reach them. With
+        CLINIXMR_FS_ISOLATION=required a failure stops the worker (the container never becomes healthy); with auto it is logged."""
+        from django.core.management.base import CommandError
+        from clinixmr.processing.management.commands.sandbox_selftest import run_selftest
+        if settings.FS_ISOLATION == "off":
+            logging.getLogger("clinixmr.worker").warning("filesystem isolation of the decoder is OFF")
+            return
+        report = run_selftest(engines)
+        log = logging.getLogger("clinixmr.worker")
+        if report["problems"]:
+            for problem in report["problems"]:
+                log.error("decoder boundary self-test: %s", problem)
+            if settings.FS_ISOLATION == "required":
+                raise CommandError("the decoder filesystem boundary does not hold; the worker will not start")
+        else:
+            log.info("decoder boundary self-test passed", extra={"controls": ",".join(report["controls"])})
+
     def handle(self, *args, once, poll, max_jobs, whisper_model, **options):
         from django.conf import settings
         from django.core.exceptions import ImproperlyConfigured
         from clinixmr.processing import runner
         if settings.WORKER_ISOLATION == "process":
             from clinixmr.clinical.isolated import IsolatedEngines     # imported here: only the worker process loads the intelligence readers
-            engines = IsolatedEngines(whisper_model)                   # every uploaded file is opened by a restricted child process, not by this one
+            engines = IsolatedEngines(whisper_model, fs_mode=settings.FS_ISOLATION)      # every uploaded file is opened by a restricted child process, not by this one
+            self.preflight(engines, settings)
         elif settings.WORKER_ISOLATION == "none":
             from clinixmr.clinical.worker import Engines
             engines = Engines(whisper_model)                           # development only: readers run inside the worker (settings.prod refuses this)
