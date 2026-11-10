@@ -1,0 +1,1280 @@
+{
+ "cases": [
+  {
+   "cer": 0.0,
+   "classes": {
+    "duration": {
+     "exact": 8
+    },
+    "frequency": {
+     "exact": 8
+    },
+    "name": {
+     "exact": 8
+    },
+    "quantity": {
+     "exact": 8
+    },
+    "strength": {
+     "exact": 8
+    }
+   },
+   "confidently_wrong": [],
+   "failed": false,
+   "id": "S01-clean-30px",
+   "lines": [
+    {
+     "cer": [
+      0,
+      53
+     ],
+     "gold": "Tab Metformin 500 mg 1 tab 1-0-1 after food x 30 days",
+     "hyp": "Tab Metformin 500 mg 1 tab 1-0-1 after food x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      40
+     ],
+     "gold": "Tab Metformin 850 mg 1 tab TDS x 14 days",
+     "hyp": "Tab Metformin 850 mg 1 tab TDS x 14 days"
+    },
+    {
+     "cer": [
+      0,
+      56
+     ],
+     "gold": "Tab Glimepiride 2 mg 1 tab OD before breakfast x 30 days",
+     "hyp": "Tab Glimepiride 2 mg 1 tab OD before breakfast x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      37
+     ],
+     "gold": "Tab Glipizide 5 mg 1 tab BD x 30 days",
+     "hyp": "Tab Glipizide 5 mg 1 tab BD x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      41
+     ],
+     "gold": "Tab Amlodipine 5 mg 1 tab 0-0-1 x 30 days",
+     "hyp": "Tab Amlodipine 5 mg 1 tab 0-0-1 x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      41
+     ],
+     "gold": "Tab Amlodipine 10 mg 1/2 tab OD x 15 days",
+     "hyp": "Tab Amlodipine 10 mg 1/2 tab OD x 15 days"
+    },
+    {
+     "cer": [
+      0,
+      43
+     ],
+     "gold": "Tab Levothyroxine 50 mcg 1 tab OD x 90 days",
+     "hyp": "Tab Levothyroxine 50 mcg 1 tab OD x 90 days"
+    },
+    {
+     "cer": [
+      0,
+      44
+     ],
+     "gold": "Tab Levothyroxine 100 mcg 1 tab OD x 90 days",
+     "hyp": "Tab Levothyroxine 100 mcg 1 tab OD x 90 days"
+    }
+   ],
+   "notes": [],
+   "page_units": {
+    "1": "px"
+   },
+   "scenario": "clean, 30 px text",
+   "words": 84
+  },
+  {
+   "cer": 0.0,
+   "classes": {
+    "duration": {
+     "exact": 8
+    },
+    "frequency": {
+     "exact": 8
+    },
+    "name": {
+     "exact": 8
+    },
+    "quantity": {
+     "exact": 8
+    },
+    "strength": {
+     "exact": 8
+    }
+   },
+   "confidently_wrong": [],
+   "failed": false,
+   "id": "S02-small-18px",
+   "lines": [
+    {
+     "cer": [
+      0,
+      41
+     ],
+     "gold": "Tab Amlodipine 5 mg 1 tab 0-0-1 x 30 days",
+     "hyp": "Tab Amlodipine 5 mg 1 tab 0-0-1 x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      41
+     ],
+     "gold": "Tab Amlodipine 10 mg 1/2 tab OD x 15 days",
+     "hyp": "Tab Amlodipine 10 mg 1/2 tab OD x 15 days"
+    },
+    {
+     "cer": [
+      0,
+      43
+     ],
+     "gold": "Tab Levothyroxine 50 mcg 1 tab OD x 90 days",
+     "hyp": "Tab Levothyroxine 50 mcg 1 tab OD x 90 days"
+    },
+    {
+     "cer": [
+      0,
+      44
+     ],
+     "gold": "Tab Levothyroxine 100 mcg 1 tab OD x 90 days",
+     "hyp": "Tab Levothyroxine 100 mcg 1 tab OD x 90 days"
+    },
+    {
+     "cer": [
+      0,
+      51
+     ],
+     "gold": "Cap Omeprazole 20 mg 1 cap BD before food x 14 days",
+     "hyp": "Cap Omeprazole 20 mg 1 cap BD before food x 14 days"
+    },
+    {
+     "cer": [
+      0,
+      41
+     ],
+     "gold": "Tab Atorvastatin 40 mg 1 tab HS x 30 days",
+     "hyp": "Tab Atorvastatin 40 mg 1 tab HS x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      37
+     ],
+     "gold": "Tab Atenolol 25 mg 1 tab OD x 30 days",
+     "hyp": "Tab Atenolol 25 mg 1 tab OD x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      39
+     ],
+     "gold": "Tab Atenolol 50 mg 1/2 tab OD x 30 days",
+     "hyp": "Tab Atenolol 50 mg 1/2 tab OD x 30 days"
+    }
+   ],
+   "notes": [],
+   "page_units": {
+    "1": "px"
+   },
+   "scenario": "small text, 18 px",
+   "words": 82
+  },
+  {
+   "cer": 0.015151515151515152,
+   "classes": {
+    "duration": {
+     "exact": 4,
+     "flagged_by_confidence": 4,
+     "missing": 4
+    },
+    "frequency": {
+     "exact": 8
+    },
+    "name": {
+     "exact": 8
+    },
+    "quantity": {
+     "exact": 8
+    },
+    "strength": {
+     "exact": 7,
+     "flagged_by_confidence": 1,
+     "wrong": 1
+    }
+   },
+   "confidently_wrong": [],
+   "failed": false,
+   "id": "S03-small-14px-courier",
+   "lines": [
+    {
+     "cer": [
+      1,
+      51
+     ],
+     "gold": "Cap Omeprazole 20 mg 1 cap BD before food x 14 days",
+     "hyp": "Cap Omeprazole 20 mg 1 cap BD before food = 14 days"
+    },
+    {
+     "cer": [
+      0,
+      41
+     ],
+     "gold": "Tab Atorvastatin 40 mg 1 tab HS x 30 days",
+     "hyp": "Tab Atorvastatin 40 mg 1 tab HS x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      37
+     ],
+     "gold": "Tab Atenolol 25 mg 1 tab OD x 30 days",
+     "hyp": "Tab Atenolol 25 mg 1 tab OD x 30 days"
+    },
+    {
+     "cer": [
+      1,
+      39
+     ],
+     "gold": "Tab Atenolol 50 mg 1/2 tab OD x 30 days",
+     "hyp": "Tab Atenolol 50 mg 1/2 tab OD = 30 days"
+    },
+    {
+     "cer": [
+      2,
+      45
+     ],
+     "gold": "Syp Paracetamol 250 mg/5 ml 5 ml TDS x 3 days",
+     "hyp": "Syp Paracetamol 250 ng/5 ml 5 ml TDS = 3 days"
+    },
+    {
+     "cer": [
+      0,
+      39
+     ],
+     "gold": "Tab Metoprolol 25 mg 1 tab BD x 30 days",
+     "hyp": "Tab Metoprolol 25 mg 1 tab BD x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      38
+     ],
+     "gold": "Tab Ramipril 2.5 mg 1 tab OD x 30 days",
+     "hyp": "Tab Ramipril 2.5 mg 1 tab OD x 30 days"
+    },
+    {
+     "cer": [
+      1,
+      40
+     ],
+     "gold": "Tab Ramipril 10 mg 1 tab 1-0-0 x 30 days",
+     "hyp": "Tab Ramipril 10 mg 1 tab 1-0-0 = 30 days"
+    }
+   ],
+   "notes": [],
+   "page_units": {
+    "1": "px"
+   },
+   "scenario": "very small text, 14 px, Courier",
+   "words": 83
+  },
+  {
+   "cer": 0.021406727828746176,
+   "classes": {
+    "duration": {
+     "exact": 6,
+     "flagged_by_confidence": 2,
+     "missing": 2
+    },
+    "frequency": {
+     "exact": 7,
+     "flagged_by_confidence": 1,
+     "missing": 1
+    },
+    "name": {
+     "exact": 7,
+     "flagged_by_confidence": 1,
+     "wrong": 1
+    },
+    "quantity": {
+     "exact": 8
+    },
+    "strength": {
+     "exact": 6,
+     "flagged_by_confidence": 2,
+     "wrong": 2
+    }
+   },
+   "confidently_wrong": [],
+   "failed": false,
+   "id": "S04-lowres-0.4",
+   "lines": [
+    {
+     "cer": [
+      3,
+      45
+     ],
+     "gold": "Syp Paracetamol 250 mg/5 ml 5 ml TDS x 3 days",
+     "hyp": "Syp Paracetamol 250 mg/S mi 5 ml TDS x3 days"
+    },
+    {
+     "cer": [
+      0,
+      39
+     ],
+     "gold": "Tab Metoprolol 25 mg 1 tab BD x 30 days",
+     "hyp": "Tab Metoprolol 25 mg 1 tab BD x 30 days"
+    },
+    {
+     "cer": [
+      2,
+      38
+     ],
+     "gold": "Tab Ramipril 2.5 mg 1 tab OD x 30 days",
+     "hyp": "Tab Ramipil 25 mg 1 tab OD x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      40
+     ],
+     "gold": "Tab Ramipril 10 mg 1 tab 1-0-0 x 30 days",
+     "hyp": "Tab Ramipril 10 mg 1 tab 1-0-0 x 30 days"
+    },
+    {
+     "cer": [
+      1,
+      43
+     ],
+     "gold": "Tab Clopidogrel 75 mg 1 tab 0-1-0 x 30 days",
+     "hyp": "Tab Clopidogrel 75 mg 1 tab 0-1.0 x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      41
+     ],
+     "gold": "Tab Pantoprazole 40 mg 1 tab OD x 14 days",
+     "hyp": "Tab Pantoprazole 40 mg 1 tab OD x 14 days"
+    },
+    {
+     "cer": [
+      0,
+      39
+     ],
+     "gold": "Cap Duloxetine 30 mg 1 cap HS x 30 days",
+     "hyp": "Cap Duloxetine 30 mg 1 cap HS x 30 days"
+    },
+    {
+     "cer": [
+      1,
+      42
+     ],
+     "gold": "Tab Prednisolone 5 mg 1 tab 1-0-1 x 7 days",
+     "hyp": "Tab Prednisolone 5 mg 1 tab 1-0-1 x7 days"
+    }
+   ],
+   "notes": [],
+   "page_units": {
+    "1": "px"
+   },
+   "scenario": "low resolution (30 px text shrunk to 0.4, kept small)",
+   "words": 79
+  },
+  {
+   "cer": 0.11267605633802817,
+   "classes": {
+    "duration": {
+     "exact": 3,
+     "flagged_by_confidence": 5,
+     "missing": 5
+    },
+    "frequency": {
+     "exact": 8
+    },
+    "name": {
+     "exact": 8
+    },
+    "quantity": {
+     "exact": 2,
+     "flagged_by_confidence": 6,
+     "missing": 6
+    },
+    "strength": {
+     "exact": 5,
+     "flagged_by_confidence": 3,
+     "missing": 2,
+     "wrong": 1
+    }
+   },
+   "confidently_wrong": [],
+   "failed": false,
+   "id": "S05-skew-8deg",
+   "lines": [
+    {
+     "cer": [
+      5,
+      53
+     ],
+     "gold": "Tab Metformin 500 mg 1 tab 1-0-1 after food x 30 days",
+     "hyp": "Metformin 500 mg } tab 1-0-1 after food x 30 days"
+    },
+    {
+     "cer": [
+      3,
+      40
+     ],
+     "gold": "Tab Metformin 850 mg 1 tab TDS x 14 days",
+     "hyp": "Tab Metformin 350 mg } tab TDS * 14 days"
+    },
+    {
+     "cer": [
+      3,
+      56
+     ],
+     "gold": "Tab Glimepiride 2 mg 1 tab OD before breakfast x 30 days",
+     "hyp": "Tab Glimepiride 2 mg } tab OD before preakfast \u00a5 30 days"
+    },
+    {
+     "cer": [
+      12,
+      37
+     ],
+     "gold": "Tab Glipizide 5 mg 1 tab BD x 30 days",
+     "hyp": "Tab Tab Glipizide 5 mg! tab BD 30 days days"
+    },
+    {
+     "cer": [
+      1,
+      41
+     ],
+     "gold": "Tab Amlodipine 5 mg 1 tab 0-0-1 x 30 days",
+     "hyp": "Tab Amlodipine 5 mg 1 tab 0-0-1 * 30 days"
+    },
+    {
+     "cer": [
+      4,
+      41
+     ],
+     "gold": "Tab Amlodipine 10 mg 1/2 tab OD x 15 days",
+     "hyp": "Tab Amlodipine 10 mg, 1/2. tab op x 15 days"
+    },
+    {
+     "cer": [
+      3,
+      43
+     ],
+     "gold": "Tab Levothyroxine 50 mcg 1 tab OD x 90 days",
+     "hyp": "Tab Levothyroxine 50 meg | tab OD X 90 days"
+    },
+    {
+     "cer": [
+      9,
+      44
+     ],
+     "gold": "Tab Levothyroxine 100 mcg 1 tab OD x 90 days",
+     "hyp": "Tab Levothyroxine 100 meg, 1 tab OD 90"
+    }
+   ],
+   "notes": [],
+   "page_units": {
+    "1": "px"
+   },
+   "scenario": "skew 8 degrees",
+   "words": 81
+  },
+  {
+   "cer": 0.5191740412979351,
+   "classes": {
+    "duration": {
+     "exact": 2,
+     "flagged_by_confidence": 6,
+     "missing": 4,
+     "wrong": 2
+    },
+    "frequency": {
+     "exact": 4,
+     "flagged_by_confidence": 4,
+     "missing": 3,
+     "wrong": 1
+    },
+    "name": {
+     "flagged_by_confidence": 8,
+     "missing": 2,
+     "wrong": 6
+    },
+    "quantity": {
+     "exact": 4,
+     "flagged_by_confidence": 4,
+     "wrong": 4
+    },
+    "strength": {
+     "exact": 5,
+     "flagged_by_confidence": 3,
+     "missing": 2,
+     "wrong": 1
+    }
+   },
+   "confidently_wrong": [],
+   "failed": false,
+   "id": "S06-skew-12deg",
+   "lines": [
+    {
+     "cer": [
+      32,
+      43
+     ],
+     "gold": "Tab Levothyroxine 50 mcg 1 tab OD x 90 days",
+     "hyp": "Tab Tab Mth eth yoni pons A 50 Meg 1 tab"
+    },
+    {
+     "cer": [
+      20,
+      44
+     ],
+     "gold": "Tab Levothyroxine 100 mcg 1 tab OD x 90 days",
+     "hyp": "Cap SP raze yg A loo Meg 1 tab OD x 90 days"
+    },
+    {
+     "cer": [
+      27,
+      51
+     ],
+     "gold": "Cap Omeprazole 20 mg 1 cap BD before food x 14 days",
+     "hyp": "Tab orvastars, 20 mg 7 Cap Bp OD x 90 days 14 days"
+    },
+    {
+     "cer": [
+      24,
+      41
+     ],
+     "gold": "Tab Atorvastatin 40 mg 1 tab HS x 30 days",
+     "hyp": "Tab Atenor.) 40 mg 7 tab 2efore foog x"
+    },
+    {
+     "cer": [
+      8,
+      37
+     ],
+     "gold": "Tab Atenolol 25 mg 1 tab OD x 30 days",
+     "hyp": "Tab Atenors) 25 mg 7 tab OD HS y 30 days"
+    },
+    {
+     "cer": [
+      14,
+      39
+     ],
+     "gold": "Tab Atenolol 50 mg 1/2 tab OD x 30 days",
+     "hyp": "Syp P8r8Ce tame) 50 mg 1/2 tab OD x 30 days"
+    },
+    {
+     "cer": [
+      24,
+      45
+     ],
+     "gold": "Syp Paracetamol 250 mg/5 ml 5 ml TDS x 3 days",
+     "hyp": "Tab \u201cStoproig) 250 Ng/5 ml 5 x 30 days days"
+    },
+    {
+     "cer": [
+      27,
+      39
+     ],
+     "gold": "Tab Metoprolol 25 mg 1 tab BD x 30 days",
+     "hyp": "25 mg 7 tab BD x ml 30 TDs days x 3"
+    }
+   ],
+   "notes": [],
+   "page_units": {
+    "1": "px"
+   },
+   "scenario": "skew 12 degrees",
+   "words": 90
+  },
+  {
+   "cer": 0.037267080745341616,
+   "classes": {
+    "duration": {
+     "exact": 7,
+     "flagged_by_confidence": 1,
+     "missing": 1
+    },
+    "frequency": {
+     "exact": 8
+    },
+    "name": {
+     "exact": 8
+    },
+    "quantity": {
+     "exact": 7,
+     "flagged_by_confidence": 1,
+     "missing": 1
+    },
+    "strength": {
+     "exact": 5,
+     "flagged_by_confidence": 3,
+     "missing": 2,
+     "wrong": 1
+    }
+   },
+   "confidently_wrong": [],
+   "failed": false,
+   "id": "S07-fax-binarised",
+   "lines": [
+    {
+     "cer": [
+      1,
+      37
+     ],
+     "gold": "Tab Atenolol 25 mg 1 tab OD x 30 days",
+     "hyp": "Tab Atenolol 25 mg 1 tab OD.x 30 days"
+    },
+    {
+     "cer": [
+      1,
+      39
+     ],
+     "gold": "Tab Atenolol 50 mg 1/2 tab OD x 30 days",
+     "hyp": "Tab Atenolol 50 mg 1/2 tab-OD x 30 days"
+    },
+    {
+     "cer": [
+      4,
+      45
+     ],
+     "gold": "Syp Paracetamol 250 mg/5 ml 5 ml TDS x 3 days",
+     "hyp": "Syp Paracetamol 250. mg/S5 ml 5.mI TDS x 3 days"
+    },
+    {
+     "cer": [
+      1,
+      39
+     ],
+     "gold": "Tab Metoprolol 25 mg 1 tab BD x 30 days",
+     "hyp": "Tab Metoprolol 25:mg 1 tab BD x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      38
+     ],
+     "gold": "Tab Ramipril 2.5 mg 1 tab OD x 30 days",
+     "hyp": "Tab Ramipril 2.5 mg 1 tab OD x 30 days"
+    },
+    {
+     "cer": [
+      1,
+      40
+     ],
+     "gold": "Tab Ramipril 10 mg 1 tab 1-0-0 x 30 days",
+     "hyp": "Tab\u2018Ramipril 10 mg 1 tab 1-0-0 x 30 days"
+    },
+    {
+     "cer": [
+      1,
+      43
+     ],
+     "gold": "Tab Clopidogrel 75 mg 1 tab 0-1-0 x 30 days",
+     "hyp": "Tab Clopidogrel 75 mg 1 tab 0-1-0x 30 days"
+    },
+    {
+     "cer": [
+      3,
+      41
+     ],
+     "gold": "Tab Pantoprazole 40 mg 1 tab OD x 14 days",
+     "hyp": "Tab Pantoprazole 40.mg 1. tab OD x\"14 days"
+    }
+   ],
+   "notes": [],
+   "page_units": {
+    "1": "px"
+   },
+   "scenario": "fax-like: binarised, speckle",
+   "words": 73
+  },
+  {
+   "cer": 0.10031347962382445,
+   "classes": {
+    "duration": {
+     "exact": 2,
+     "flagged_by_confidence": 6,
+     "missing": 5,
+     "wrong": 1
+    },
+    "frequency": {
+     "exact": 8
+    },
+    "name": {
+     "exact": 6,
+     "flagged_by_confidence": 2,
+     "wrong": 2
+    },
+    "quantity": {
+     "exact": 4,
+     "flagged_by_confidence": 4,
+     "missing": 4
+    },
+    "strength": {
+     "exact": 3,
+     "flagged_by_confidence": 5,
+     "missing": 3,
+     "wrong": 2
+    }
+   },
+   "confidently_wrong": [],
+   "failed": false,
+   "id": "S08-noisy-blurred",
+   "lines": [
+    {
+     "cer": [
+      10,
+      38
+     ],
+     "gold": "Tab Ramipril 2.5 mg 1 tab OD x 30 days",
+     "hyp": "Tab Ramipri 25mg tiabODx30days"
+    },
+    {
+     "cer": [
+      5,
+      40
+     ],
+     "gold": "Tab Ramipril 10 mg 1 tab 1-0-0 x 30 days",
+     "hyp": "Tab Ramiprit 10 img 1 tab 1-0-0x30days"
+    },
+    {
+     "cer": [
+      3,
+      43
+     ],
+     "gold": "Tab Clopidogrel 75 mg 1 tab 0-1-0 x 30 days",
+     "hyp": "\"Tab Clopidogrel 75 mig t tab 0-1-0 x 30 days"
+    },
+    {
+     "cer": [
+      2,
+      41
+     ],
+     "gold": "Tab Pantoprazole 40 mg 1 tab OD x 14 days",
+     "hyp": "Tab Pantoprazole 40 mq | tab OD x 14 days"
+    },
+    {
+     "cer": [
+      5,
+      39
+     ],
+     "gold": "Cap Duloxetine 30 mg 1 cap HS x 30 days",
+     "hyp": "Duloxetine 30 mg 1 cap HS x30 days"
+    },
+    {
+     "cer": [
+      1,
+      42
+     ],
+     "gold": "Tab Prednisolone 5 mg 1 tab 1-0-1 x 7 days",
+     "hyp": "Tab Prednisolone 5 mg 1 tab 1-0-1 x7 days"
+    },
+    {
+     "cer": [
+      1,
+      40
+     ],
+     "gold": "Tab Prednisolone 20 mg 1 tab OD x 5 days",
+     "hyp": "Tab Prednisolone 20 mg 1 tab OD x 8 days"
+    },
+    {
+     "cer": [
+      5,
+      36
+     ],
+     "gold": "Tab Warfarin 2 mg 1 tab HS x 30 days",
+     "hyp": "\u201cTab Warfarin 2mg 4 tabHS x 30days"
+    }
+   ],
+   "notes": [],
+   "page_units": {
+    "1": "px"
+   },
+   "scenario": "heavy noise + blur + low contrast + JPEG 30",
+   "words": 68
+  },
+  {
+   "cer": 0.7694915254237288,
+   "classes": {
+    "duration": {
+     "flagged_by_confidence": 5,
+     "missing": 8,
+     "silent_wrong_or_missing": 3
+    },
+    "frequency": {
+     "exact": 1,
+     "flagged_by_confidence": 4,
+     "missing": 7,
+     "silent_wrong_or_missing": 3
+    },
+    "name": {},
+    "quantity": {
+     "flagged_by_confidence": 5,
+     "missing": 8,
+     "silent_wrong_or_missing": 3
+    },
+    "strength": {
+     "flagged_by_confidence": 5,
+     "missing": 8,
+     "silent_wrong_or_missing": 3
+    }
+   },
+   "confidently_wrong": [],
+   "failed": false,
+   "id": "S09-table",
+   "lines": [
+    {
+     "cer": [
+      38,
+      38
+     ],
+     "gold": "Metformin 500 mg 1 tab 1-0-1 x 30 days",
+     "hyp": ""
+    },
+    {
+     "cer": [
+      36,
+      36
+     ],
+     "gold": "Metformin 850 mg 1 tab TDS x 14 days",
+     "hyp": ""
+    },
+    {
+     "cer": [
+      26,
+      35
+     ],
+     "gold": "Glimepiride 2 mg 1 tab OD x 30 days",
+     "hyp": "steseie [ane [1 [oo [130"
+    },
+    {
+     "cer": [
+      23,
+      33
+     ],
+     "gold": "Glipizide 5 mg 1 tab BD x 30 days",
+     "hyp": "[size [Sno [1 [60 [xs0s"
+    },
+    {
+     "cer": [
+      37,
+      37
+     ],
+     "gold": "Amlodipine 5 mg 1 tab 0-0-1 x 30 days",
+     "hyp": ""
+    },
+    {
+     "cer": [
+      26,
+      37
+     ],
+     "gold": "Amlodipine 10 mg 1/2 tab OD x 15 days",
+     "hyp": "fameaone [omg [vata [oo [18a"
+    },
+    {
+     "cer": [
+      28,
+      39
+     ],
+     "gold": "Levothyroxine 50 mcg 1 tab OD x 90 days",
+     "hyp": "serene [smep [1s [OO [100s"
+    },
+    {
+     "cer": [
+      13,
+      40
+     ],
+     "gold": "Levothyroxine 100 mcg 1 tab OD x 90 days",
+     "hyp": "Fevathyronne }100meg [tab oD] x20 days"
+    }
+   ],
+   "notes": [],
+   "page_units": {
+    "1": "px"
+   },
+   "scenario": "table with grid lines and columns",
+   "words": 26
+  },
+  {
+   "cer": 0.0,
+   "classes": {
+    "duration": {
+     "exact": 12
+    },
+    "frequency": {
+     "exact": 12
+    },
+    "name": {
+     "exact": 12
+    },
+    "quantity": {
+     "exact": 12
+    },
+    "strength": {
+     "exact": 12
+    }
+   },
+   "confidently_wrong": [],
+   "failed": false,
+   "id": "S10-pdf-3-pages",
+   "lines": [
+    {
+     "cer": [
+      0,
+      53
+     ],
+     "gold": "Tab Metformin 500 mg 1 tab 1-0-1 after food x 30 days",
+     "hyp": "Tab Metformin 500 mg 1 tab 1-0-1 after food x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      40
+     ],
+     "gold": "Tab Metformin 850 mg 1 tab TDS x 14 days",
+     "hyp": "Tab Metformin 850 mg 1 tab TDS x 14 days"
+    },
+    {
+     "cer": [
+      0,
+      56
+     ],
+     "gold": "Tab Glimepiride 2 mg 1 tab OD before breakfast x 30 days",
+     "hyp": "Tab Glimepiride 2 mg 1 tab OD before breakfast x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      37
+     ],
+     "gold": "Tab Glipizide 5 mg 1 tab BD x 30 days",
+     "hyp": "Tab Glipizide 5 mg 1 tab BD x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      41
+     ],
+     "gold": "Tab Amlodipine 5 mg 1 tab 0-0-1 x 30 days",
+     "hyp": "Tab Amlodipine 5 mg 1 tab 0-0-1 x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      41
+     ],
+     "gold": "Tab Amlodipine 10 mg 1/2 tab OD x 15 days",
+     "hyp": "Tab Amlodipine 10 mg 1/2 tab OD x 15 days"
+    },
+    {
+     "cer": [
+      0,
+      43
+     ],
+     "gold": "Tab Levothyroxine 50 mcg 1 tab OD x 90 days",
+     "hyp": "Tab Levothyroxine 50 mcg 1 tab OD x 90 days"
+    },
+    {
+     "cer": [
+      0,
+      44
+     ],
+     "gold": "Tab Levothyroxine 100 mcg 1 tab OD x 90 days",
+     "hyp": "Tab Levothyroxine 100 mcg 1 tab OD x 90 days"
+    },
+    {
+     "cer": [
+      0,
+      51
+     ],
+     "gold": "Cap Omeprazole 20 mg 1 cap BD before food x 14 days",
+     "hyp": "Cap Omeprazole 20 mg 1 cap BD before food x 14 days"
+    },
+    {
+     "cer": [
+      0,
+      41
+     ],
+     "gold": "Tab Atorvastatin 40 mg 1 tab HS x 30 days",
+     "hyp": "Tab Atorvastatin 40 mg 1 tab HS x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      37
+     ],
+     "gold": "Tab Atenolol 25 mg 1 tab OD x 30 days",
+     "hyp": "Tab Atenolol 25 mg 1 tab OD x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      39
+     ],
+     "gold": "Tab Atenolol 50 mg 1/2 tab OD x 30 days",
+     "hyp": "Tab Atenolol 50 mg 1/2 tab OD x 30 days"
+    }
+   ],
+   "notes": [
+    "page 1: no text layer, rasterised at 200 dpi and read by tesseract",
+    "page 2: no text layer, rasterised at 200 dpi and read by tesseract",
+    "page 3: no text layer, rasterised at 200 dpi and read by tesseract"
+   ],
+   "page_units": {
+    "1": "px@200dpi",
+    "2": "px@200dpi",
+    "3": "px@200dpi"
+   },
+   "scenario": "image-only PDF, 3 pages, 200 dpi",
+   "words": 126
+  },
+  {
+   "cer": 0.0,
+   "classes": {
+    "duration": {
+     "exact": 8
+    },
+    "frequency": {
+     "exact": 8
+    },
+    "name": {
+     "exact": 8
+    },
+    "quantity": {
+     "exact": 8
+    },
+    "strength": {
+     "exact": 8
+    }
+   },
+   "confidently_wrong": [],
+   "failed": false,
+   "id": "S11-ambiguous-pairs",
+   "lines": [
+    {
+     "cer": [
+      0,
+      37
+     ],
+     "gold": "Tab Glipizide 5 mg 1 tab BD x 30 days",
+     "hyp": "Tab Glipizide 5 mg 1 tab BD x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      56
+     ],
+     "gold": "Tab Glimepiride 2 mg 1 tab OD before breakfast x 30 days",
+     "hyp": "Tab Glimepiride 2 mg 1 tab OD before breakfast x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      53
+     ],
+     "gold": "Tab Metformin 500 mg 1 tab 1-0-1 after food x 30 days",
+     "hyp": "Tab Metformin 500 mg 1 tab 1-0-1 after food x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      40
+     ],
+     "gold": "Tab Metformin 850 mg 1 tab TDS x 14 days",
+     "hyp": "Tab Metformin 850 mg 1 tab TDS x 14 days"
+    },
+    {
+     "cer": [
+      0,
+      41
+     ],
+     "gold": "Tab Amlodipine 10 mg 1/2 tab OD x 15 days",
+     "hyp": "Tab Amlodipine 10 mg 1/2 tab OD x 15 days"
+    },
+    {
+     "cer": [
+      0,
+      41
+     ],
+     "gold": "Tab Amlodipine 5 mg 1 tab 0-0-1 x 30 days",
+     "hyp": "Tab Amlodipine 5 mg 1 tab 0-0-1 x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      43
+     ],
+     "gold": "Tab Levothyroxine 50 mcg 1 tab OD x 90 days",
+     "hyp": "Tab Levothyroxine 50 mcg 1 tab OD x 90 days"
+    },
+    {
+     "cer": [
+      0,
+      44
+     ],
+     "gold": "Tab Levothyroxine 100 mcg 1 tab OD x 90 days",
+     "hyp": "Tab Levothyroxine 100 mcg 1 tab OD x 90 days"
+    }
+   ],
+   "notes": [],
+   "page_units": {
+    "1": "px"
+   },
+   "scenario": "look-alike names, strengths and codes, 30 px",
+   "words": 84
+  },
+  {
+   "cer": 0.0032258064516129032,
+   "classes": {
+    "duration": {
+     "exact": 8
+    },
+    "frequency": {
+     "exact": 8
+    },
+    "name": {
+     "exact": 8
+    },
+    "quantity": {
+     "exact": 8
+    },
+    "strength": {
+     "exact": 8
+    }
+   },
+   "confidently_wrong": [],
+   "failed": false,
+   "id": "S12-ambiguous-pairs-small",
+   "lines": [
+    {
+     "cer": [
+      0,
+      37
+     ],
+     "gold": "Tab Atenolol 25 mg 1 tab OD x 30 days",
+     "hyp": "Tab Atenolol 25 mg 1 tab OD x 30 days"
+    },
+    {
+     "cer": [
+      1,
+      39
+     ],
+     "gold": "Tab Atenolol 50 mg 1/2 tab OD x 30 days",
+     "hyp": "Tab Atenolol 50 mg 1/2 tab OD x 30 days."
+    },
+    {
+     "cer": [
+      0,
+      40
+     ],
+     "gold": "Tab Ramipril 10 mg 1 tab 1-0-0 x 30 days",
+     "hyp": "Tab Ramipril 10 mg 1 tab 1-0-0 x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      38
+     ],
+     "gold": "Tab Ramipril 2.5 mg 1 tab OD x 30 days",
+     "hyp": "Tab Ramipril 2.5 mg 1 tab OD x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      40
+     ],
+     "gold": "Tab Prednisolone 20 mg 1 tab OD x 5 days",
+     "hyp": "Tab Prednisolone 20 mg 1 tab OD x 5 days"
+    },
+    {
+     "cer": [
+      0,
+      42
+     ],
+     "gold": "Tab Prednisolone 5 mg 1 tab 1-0-1 x 7 days",
+     "hyp": "Tab Prednisolone 5 mg 1 tab 1-0-1 x 7 days"
+    },
+    {
+     "cer": [
+      0,
+      36
+     ],
+     "gold": "Tab Warfarin 2 mg 1 tab HS x 30 days",
+     "hyp": "Tab Warfarin 2 mg 1 tab HS x 30 days"
+    },
+    {
+     "cer": [
+      0,
+      38
+     ],
+     "gold": "Tab Warfarin 5 mg 1/2 tab HS x 30 days",
+     "hyp": "Tab Warfarin 5 mg 1/2 tab HS x 30 days"
+    }
+   ],
+   "notes": [],
+   "page_units": {
+    "1": "px"
+   },
+   "scenario": "look-alike names, strengths and codes, 16 px",
+   "words": 80
+  }
+ ],
+ "label": "tesseract [psm6-scale1]",
+ "seconds_total": 3.18,
+ "summary": {
+  "by_class": {
+   "duration": {
+    "exact": 0.68,
+    "missing": 29,
+    "n": 100,
+    "wrong": 3
+   },
+   "frequency": {
+    "exact": 0.88,
+    "missing": 11,
+    "n": 100,
+    "wrong": 1
+   },
+   "name": {
+    "exact": 0.8804347826086957,
+    "missing": 2,
+    "n": 92,
+    "wrong": 9
+   },
+   "quantity": {
+    "exact": 0.77,
+    "missing": 19,
+    "n": 100,
+    "wrong": 4
+   },
+   "strength": {
+    "exact": 0.75,
+    "missing": 17,
+    "n": 100,
+    "wrong": 8
+   }
+  },
+  "confidently_wrong_or_unflagged_missing": 12,
+  "critical_tokens": 492,
+  "exact": 0.790650406504065,
+  "flagged_by_low_confidence": 91,
+  "missing": 0.15853658536585366,
+  "wrong": 0.0508130081300813
+ }
+}

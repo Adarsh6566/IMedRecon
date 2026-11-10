@@ -23,10 +23,10 @@ def rapidocr_version() -> str:
 
 
 class RapidOcrReader:
-    def __init__(self, scale: float = 1.0, page: int = 1):
-        self.scale, self.page = scale, page
+    def __init__(self, scale: float = 1.0, page: int = 1, clean: bool = False, deskew: bool = False):
+        self.scale, self.page, self.clean, self.deskew = scale, page, clean, deskew
         self.name = "rapidocr"
-        self.config = "scale%g" % scale
+        self.config = "scale%g%s%s" % (scale, "-clean" if clean else "", "-deskew" if deskew else "")
         self._engine = None
 
     def _load(self):
@@ -59,7 +59,7 @@ class RapidOcrReader:
 
     def read(self, path: str, source_id: str):
         engine = self._load()
-        prepared = prepare(path, self.scale)
+        prepared = prepare(path, self.scale, self.clean, self.deskew)
         try:
             try:
                 entries = self._entries(engine(prepared.path))

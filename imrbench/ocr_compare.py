@@ -79,13 +79,13 @@ def hardware() -> dict:
     return {"platform": platform.platform(), "python": sys.version.split()[0], "cpu": cpu, "cpus": os.cpu_count(), "memory_gb": mem}
 
 
-def make_reader(engine: str, psm: int, scale: float):
+def make_reader(engine: str, psm: int, scale: float, clean: bool = False, deskew: bool = False):
     if engine == "tesseract":
         from .candidates.tesseract import TesseractReader
-        return TesseractReader(psm=psm, scale=scale)
+        return TesseractReader(psm=psm, scale=scale, clean=clean, deskew=deskew)
     if engine == "rapidocr":
         from .candidates.rapidocr import RapidOcrReader
-        return RapidOcrReader(scale=scale)
+        return RapidOcrReader(scale=scale, clean=clean, deskew=deskew)
     raise SystemExit("unknown engine %r" % engine)
 
 
@@ -283,6 +283,8 @@ def main(argv=None) -> int:
     r.add_argument("--engine", required=True)
     r.add_argument("--psm", type=int, default=6)
     r.add_argument("--scale", type=float, default=1.0)
+    r.add_argument("--clean", action="store_true")
+    r.add_argument("--deskew", action="store_true")
     r.add_argument("--out", required=True)
     r.add_argument("--profiles", nargs="*")
     r.add_argument("--limit", type=int)
@@ -320,7 +322,7 @@ def main(argv=None) -> int:
     else:
         manifest, tmp = _prepare(a)
         plan = manifest["plan"]
-        reader = make_reader(a.engine, a.psm, a.scale)
+        reader = make_reader(a.engine, a.psm, a.scale, a.clean, a.deskew)
         run = run_reader(reader, plan, manifest, tmp, a.profiles, a.limit, a.out)
         first = next(iter(run["recognized"].values()), None)
         result = {"label": "%s [%s]" % (reader.name, reader.config), "engine": reader.name, "config": reader.config, "engine_version": (first.engine_version if first else None) or "unknown",

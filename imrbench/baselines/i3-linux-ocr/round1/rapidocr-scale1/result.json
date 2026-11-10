@@ -1,0 +1,1416 @@
+{
+ "config": "scale1",
+ "engine": "rapidocr",
+ "engine_version": "rapidocr-onnxruntime 1.4.4, onnxruntime 1.31.1 [scale1]",
+ "hardware": {
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpus": 2,
+  "memory_gb": 7.7,
+  "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+  "python": "3.11.18"
+ },
+ "label": "rapidocr [scale1]",
+ "memory": {
+  "children": 0.0,
+  "self": 638.0,
+  "self_before_engine": 28.9
+ },
+ "score": {
+  "confidence_reliability": {
+   "below_threshold": {
+    "n": 318,
+    "share": 0.16614420062695925,
+    "wrong": 195,
+    "wrong_rate": 0.6132075471698113
+   },
+   "clear": {
+    "n": 1596,
+    "share": 0.8338557993730408,
+    "wrong": 356,
+    "wrong_rate": 0.22305764411027568
+   },
+   "ece": 0.20360456435614768,
+   "no_confidence": {
+    "n": 0,
+    "share": 0.0,
+    "wrong": 0,
+    "wrong_rate": null
+   },
+   "reliability_table": [
+    [
+     0.5,
+     0.6,
+     17,
+     0.5844,
+     0.2941
+    ],
+    [
+     0.6,
+     0.7,
+     69,
+     0.6575,
+     0.4058
+    ],
+    [
+     0.7,
+     0.8,
+     146,
+     0.7457,
+     0.4247
+    ],
+    [
+     0.8,
+     0.9,
+     209,
+     0.8562,
+     0.4689
+    ],
+    [
+     0.9,
+     1.0,
+     1473,
+     0.9569,
+     0.7943
+    ]
+   ],
+   "threshold": 0.85,
+   "words_scored": 1914
+  },
+  "failures": {},
+  "locator_quality": {
+   "gold_lines": 412,
+   "lines_with_a_located_word": 391,
+   "mean_iou_of_line_union": 0.8645,
+   "median_iou_of_line_union": 0.8722,
+   "share_words_outside_every_gold_line": 0.0,
+   "words": 2467,
+   "words_outside_every_gold_line": 0
+  },
+  "ocr": {
+   "P0": {
+    "cer": 0.10059453032104637,
+    "cer_casefold": 0.09916765755053508,
+    "character_accuracy": 0.8994054696789536,
+    "digit_error_examples": [
+     {
+      "gold": "Tab - ATORVASTATIN - 20 mg - 2 tab - OD - before food - x 4 weeks",
+      "hyp": "- - - - - -"
+     },
+     {
+      "gold": "HOLD - Cap - RAMIPEX - 5 mg - BD - x 1 month",
+      "hyp": "X - - - - d - TO"
+     },
+     {
+      "gold": "Start Tab Glimera 1 mg 1 tab 1-0-1 with food",
+      "hyp": "Start Tab Glimera 1 mg 1 tab 1-0-l with food"
+     },
+     {
+      "gold": "Cetirizine 10 mg 1-1-1 B/F for 1 month",
+      "hyp": "Cetirizine 10 mg 1-l-l B/F for l month"
+     },
+     {
+      "gold": "Tab - CLOPIDOGREL - 75 mg - 0-0-1 - x 90 days",
+      "hyp": "p 06 x - 1-0-0 - - 1O11 - q"
+     },
+     {
+      "gold": "Tab Glimera 1 mg OD before food",
+      "hyp": "Tab Glimera l mg OD before food"
+     }
+    ],
+    "digit_sequence_exact": 0.9257142857142857,
+    "document_success_rate": 0.5510204081632653,
+    "document_usable_rate": 0.7346938775510204,
+    "documents": {
+     "degraded": 11,
+     "empty": 0,
+     "engine_failure": 0,
+     "good": 9,
+     "perfect": 27,
+     "severe": 2
+    },
+    "drug_name": {
+     "exact": 0.898989898989899,
+     "miss": 0.10101010101010101,
+     "n": 99,
+     "near_1_edit": 0.0
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.7184466019417476,
+    "lines_with_no_text": 0.019417475728155338,
+    "severe_failure_rate": 0.04081632653061224,
+    "spurious_tokens_per_image": 0.0,
+    "tokens_without_confidence": 0.0,
+    "wer": 0.17440758293838862,
+    "worst_lines": [
+     {
+      "edits": 54,
+      "gold": "Tab - ATORVASTATIN - 20 mg - 2 tab - OD - before food - x 4 weeks",
+      "hyp": "- - - - - -"
+     },
+     {
+      "edits": 46,
+      "gold": "Tab - ROSUVASTATIN - 10 mg - 1 tab - 1-0-1 - after food - x 60 days",
+      "hyp": "1 09 x - oo 111 - 1-0-1 - 1 - 01 - -"
+     },
+     {
+      "edits": 45,
+      "gold": "STOP Tab Metforix 500 mg 1 tab HS before food",
+      "hyp": ""
+     },
+     {
+      "edits": 44,
+      "gold": "Start Tab Amlodipine 2.5 mg 1 tab BD x 14 days",
+      "hyp": "' 1"
+     },
+     {
+      "edits": 39,
+      "gold": "Start Tab Azithra 500 mg TDS after food",
+      "hyp": ""
+     },
+     {
+      "edits": 33,
+      "gold": "Tab - CLOPIDOGREL - 75 mg - 0-0-1 - x 90 days",
+      "hyp": "p 06 x - 1-0-0 - - 1O11 - q"
+     }
+    ]
+   },
+   "P1": {
+    "cer": 0.2713436385255648,
+    "cer_casefold": 0.27110582639714625,
+    "character_accuracy": 0.7286563614744352,
+    "digit_error_examples": [
+     {
+      "gold": "Cetirizine 10 mg 1-1-1 B/F for 1 month",
+      "hyp": "Cetirizine10mg 1-1-l B/Ffor 1month"
+     },
+     {
+      "gold": "Rosuvia 5 mg 1 tab PO 1-0-1 A/F",
+      "hyp": "Rosuvia5mg1tabP01-0-1A/F"
+     }
+    ],
+    "digit_sequence_exact": 0.9142857142857143,
+    "document_success_rate": 0.04081632653061224,
+    "document_usable_rate": 0.08163265306122448,
+    "documents": {
+     "degraded": 41,
+     "empty": 0,
+     "engine_failure": 0,
+     "good": 2,
+     "perfect": 2,
+     "severe": 4
+    },
+    "drug_name": {
+     "exact": 0.5757575757575758,
+     "miss": 0.42424242424242425,
+     "n": 99,
+     "near_1_edit": 0.0
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.05825242718446602,
+    "lines_with_no_text": 0.07766990291262135,
+    "severe_failure_rate": 0.08163265306122448,
+    "spurious_tokens_per_image": 0.0,
+    "tokens_without_confidence": 0.0,
+    "wer": 0.8985781990521327,
+    "worst_lines": [
+     {
+      "edits": 65,
+      "gold": "Tab - ATORVASTATIN - 20 mg - 2 tab - OD - before food - x 4 weeks",
+      "hyp": ""
+     },
+     {
+      "edits": 59,
+      "gold": "Start Tab Amlodin 2.5 mg 1 tab PO BD before food x 3 months",
+      "hyp": ""
+     },
+     {
+      "edits": 57,
+      "gold": "Change to Tab Atorvastatin 20 mg BD before food x 4 weeks",
+      "hyp": ""
+     },
+     {
+      "edits": 50,
+      "gold": "Start - Tab - LOSARTAN - 50 mg - 0-0-1 - x 90 days",
+      "hyp": ""
+     },
+     {
+      "edits": 49,
+      "gold": "Tab - ROSUVIA - 10 mg - 1 tab - 1-1-1 - x 14 days",
+      "hyp": ""
+     },
+     {
+      "edits": 46,
+      "gold": "Start Tab Amlodipine 2.5 mg 1 tab BD x 14 days",
+      "hyp": ""
+     }
+    ]
+   },
+   "P2": {
+    "cer": 0.23733650416171226,
+    "cer_casefold": 0.23590963139120094,
+    "character_accuracy": 0.7626634958382877,
+    "digit_error_examples": [
+     {
+      "gold": "RAMIPEX - 5 mg - 0-0-1 - after food",
+      "hyp": "RAMIPEX-5mg-O-0-1-afterfood"
+     },
+     {
+      "gold": "Tab Glimera 1 mg 1 tab PO 1-1-1 x 30 days",
+      "hyp": "Tab Glimera1mg1 tabP01-1-1x30days"
+     },
+     {
+      "gold": "Tab Glimera 1 mg OD before food",
+      "hyp": "TabGlimera l mg oD before food"
+     },
+     {
+      "gold": "Start - Tab - THYROVA - 100 mcg - 1 tab - BD",
+      "hyp": "Start-Tab-THYROVA-100mcg-ltab-BD"
+     }
+    ],
+    "digit_sequence_exact": 0.9171428571428571,
+    "document_success_rate": 0.061224489795918366,
+    "document_usable_rate": 0.14285714285714285,
+    "documents": {
+     "degraded": 39,
+     "empty": 0,
+     "engine_failure": 0,
+     "good": 4,
+     "perfect": 3,
+     "severe": 3
+    },
+    "drug_name": {
+     "exact": 0.696969696969697,
+     "miss": 0.30303030303030304,
+     "n": 99,
+     "near_1_edit": 0.0
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.0970873786407767,
+    "lines_with_no_text": 0.06796116504854369,
+    "severe_failure_rate": 0.061224489795918366,
+    "spurious_tokens_per_image": 0.0,
+    "tokens_without_confidence": 0.0,
+    "wer": 0.8028436018957346,
+    "worst_lines": [
+     {
+      "edits": 67,
+      "gold": "Tab - ROSUVASTATIN - 10 mg - 1 tab - 1-0-1 - after food - x 60 days",
+      "hyp": ""
+     },
+     {
+      "edits": 65,
+      "gold": "Tab - ATORVASTATIN - 20 mg - 2 tab - OD - before food - x 4 weeks",
+      "hyp": ""
+     },
+     {
+      "edits": 51,
+      "gold": "Start - Tab - ROSUVASTATIN - 20 mg - BD - x 30 days",
+      "hyp": ""
+     },
+     {
+      "edits": 50,
+      "gold": "Start - Tab - LOSARTAN - 50 mg - 0-0-1 - x 90 days",
+      "hyp": ""
+     },
+     {
+      "edits": 46,
+      "gold": "Tab - ASPIRIN - 75 mg - 1 tab - OD - with food",
+      "hyp": ""
+     },
+     {
+      "edits": 45,
+      "gold": "Tab - CLOPIDOGREL - 75 mg - 0-0-1 - x 90 days",
+      "hyp": ""
+     }
+    ]
+   },
+   "P3": {
+    "cer": 0.28751486325802617,
+    "cer_casefold": 0.27919143876337693,
+    "character_accuracy": 0.7124851367419738,
+    "digit_error_examples": [
+     {
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": "StrtXb.ZENToRALtbODbelorcloodxmomh"
+     },
+     {
+      "gold": "Tab Rosuvia 5 mg 1 tab 1-0-0",
+      "hyp": "Tab ResuvSmg1tab-0-0"
+     },
+     {
+      "gold": "Start Telmira-H 40/12.5 mg 1-0-1 for 1 month",
+      "hyp": "Start Temra-ll4o12.5mg1-01 oLmonh"
+     },
+     {
+      "gold": "Telmira-H 40/12.5 mg 1 tab 1-0-1",
+      "hyp": "To1m11a-H40/12.5091t8b1-0-1"
+     },
+     {
+      "gold": "Tab - ATORVASTATIN - 20 mg - 2 tab - OD - before food - x 4 weeks",
+      "hyp": "Tan.- AToRVASTAriNao mg -2 tap-.ou - boforo teod-x 4 weeks"
+     },
+     {
+      "gold": "Change to Tab Telmira-H 40/12.5 mg 1-0-1 after food x 1 month",
+      "hyp": "Changeto Tab Temra-H 40 12mg1-0-Iafler toodx Imonth"
+     }
+    ],
+    "digit_sequence_exact": 0.7742857142857142,
+    "document_success_rate": 0.0,
+    "document_usable_rate": 0.04081632653061224,
+    "documents": {
+     "degraded": 42,
+     "empty": 1,
+     "engine_failure": 0,
+     "good": 2,
+     "perfect": 0,
+     "severe": 4
+    },
+    "drug_name": {
+     "exact": 0.3838383838383838,
+     "miss": 0.5252525252525253,
+     "n": 99,
+     "near_1_edit": 0.09090909090909091
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.0,
+    "lines_with_no_text": 0.038834951456310676,
+    "severe_failure_rate": 0.10204081632653061,
+    "spurious_tokens_per_image": 0.0,
+    "tokens_without_confidence": 0.0,
+    "wer": 0.8549763033175355,
+    "worst_lines": [
+     {
+      "edits": 54,
+      "gold": "Change to - Tab - LOSARTAN - 25 mg - 0-0-1 - x 90 days",
+      "hyp": ""
+     },
+     {
+      "edits": 45,
+      "gold": "Tab Azithromycin 500 mg 2 tab 1-0-0 x 14 days",
+      "hyp": ""
+     },
+     {
+      "edits": 42,
+      "gold": "Start Tab Aspira 75 mg 1 tab OD after food",
+      "hyp": ""
+     },
+     {
+      "edits": 35,
+      "gold": "Cont. - ROSUVIA - 5 mg - PO - 1-0-0",
+      "hyp": ""
+     },
+     {
+      "edits": 34,
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": "StrtXb.ZENToRALtbODbelorcloodxmomh"
+     },
+     {
+      "edits": 27,
+      "gold": "Tab - GLIMERA - 1 mg - 1 tab - 1-1-1 - with food - x 30 days",
+      "hyp": "TabGLIMERAmg-Itab1-1-1with1ood30day"
+     }
+    ]
+   }
+  }
+ },
+ "speed": {
+  "first_image_seconds": 1.72,
+  "images": 196,
+  "mean_seconds": 1.028,
+  "mean_seconds_by_profile": {
+   "P0": 1.11,
+   "P1": 1.045,
+   "P2": 1.014,
+   "P3": 0.959
+  },
+  "median_seconds": 0.89,
+  "p95_seconds": 1.777,
+  "total_seconds": 202.26
+ },
+ "timings": [
+  {
+   "id": "IMG-S-P001-1-RX-P0",
+   "profile": "P0",
+   "seconds": 1.7202980260000231
+  },
+  {
+   "id": "IMG-S-P001-1-RX-P1",
+   "profile": "P1",
+   "seconds": 1.2100332669999716
+  },
+  {
+   "id": "IMG-S-P001-1-RX-P2",
+   "profile": "P2",
+   "seconds": 1.3232015600000295
+  },
+  {
+   "id": "IMG-S-P001-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.9395380370000339
+  },
+  {
+   "id": "IMG-S-P002-1-RX-P0",
+   "profile": "P0",
+   "seconds": 1.6114687939999612
+  },
+  {
+   "id": "IMG-S-P002-1-RX-P1",
+   "profile": "P1",
+   "seconds": 1.4036484629999677
+  },
+  {
+   "id": "IMG-S-P002-1-RX-P2",
+   "profile": "P2",
+   "seconds": 1.2499500920000628
+  },
+  {
+   "id": "IMG-S-P002-1-RX-P3",
+   "profile": "P3",
+   "seconds": 1.0576113419999729
+  },
+  {
+   "id": "IMG-S-P002-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.9585653039999897
+  },
+  {
+   "id": "IMG-S-P002-3-RX-P1",
+   "profile": "P1",
+   "seconds": 1.0726681520000056
+  },
+  {
+   "id": "IMG-S-P002-3-RX-P2",
+   "profile": "P2",
+   "seconds": 1.081842614999914
+  },
+  {
+   "id": "IMG-S-P002-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.8055642240000225
+  },
+  {
+   "id": "IMG-S-P002-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.6561360419999573
+  },
+  {
+   "id": "IMG-S-P002-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.6258622660000128
+  },
+  {
+   "id": "IMG-S-P002-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.607777929000008
+  },
+  {
+   "id": "IMG-S-P002-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.6246313299999429
+  },
+  {
+   "id": "IMG-S-P003-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.7236479639999516
+  },
+  {
+   "id": "IMG-S-P003-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.7270816169999534
+  },
+  {
+   "id": "IMG-S-P003-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.7141795580000689
+  },
+  {
+   "id": "IMG-S-P003-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.6986390429999574
+  },
+  {
+   "id": "IMG-S-P003-2-RX-P0",
+   "profile": "P0",
+   "seconds": 2.3034099289999403
+  },
+  {
+   "id": "IMG-S-P003-2-RX-P1",
+   "profile": "P1",
+   "seconds": 2.46944467000003
+  },
+  {
+   "id": "IMG-S-P003-2-RX-P2",
+   "profile": "P2",
+   "seconds": 2.500354770999934
+  },
+  {
+   "id": "IMG-S-P003-2-RX-P3",
+   "profile": "P3",
+   "seconds": 2.3934114480000517
+  },
+  {
+   "id": "IMG-S-P003-3-RX-P0",
+   "profile": "P0",
+   "seconds": 1.2294330980000723
+  },
+  {
+   "id": "IMG-S-P003-3-RX-P1",
+   "profile": "P1",
+   "seconds": 1.2043610119999357
+  },
+  {
+   "id": "IMG-S-P003-3-RX-P2",
+   "profile": "P2",
+   "seconds": 1.138364303000003
+  },
+  {
+   "id": "IMG-S-P003-3-RX-P3",
+   "profile": "P3",
+   "seconds": 1.0558563490000097
+  },
+  {
+   "id": "IMG-S-P003-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.9915047290000985
+  },
+  {
+   "id": "IMG-S-P003-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.8363738779999039
+  },
+  {
+   "id": "IMG-S-P003-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.8761052760000894
+  },
+  {
+   "id": "IMG-S-P003-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.9942595139999639
+  },
+  {
+   "id": "IMG-S-P004-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.8970553659999041
+  },
+  {
+   "id": "IMG-S-P004-1-RX-P1",
+   "profile": "P1",
+   "seconds": 1.1164275400000179
+  },
+  {
+   "id": "IMG-S-P004-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.885321867000016
+  },
+  {
+   "id": "IMG-S-P004-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.8448197689999688
+  },
+  {
+   "id": "IMG-S-P004-3-RX-P0",
+   "profile": "P0",
+   "seconds": 1.1634553220000043
+  },
+  {
+   "id": "IMG-S-P004-3-RX-P1",
+   "profile": "P1",
+   "seconds": 1.152566247999971
+  },
+  {
+   "id": "IMG-S-P004-3-RX-P2",
+   "profile": "P2",
+   "seconds": 1.2043314060000512
+  },
+  {
+   "id": "IMG-S-P004-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.9324051690000488
+  },
+  {
+   "id": "IMG-S-P005-3-RX-P0",
+   "profile": "P0",
+   "seconds": 1.0546740409999984
+  },
+  {
+   "id": "IMG-S-P005-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.7956637659999615
+  },
+  {
+   "id": "IMG-S-P005-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.9255185980000533
+  },
+  {
+   "id": "IMG-S-P005-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.7906043949999457
+  },
+  {
+   "id": "IMG-S-P006-3-RX-P0",
+   "profile": "P0",
+   "seconds": 1.0371892030000254
+  },
+  {
+   "id": "IMG-S-P006-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.7619710540000142
+  },
+  {
+   "id": "IMG-S-P006-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.7212677069999245
+  },
+  {
+   "id": "IMG-S-P006-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.8318201629999749
+  },
+  {
+   "id": "IMG-S-P007-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.9776751709999871
+  },
+  {
+   "id": "IMG-S-P007-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.7764729069999703
+  },
+  {
+   "id": "IMG-S-P007-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.8804328470000655
+  },
+  {
+   "id": "IMG-S-P007-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.7558926780000093
+  },
+  {
+   "id": "IMG-S-P008-2-RX-P0",
+   "profile": "P0",
+   "seconds": 2.5750140589999546
+  },
+  {
+   "id": "IMG-S-P008-2-RX-P1",
+   "profile": "P1",
+   "seconds": 2.3468770479998966
+  },
+  {
+   "id": "IMG-S-P008-2-RX-P2",
+   "profile": "P2",
+   "seconds": 1.9490193389999604
+  },
+  {
+   "id": "IMG-S-P008-2-RX-P3",
+   "profile": "P3",
+   "seconds": 1.2916671269999824
+  },
+  {
+   "id": "IMG-S-P009-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.6668632379999053
+  },
+  {
+   "id": "IMG-S-P009-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.6573658759999716
+  },
+  {
+   "id": "IMG-S-P009-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6141085510000721
+  },
+  {
+   "id": "IMG-S-P009-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.6426880789999814
+  },
+  {
+   "id": "IMG-S-P009-2-RX-P0",
+   "profile": "P0",
+   "seconds": 1.4097787939999762
+  },
+  {
+   "id": "IMG-S-P009-2-RX-P1",
+   "profile": "P1",
+   "seconds": 1.4499228000000812
+  },
+  {
+   "id": "IMG-S-P009-2-RX-P2",
+   "profile": "P2",
+   "seconds": 1.001767856000015
+  },
+  {
+   "id": "IMG-S-P009-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.6406790300000011
+  },
+  {
+   "id": "IMG-S-P009-3-RX-P0",
+   "profile": "P0",
+   "seconds": 1.361300024000002
+  },
+  {
+   "id": "IMG-S-P009-3-RX-P1",
+   "profile": "P1",
+   "seconds": 1.3202630130000443
+  },
+  {
+   "id": "IMG-S-P009-3-RX-P2",
+   "profile": "P2",
+   "seconds": 1.3242256820000193
+  },
+  {
+   "id": "IMG-S-P009-3-RX-P3",
+   "profile": "P3",
+   "seconds": 1.4737726829999929
+  },
+  {
+   "id": "IMG-S-P009-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.6750835659998984
+  },
+  {
+   "id": "IMG-S-P009-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.6700408629999401
+  },
+  {
+   "id": "IMG-S-P009-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6498804660000133
+  },
+  {
+   "id": "IMG-S-P009-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.622814706999975
+  },
+  {
+   "id": "IMG-S-P010-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.7400142770000002
+  },
+  {
+   "id": "IMG-S-P010-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.681136396999932
+  },
+  {
+   "id": "IMG-S-P010-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6474094950000335
+  },
+  {
+   "id": "IMG-S-P010-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.6545744879999802
+  },
+  {
+   "id": "IMG-S-P010-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.7534159280000949
+  },
+  {
+   "id": "IMG-S-P010-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.7209363210000674
+  },
+  {
+   "id": "IMG-S-P010-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.7279583600000024
+  },
+  {
+   "id": "IMG-S-P010-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.6262170789999573
+  },
+  {
+   "id": "IMG-S-P012-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.9242843819999962
+  },
+  {
+   "id": "IMG-S-P012-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.8901324290000048
+  },
+  {
+   "id": "IMG-S-P012-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.9133863749999591
+  },
+  {
+   "id": "IMG-S-P012-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.7751513869999371
+  },
+  {
+   "id": "IMG-S-P012-2-RX-P0",
+   "profile": "P0",
+   "seconds": 1.3884886399999914
+  },
+  {
+   "id": "IMG-S-P012-2-RX-P1",
+   "profile": "P1",
+   "seconds": 1.3473107879999588
+  },
+  {
+   "id": "IMG-S-P012-2-RX-P2",
+   "profile": "P2",
+   "seconds": 1.3061257139999043
+  },
+  {
+   "id": "IMG-S-P012-2-RX-P3",
+   "profile": "P3",
+   "seconds": 1.2207821359999116
+  },
+  {
+   "id": "IMG-S-P012-3-RX-P0",
+   "profile": "P0",
+   "seconds": 1.408822506999968
+  },
+  {
+   "id": "IMG-S-P012-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.9774735629999896
+  },
+  {
+   "id": "IMG-S-P012-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.9244873339999913
+  },
+  {
+   "id": "IMG-S-P012-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.9212292449999495
+  },
+  {
+   "id": "IMG-S-P012-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.7568213310000829
+  },
+  {
+   "id": "IMG-S-P012-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.7248665000000756
+  },
+  {
+   "id": "IMG-S-P012-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.7861970840000367
+  },
+  {
+   "id": "IMG-S-P012-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.7049150990000044
+  },
+  {
+   "id": "IMG-S-P013-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.7363858019999725
+  },
+  {
+   "id": "IMG-S-P013-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.7333979989999762
+  },
+  {
+   "id": "IMG-S-P013-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6578513470000189
+  },
+  {
+   "id": "IMG-S-P013-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.7176509099999748
+  },
+  {
+   "id": "IMG-S-P013-5-RX-P0",
+   "profile": "P0",
+   "seconds": 1.0010296420000486
+  },
+  {
+   "id": "IMG-S-P013-5-RX-P1",
+   "profile": "P1",
+   "seconds": 1.0388908170000377
+  },
+  {
+   "id": "IMG-S-P013-5-RX-P2",
+   "profile": "P2",
+   "seconds": 0.9171350960000382
+  },
+  {
+   "id": "IMG-S-P013-5-RX-P3",
+   "profile": "P3",
+   "seconds": 0.8783950129999312
+  },
+  {
+   "id": "IMG-S-P014-1-RX-P0",
+   "profile": "P0",
+   "seconds": 1.7319679129999486
+  },
+  {
+   "id": "IMG-S-P014-1-RX-P1",
+   "profile": "P1",
+   "seconds": 1.6055068660000416
+  },
+  {
+   "id": "IMG-S-P014-1-RX-P2",
+   "profile": "P2",
+   "seconds": 1.6658104770000364
+  },
+  {
+   "id": "IMG-S-P014-1-RX-P3",
+   "profile": "P3",
+   "seconds": 1.6075703459999886
+  },
+  {
+   "id": "IMG-S-P014-2-RX-P0",
+   "profile": "P0",
+   "seconds": 1.772185970999999
+  },
+  {
+   "id": "IMG-S-P014-2-RX-P1",
+   "profile": "P1",
+   "seconds": 1.496701397000038
+  },
+  {
+   "id": "IMG-S-P014-2-RX-P2",
+   "profile": "P2",
+   "seconds": 1.4900094030000446
+  },
+  {
+   "id": "IMG-S-P014-2-RX-P3",
+   "profile": "P3",
+   "seconds": 1.467274216000078
+  },
+  {
+   "id": "IMG-S-P015-1-RX-P0",
+   "profile": "P0",
+   "seconds": 1.291089372999977
+  },
+  {
+   "id": "IMG-S-P015-1-RX-P1",
+   "profile": "P1",
+   "seconds": 1.3985979110000244
+  },
+  {
+   "id": "IMG-S-P015-1-RX-P2",
+   "profile": "P2",
+   "seconds": 1.325110847000019
+  },
+  {
+   "id": "IMG-S-P015-1-RX-P3",
+   "profile": "P3",
+   "seconds": 1.7282106210000165
+  },
+  {
+   "id": "IMG-S-P016-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.7116587590001018
+  },
+  {
+   "id": "IMG-S-P016-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.7113769759999968
+  },
+  {
+   "id": "IMG-S-P016-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.658350394000081
+  },
+  {
+   "id": "IMG-S-P016-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.6692867230000275
+  },
+  {
+   "id": "IMG-S-P017-1-RX-P0",
+   "profile": "P0",
+   "seconds": 1.6156695419999778
+  },
+  {
+   "id": "IMG-S-P017-1-RX-P1",
+   "profile": "P1",
+   "seconds": 1.8202671399999417
+  },
+  {
+   "id": "IMG-S-P017-1-RX-P2",
+   "profile": "P2",
+   "seconds": 1.7768905389999645
+  },
+  {
+   "id": "IMG-S-P017-1-RX-P3",
+   "profile": "P3",
+   "seconds": 1.646283531999984
+  },
+  {
+   "id": "IMG-S-P017-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.8201285630000257
+  },
+  {
+   "id": "IMG-S-P017-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.791977721999956
+  },
+  {
+   "id": "IMG-S-P017-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.7211267870000029
+  },
+  {
+   "id": "IMG-S-P017-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.6503691350000054
+  },
+  {
+   "id": "IMG-S-P018-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.8651289239999187
+  },
+  {
+   "id": "IMG-S-P018-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.722681706000003
+  },
+  {
+   "id": "IMG-S-P018-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.7677236419999645
+  },
+  {
+   "id": "IMG-S-P018-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.8639644830000179
+  },
+  {
+   "id": "IMG-S-P019-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.5182759260000012
+  },
+  {
+   "id": "IMG-S-P019-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.51729684299994
+  },
+  {
+   "id": "IMG-S-P019-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.49706503200002317
+  },
+  {
+   "id": "IMG-S-P019-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.5145896619999348
+  },
+  {
+   "id": "IMG-S-P019-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.6514459850000094
+  },
+  {
+   "id": "IMG-S-P019-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.6289153189999297
+  },
+  {
+   "id": "IMG-S-P019-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6052235390000078
+  },
+  {
+   "id": "IMG-S-P019-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.6558406400000649
+  },
+  {
+   "id": "IMG-S-P020-5-RX-P0",
+   "profile": "P0",
+   "seconds": 1.6688136029999896
+  },
+  {
+   "id": "IMG-S-P020-5-RX-P1",
+   "profile": "P1",
+   "seconds": 1.6363148730000603
+  },
+  {
+   "id": "IMG-S-P020-5-RX-P2",
+   "profile": "P2",
+   "seconds": 1.601067698999941
+  },
+  {
+   "id": "IMG-S-P020-5-RX-P3",
+   "profile": "P3",
+   "seconds": 1.4510245919999534
+  },
+  {
+   "id": "IMG-S-P021-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.7901898299999175
+  },
+  {
+   "id": "IMG-S-P021-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.7999025039999879
+  },
+  {
+   "id": "IMG-S-P021-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.7498642580000023
+  },
+  {
+   "id": "IMG-S-P021-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.7759177110000337
+  },
+  {
+   "id": "IMG-S-P021-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.953011141999923
+  },
+  {
+   "id": "IMG-S-P021-2-RX-P1",
+   "profile": "P1",
+   "seconds": 1.59777262099999
+  },
+  {
+   "id": "IMG-S-P021-2-RX-P2",
+   "profile": "P2",
+   "seconds": 1.0305883839999979
+  },
+  {
+   "id": "IMG-S-P021-2-RX-P3",
+   "profile": "P3",
+   "seconds": 1.1486220360000061
+  },
+  {
+   "id": "IMG-S-P022-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.6784927410000137
+  },
+  {
+   "id": "IMG-S-P022-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.6586000710000235
+  },
+  {
+   "id": "IMG-S-P022-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6490303479999966
+  },
+  {
+   "id": "IMG-S-P022-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.5805410250000023
+  },
+  {
+   "id": "IMG-S-P024-2-RX-P0",
+   "profile": "P0",
+   "seconds": 1.5412959610000598
+  },
+  {
+   "id": "IMG-S-P024-2-RX-P1",
+   "profile": "P1",
+   "seconds": 1.4820704520000163
+  },
+  {
+   "id": "IMG-S-P024-2-RX-P2",
+   "profile": "P2",
+   "seconds": 1.3471177910000733
+  },
+  {
+   "id": "IMG-S-P024-2-RX-P3",
+   "profile": "P3",
+   "seconds": 1.1844263479999881
+  },
+  {
+   "id": "IMG-S-P026-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.899421410000059
+  },
+  {
+   "id": "IMG-S-P026-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.8259255469999971
+  },
+  {
+   "id": "IMG-S-P026-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.8362866969999914
+  },
+  {
+   "id": "IMG-S-P026-1-RX-P3",
+   "profile": "P3",
+   "seconds": 0.7325369510000428
+  },
+  {
+   "id": "IMG-S-P026-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.5761243480000076
+  },
+  {
+   "id": "IMG-S-P026-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.5378490209999427
+  },
+  {
+   "id": "IMG-S-P026-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.5416147500000079
+  },
+  {
+   "id": "IMG-S-P026-3-RX-P3",
+   "profile": "P3",
+   "seconds": 0.5578886849999662
+  },
+  {
+   "id": "IMG-S-P027-1-RX-P0",
+   "profile": "P0",
+   "seconds": 1.9140711999999667
+  },
+  {
+   "id": "IMG-S-P027-1-RX-P1",
+   "profile": "P1",
+   "seconds": 1.2897983829999475
+  },
+  {
+   "id": "IMG-S-P027-1-RX-P2",
+   "profile": "P2",
+   "seconds": 1.2416462230000889
+  },
+  {
+   "id": "IMG-S-P027-1-RX-P3",
+   "profile": "P3",
+   "seconds": 1.626801099999966
+  },
+  {
+   "id": "IMG-S-P028-1-RX-P0",
+   "profile": "P0",
+   "seconds": 1.4542768079999178
+  },
+  {
+   "id": "IMG-S-P028-1-RX-P1",
+   "profile": "P1",
+   "seconds": 1.0991246710000269
+  },
+  {
+   "id": "IMG-S-P028-1-RX-P2",
+   "profile": "P2",
+   "seconds": 1.4388901390000228
+  },
+  {
+   "id": "IMG-S-P028-1-RX-P3",
+   "profile": "P3",
+   "seconds": 1.3328639410000278
+  },
+  {
+   "id": "IMG-S-P028-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.9655304429999205
+  },
+  {
+   "id": "IMG-S-P028-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.8759381859999849
+  },
+  {
+   "id": "IMG-S-P028-2-RX-P2",
+   "profile": "P2",
+   "seconds": 1.1024087380000083
+  },
+  {
+   "id": "IMG-S-P028-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.776133032999951
+  },
+  {
+   "id": "IMG-S-P028-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.6718617950000407
+  },
+  {
+   "id": "IMG-S-P028-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.6626320670000041
+  },
+  {
+   "id": "IMG-S-P028-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6661975279999979
+  },
+  {
+   "id": "IMG-S-P028-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.7334674250000717
+  },
+  {
+   "id": "IMG-S-P029-3-RX-P0",
+   "profile": "P0",
+   "seconds": 1.2881909900000892
+  },
+  {
+   "id": "IMG-S-P029-3-RX-P1",
+   "profile": "P1",
+   "seconds": 1.071850955000059
+  },
+  {
+   "id": "IMG-S-P029-3-RX-P2",
+   "profile": "P2",
+   "seconds": 1.2045247410000002
+  },
+  {
+   "id": "IMG-S-P029-3-RX-P3",
+   "profile": "P3",
+   "seconds": 1.2894835229999444
+  },
+  {
+   "id": "IMG-S-P030-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.754627904999893
+  },
+  {
+   "id": "IMG-S-P030-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.7341577859999688
+  },
+  {
+   "id": "IMG-S-P030-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.7199472799999285
+  },
+  {
+   "id": "IMG-S-P030-2-RX-P3",
+   "profile": "P3",
+   "seconds": 0.6159244629999421
+  },
+  {
+   "id": "IMG-S-P030-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.5434514339999623
+  },
+  {
+   "id": "IMG-S-P030-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.5179584590000559
+  },
+  {
+   "id": "IMG-S-P030-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.5088566150000133
+  },
+  {
+   "id": "IMG-S-P030-4-RX-P3",
+   "profile": "P3",
+   "seconds": 0.48559950099991056
+  }
+ ]
+}

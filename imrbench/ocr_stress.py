@@ -297,20 +297,20 @@ def summarize(cases: list) -> dict:
                              "wrong": tot[k]["wrong"], "missing": tot[k]["missing"]} for k in tot}}
 
 
-def make_reader(engine: str, psm: int, scale: float):
+def make_reader(engine: str, psm: int, scale: float, clean: bool = False, deskew: bool = False):
     if engine == "windows":
         from imedrecon.ingest.adapters.windows_ocr import WindowsOcrReader
         r = WindowsOcrReader()
         r.config = "default"
         return r
     from .ocr_compare import make_reader as mk
-    return mk(engine, psm, scale)
+    return mk(engine, psm, scale, clean, deskew)
 
 
-def run(engine: str, corpus_dir: str, manifest: dict, psm: int = 6, scale: float = 1.0, reader=None) -> dict:
+def run(engine: str, corpus_dir: str, manifest: dict, psm: int = 3, scale: float = 1.0, reader=None, clean: bool = False, deskew: bool = False) -> dict:
     from imedrecon.ingest.adapters.ghostscript_pdf import GhostscriptPdfReader
     from imedrecon.ingest.contract import AdapterError, RecognizedSource
-    reader = reader or make_reader(engine, psm, scale)
+    reader = reader or make_reader(engine, psm, scale, clean, deskew)
     out, seconds = [], 0.0
     for c in manifest["cases"]:
         path = os.path.join(corpus_dir, c["file"])
@@ -363,8 +363,10 @@ def main(argv=None) -> int:
     b.add_argument("--zip")
     r = sub.add_parser("run")
     r.add_argument("--engine", required=True)
-    r.add_argument("--psm", type=int, default=6)
+    r.add_argument("--psm", type=int, default=3)
     r.add_argument("--scale", type=float, default=1.0)
+    r.add_argument("--clean", action="store_true")
+    r.add_argument("--deskew", action="store_true")
     r.add_argument("--out", required=True)
     r.add_argument("--zip", default=STRESS_ZIP)
     p = sub.add_parser("report")
@@ -391,7 +393,7 @@ def main(argv=None) -> int:
         return 0
     tmp = tempfile.mkdtemp(prefix="ocr-stress-")
     manifest = unpack(a.zip, tmp)
-    result = run(a.engine, tmp, manifest, a.psm, a.scale)
+    result = run(a.engine, tmp, manifest, a.psm, a.scale, clean=a.clean, deskew=a.deskew)
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "stress.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(result, fh, sort_keys=True, indent=1, default=str)

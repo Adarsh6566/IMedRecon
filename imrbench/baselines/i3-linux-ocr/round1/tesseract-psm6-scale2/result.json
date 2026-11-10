@@ -1,0 +1,1475 @@
+{
+ "config": "psm6-scale2",
+ "engine": "tesseract",
+ "engine_version": "tesseract 5.3.4 [psm6-scale2]",
+ "hardware": {
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpus": 2,
+  "memory_gb": 7.7,
+  "platform": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+  "python": "3.11.18"
+ },
+ "label": "tesseract [psm6-scale2]",
+ "memory": {
+  "children": 86.0,
+  "self": 73.1,
+  "self_before_engine": 28.9
+ },
+ "score": {
+  "confidence_reliability": {
+   "below_threshold": {
+    "n": 12976,
+    "share": 0.8069149928487035,
+    "wrong": 12813,
+    "wrong_rate": 0.9874383477188656
+   },
+   "clear": {
+    "n": 3105,
+    "share": 0.19308500715129656,
+    "wrong": 55,
+    "wrong_rate": 0.017713365539452495
+   },
+   "ece": 0.14509584946955983,
+   "no_confidence": {
+    "n": 0,
+    "share": 0.0,
+    "wrong": 0,
+    "wrong_rate": null
+   },
+   "reliability_table": [
+    [
+     0.0,
+     0.1,
+     4392,
+     0.0199,
+     0.0057
+    ],
+    [
+     0.1,
+     0.2,
+     2988,
+     0.1534,
+     0.0027
+    ],
+    [
+     0.2,
+     0.3,
+     2885,
+     0.2476,
+     0.0052
+    ],
+    [
+     0.3,
+     0.4,
+     1656,
+     0.342,
+     0.006
+    ],
+    [
+     0.4,
+     0.5,
+     599,
+     0.4408,
+     0.0217
+    ],
+    [
+     0.5,
+     0.6,
+     242,
+     0.5391,
+     0.0537
+    ],
+    [
+     0.6,
+     0.7,
+     85,
+     0.6517,
+     0.2235
+    ],
+    [
+     0.7,
+     0.8,
+     86,
+     0.7492,
+     0.3372
+    ],
+    [
+     0.8,
+     0.9,
+     216,
+     0.8729,
+     0.8657
+    ],
+    [
+     0.9,
+     1.0,
+     2932,
+     0.9451,
+     0.987
+    ]
+   ],
+   "threshold": 0.85,
+   "words_scored": 16081
+  },
+  "failures": {},
+  "locator_quality": {
+   "gold_lines": 412,
+   "lines_with_a_located_word": 412,
+   "mean_iou_of_line_union": 0.8026,
+   "median_iou_of_line_union": 0.9179,
+   "share_words_outside_every_gold_line": 0.379933211900425,
+   "words": 32940,
+   "words_outside_every_gold_line": 12515
+  },
+  "ocr": {
+   "P0": {
+    "cer": 0.0023781212841854932,
+    "cer_casefold": 0.0023781212841854932,
+    "character_accuracy": 0.9976218787158145,
+    "digit_error_examples": [
+     {
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": "Start - Tab - ZENTORA - | tab - OD - before food - x 1 month"
+     },
+     {
+      "gold": "Tab Rosuvia 5 mg 1 tab 1-0-0",
+      "hyp": "Tab Rosuvia 5 mg | tab 1-0-0"
+     },
+     {
+      "gold": "Start Aspirin 150 mg 1 tab OD W/F",
+      "hyp": "Start Aspirin 150 mg | tab OD W/F"
+     },
+     {
+      "gold": "Tab Telmisartan 80 mg 1 tab 1-0-1 before food x 30 days",
+      "hyp": "Tab Telmisartan 80 mg | tab 1-0-1 before food x 30 days"
+     },
+     {
+      "gold": "Cap - RAMIPEX - 5 mg - 1 tab - BD - after food - x 1 month",
+      "hyp": "Cap - RAMIPEX - 5 mg - | tab - BD - after food - x 1 month"
+     },
+     {
+      "gold": "Cont. Tab Pyrexin 650 mg 1 tab TDS after food",
+      "hyp": "Cont. Tab Pyrexin 650 mg | tab TDS after food"
+     }
+    ],
+    "digit_sequence_exact": 0.9714285714285714,
+    "document_success_rate": 0.8775510204081632,
+    "document_usable_rate": 1.0,
+    "documents": {
+     "degraded": 0,
+     "empty": 0,
+     "engine_failure": 0,
+     "good": 6,
+     "perfect": 43,
+     "severe": 0
+    },
+    "drug_name": {
+     "exact": 1.0,
+     "miss": 0.0,
+     "n": 99,
+     "near_1_edit": 0.0
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.912621359223301,
+    "lines_with_no_text": 0.0,
+    "severe_failure_rate": 0.0,
+    "spurious_tokens_per_image": 0.0,
+    "tokens_without_confidence": 0.0,
+    "wer": 0.009478672985781991,
+    "worst_lines": [
+     {
+      "edits": 2,
+      "gold": "Tab - GLIMERA - 1 mg - 1 tab - 1-1-1 - with food - x 30 days",
+      "hyp": "Tab - GLIMERA - | mg - | tab - 1-1-1 - with food - x 30 days"
+     },
+     {
+      "edits": 1,
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": "Start - Tab - ZENTORA - | tab - OD - before food - x 1 month"
+     },
+     {
+      "edits": 1,
+      "gold": "Tab Rosuvia 5 mg 1 tab 1-0-0",
+      "hyp": "Tab Rosuvia 5 mg | tab 1-0-0"
+     },
+     {
+      "edits": 1,
+      "gold": "Start Aspirin 150 mg 1 tab OD W/F",
+      "hyp": "Start Aspirin 150 mg | tab OD W/F"
+     },
+     {
+      "edits": 1,
+      "gold": "Tab Telmisartan 80 mg 1 tab 1-0-1 before food x 30 days",
+      "hyp": "Tab Telmisartan 80 mg | tab 1-0-1 before food x 30 days"
+     },
+     {
+      "edits": 1,
+      "gold": "Cap - RAMIPEX - 5 mg - 1 tab - BD - after food - x 1 month",
+      "hyp": "Cap - RAMIPEX - 5 mg - | tab - BD - after food - x 1 month"
+     }
+    ]
+   },
+   "P1": {
+    "cer": 0.013079667063020214,
+    "cer_casefold": 0.013079667063020214,
+    "character_accuracy": 0.9869203329369798,
+    "digit_error_examples": [
+     {
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": "Start - Tab - ZENTORA - | tab - OD - before food - x 1 month"
+     },
+     {
+      "gold": "Tab Rosuvia 5 mg 1 tab 1-0-0",
+      "hyp": "Tab Rosuvia 5 mg | tab 1-0-0"
+     },
+     {
+      "gold": "Start Aspirin 150 mg 1 tab OD W/F",
+      "hyp": "Start Aspirin 150 mg | tab OD W/F"
+     },
+     {
+      "gold": "Tab Telmisartan 80 mg 1 tab 1-0-1 before food x 30 days",
+      "hyp": "Tab Telmisartan 80 mg | tab 1-0-1 before food x 30 days"
+     },
+     {
+      "gold": "Cap - RAMIPEX - 5 mg - 1 tab - BD - after food - x 1 month",
+      "hyp": "Cap - RAMIPEX - 5 mg - | tab - BD - after food - x 1 month"
+     },
+     {
+      "gold": "Cont. Tab Pyrexin 650 mg 1 tab TDS after food",
+      "hyp": "Cont. Tab Pyrexin 650 mg | tab TDS after food"
+     }
+    ],
+    "digit_sequence_exact": 0.9542857142857143,
+    "document_success_rate": 0.6938775510204082,
+    "document_usable_rate": 0.9387755102040817,
+    "documents": {
+     "degraded": 3,
+     "empty": 0,
+     "engine_failure": 0,
+     "good": 12,
+     "perfect": 34,
+     "severe": 0
+    },
+    "drug_name": {
+     "exact": 1.0,
+     "miss": 0.0,
+     "n": 99,
+     "near_1_edit": 0.0
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.8155339805825242,
+    "lines_with_no_text": 0.0,
+    "severe_failure_rate": 0.0,
+    "spurious_tokens_per_image": 0.0,
+    "tokens_without_confidence": 0.0,
+    "wer": 0.04075829383886256,
+    "worst_lines": [
+     {
+      "edits": 16,
+      "gold": "Tab - ROSUVASTATIN - 10 mg - 1 tab - 1-0-1 - after food - x 60 days",
+      "hyp": "Tab >= ROSUVASTATIN: \u2014 10 mg \u2014_1- tab \u2014- i1-Q=)_ \u2014 after food =x 60 days"
+     },
+     {
+      "edits": 8,
+      "gold": "Tab - CLOPIDOGREL - 75 mg - 0-0-1 - x 90 days",
+      "hyp": "Tab = CLOPIDOGREL: = \u2014/5 mg \u2014- 0-0-1 \u2014 x: 90 days"
+     },
+     {
+      "edits": 8,
+      "gold": "AMLOVEX - 2.5 mg - BD",
+      "hyp": "AMLOVER =-2.0 mg@->=- BD"
+     },
+     {
+      "edits": 5,
+      "gold": "Tab - ROSUVIA - 10 mg - 1 tab - 1-1-1 - x 14 days",
+      "hyp": "Tab ~\u2014 ROSUVIA = 10 mg = 1 tab - 1-1-1 - x\u00bb 14 days"
+     },
+     {
+      "edits": 3,
+      "gold": "Tab Azithromycin 500 mg 2 tab 1-0-0 x 14 days",
+      "hyp": "Tab Azithromycin 500 mg 2. Cab: 1-0-0 x 14 days"
+     },
+     {
+      "edits": 2,
+      "gold": "Tab - GLIMERA - 1 mg - 1 tab - 1-1-1 - with food - x 30 days",
+      "hyp": "Tab - GLIMERA - | mg - | tab - 1-1-1 - with food - x 30 days"
+     }
+    ]
+   },
+   "P2": {
+    "cer": 0.012128418549346017,
+    "cer_casefold": 0.011652794292508917,
+    "character_accuracy": 0.987871581450654,
+    "digit_error_examples": [
+     {
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": "Start - Tab - ZENTORA - | tab - OD - before food - x 1 month"
+     },
+     {
+      "gold": "Tab Rosuvia 5 mg 1 tab 1-0-0",
+      "hyp": "Tab Rosuvia 5 mg | tab 1-0-0"
+     },
+     {
+      "gold": "Cont. - ROSUVIA - 5 mg - PO - 1-0-0",
+      "hyp": "Cont. ~ ROSUVIA - 5 mg = PO - 1-0-9"
+     },
+     {
+      "gold": "Start Aspirin 150 mg 1 tab OD W/F",
+      "hyp": "Start Aspirin 150 mg | tab OD W/F"
+     },
+     {
+      "gold": "Tab Telmisartan 80 mg 1 tab 1-0-1 before food x 30 days",
+      "hyp": "Tab Telmisartan 80 mg | tab 1-0-1 before food x 30 days"
+     },
+     {
+      "gold": "Cap - RAMIPEX - 5 mg - 1 tab - BD - after food - x 1 month",
+      "hyp": "Cap - RAMIPEX - 5 mg - | tab - BD - after food - x | month"
+     }
+    ],
+    "digit_sequence_exact": 0.9285714285714286,
+    "document_success_rate": 0.6326530612244898,
+    "document_usable_rate": 0.9387755102040817,
+    "documents": {
+     "degraded": 3,
+     "empty": 0,
+     "engine_failure": 0,
+     "good": 15,
+     "perfect": 31,
+     "severe": 0
+    },
+    "drug_name": {
+     "exact": 1.0,
+     "miss": 0.0,
+     "n": 99,
+     "near_1_edit": 0.0
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.7475728155339806,
+    "lines_with_no_text": 0.0,
+    "severe_failure_rate": 0.0,
+    "spurious_tokens_per_image": 1.2448979591836735,
+    "tokens_without_confidence": 0.0,
+    "wer": 0.04170616113744076,
+    "worst_lines": [
+     {
+      "edits": 12,
+      "gold": "Tab - ROSUVIA - 10 mg - 1 tab - 1-1-1 - x 14 days",
+      "hyp": "Tab ~ ROSUVIA - 10 mG. > to tab \u00ab(1-1-4 =, 14 days"
+     },
+     {
+      "edits": 4,
+      "gold": "Tab - GLUMERA - 5 mg - 1-0-1 - after food - x 1 month",
+      "hyp": "Tab - GLUMERA - \u00a7 ing - 1-0-1 - after food - x | month"
+     },
+     {
+      "edits": 3,
+      "gold": "Cont. - ROSUVIA - 5 mg - PO - 1-0-0",
+      "hyp": "Cont. ~ ROSUVIA - 5 mg = PO - 1-0-9"
+     },
+     {
+      "edits": 3,
+      "gold": "HOLD - Cap - RAMIPEX - 5 mg - BD - x 1 month",
+      "hyp": "HOLD - Cap - RAMIPEX - 5 mg ~ BD - x 1 month |"
+     },
+     {
+      "edits": 3,
+      "gold": "Clopidogrel 75 mg OD",
+      "hyp": "Clopidogrel 75 mq op"
+     },
+     {
+      "edits": 2,
+      "gold": "Cap - RAMIPEX - 5 mg - 1 tab - BD - after food - x 1 month",
+      "hyp": "Cap - RAMIPEX - 5 mg - | tab - BD - after food - x | month"
+     }
+    ]
+   },
+   "P3": {
+    "cer": 10.765755053507728,
+    "cer_casefold": 10.699643281807372,
+    "character_accuracy": 0.0,
+    "digit_error_examples": [
+     {
+      "gold": "Tab - GLIMEPIRIDE - 2 mg - 1 tab - 1-0-0 - after food",
+      "hyp": "Ae LER ge INS ipa an eo Lee enna ae Car ny & OS aOR ea yee . ee ee Ae he PR ee eyig ra EOE ede oe Gees nny 2 SEPT SEALE ere Eucla ash f) \u00ae ENING jae ewer Le cea MLN ee anh ARE ae ae aS ait REM Ca Sie eye Sari hey Co Nr LRT AE eiteaay ee ATO: te fried ena ne Sere Se Aout nel OL Soatteee tae eas ce ett oat fess Son Rarer seacre SPE hu al Danes ES sau fe il Semeal agers eee aa eer AS cbeh esha Sten! NN imec Freer eu eno sso ET"
+     },
+     {
+      "gold": "Start - Tab - ZENTORA - 1 tab - OD - before food - x 1 month",
+      "hyp": "Sige. Soe aaa Bee Pesan ates PAU Mian SO See ee ve Et he Wea a er sta patie PL ane Tah. a ee) oat eees 2 Ges Picts. feet: ae cure Ra ee \u2018a td terehe ~ MT Sal a cs more tee whe eat? hayes IAIN Beeps Oe. % Ms hime aan $3 gna artes #: Stes dO ENN at tee See MS eh ily a SNE ea Sa SEs ee Mee St eee elec oS AY anaes Roe NU Se Saar eed la vcore ee COnhees See Velie by Miata ACE Nesey SE ene OR yee ae Ret NTS Stal Sy Boe Perera (phates earner ese Ea Fe Corie page Us es rea tee Oi Sine: ts earn Steal ape erate ani thts erreurs Sra Senet operon past BS OS n, hed \u2018feud oy see Meise Up iras ata S(t h ticss ee ee ae eT e Te Fpedieene: the ra citres lee sat, eee . a Sere Seas sane 7 neh Po abeet Phas ea ee Mal TPE at anaes Hei eeay teak Bes ine Nts, eho EE aS en oe od CEN LE ee TRA PStORRs rome been POSES Nepean pesca Bate SESE oF se etnies tre rotates ae At tiny eX"
+     },
+     {
+      "gold": "Tab Rosuvia 5 mg 1 tab 1-0-0",
+      "hyp": "MRE ee eee en Ceci wit ses Ra as i si Spee. tong so ucts ier SCRE rem LMR ee ates Oe Site fe ty 3 are es Sous eet eager a Sets nine alle ENT ais tae pe a Bale ea oecars"
+     },
+     {
+      "gold": "Cont. - ROSUVIA - 5 mg - PO - 1-0-0",
+      "hyp": "Bata ERNEST SSO Seay ae sees BN IN te ai Sie ee tr faeace. RRS onsite eles ee Heb ane Wiest pear Tei S eae teseday \u201ctea Reh ic Fae seh econ) Sofa oe 2 ene eset UME i its SEAT esi BS aS tess se See eat M ey RE eka ace aK esta Nasa ae Rete Ne ecco eS eat en Gees Here. ae Sati ER Siena ae cuk PO yteteety as Nip ene Wa take ts SHV ae ee SN Sed 1 Sees init eUG pee te ig TN ee wicca corsa EN ORPRS anveeearise wi EN Ciel Saree hwy at Mth ice; wnt} RAYS aye ey Briaeee ie staat cia ee aN Nucor stice ieee teen agen pea a HERA ean Dee aap ee ye EPS as) pea HE Ree goaan Sn yekette ay f Setoey dhe bean Sheree ace MGR te Soo Hee BN hee Racvtx pane teal Mtndan Re ch bem 2 eae"
+     },
+     {
+      "gold": "STOP Tab Rosuvia 5 mg 1-0-0",
+      "hyp": "See See HED ANie STOP 4 aasan oem \\ Ue Caisse en ete ted Ps aM ie sy T, Sera a \u2018ab os Nal Ware Sess tt epee oe Rosuvia een ENTE Wereliat SOUL eee a ul ea ASST TO Use is aon Semin Pen ie CNP eae he iiass A \u00a7 tee aera aa ie WEST sl At. 100 etna ESO HANS WS Pavone MINHA tch Ole) aes OU tet"
+     },
+     {
+      "gold": "Start Telmira-H 40/12.5 mg 1-0-1 for 1 month",
+      "hyp": "Sei Stact Pientgar eet BO) a wnnseen ee Biel Telmira-H a ree Se nies Mire rior eee eengios) Me 4012.5 Te phatase Pa aA Ris me Ba mg CR PANE 4-4-4. 1-0-1 SP oss earned 0. Nest for eee We Dinstveissisecisscnh Sa | ai month SE weareeete Nars pS"
+     }
+    ],
+    "digit_sequence_exact": 0.18571428571428572,
+    "document_success_rate": 0.0,
+    "document_usable_rate": 0.0,
+    "documents": {
+     "degraded": 0,
+     "empty": 0,
+     "engine_failure": 0,
+     "good": 0,
+     "perfect": 0,
+     "severe": 49
+    },
+    "drug_name": {
+     "exact": 0.1111111111111111,
+     "miss": 0.8686868686868687,
+     "n": 99,
+     "near_1_edit": 0.020202020202020204
+    },
+    "gold_lines": 103,
+    "images": 49,
+    "line_exact_match": 0.0,
+    "lines_with_no_text": 0.0,
+    "severe_failure_rate": 1.0,
+    "spurious_tokens_per_image": 254.16326530612244,
+    "tokens_without_confidence": 0.0,
+    "wer": 11.072037914691943,
+    "worst_lines": [
+     {
+      "edits": 2232,
+      "gold": "Cont. - Tab - GLIMEPIRIDE - 2 mg - 1 tab - BD - after food - x 2 weeks",
+      "hyp": ": EASE SA Saar Sige aged eee oo ues es 2 PREM RUSS eek b= rel ee ote ee Tae wie So wre i \\esaaectuiag, Nee i ee 5 ORE eee a ea LAIN e ARIES hey Riven Sito re ioe meena eae ee SE. Lae on. SE as Reet Rea gern Speer a ee pas a peasant ane 9 =f Means Ponce tae ES eee Fenestra REE Sige gee Reg aint eye uaa RONG Ra iY Taare tt a8 Aber et eee ES anveay apap eae esbith fre oe | ay es oar Ieee meet eee ein on lr SAG a ete We Senet SSR ae Rett er SN ae Ag Hts i te eS ay ihe BPE ce Stealers ea Me ase al he rear Bier Eel Biggin. ME Renita NT hd east aiils ee Bose SUM tp ON eC hier int LOG RA ea, WTS MeeAa eas my ioas CeaE RO Veer Ba Ube Ep Skea? Ce Rain, Noe ey Regi ie Geen ae a ae ek $5 Sie URDU tale Sets St eioh ste Fa SIV Saha Aare Wa feet seen ELH SANE PRIS Say ey Sat eon > es ores OT aes py Preece Vp Sat eet Seine neg ate soe retuett ca es Nite Sop buitay ANTE epee 8 Siete ES AT MeN US a eS ASI ery miNree A Aisi Ray SiS they Hine eS Seaeiernwe Ne Se MN AN ea ce TNS On ae ee Sale aer oxa PreeU as ee fe} Cate SF ties ee MONEE eS ae oe Trae nbc fed ART SLA eee Cr UL eS ay) pan ah ebvaph SSE Sy SOME VNC a Rr Brie pT Tee ed pee Rak somthin ga Ni GTS Ry emaicess Natu OM OS ee eemnca aeab Silo gue aed Uni amarante SR agree eae Shy Meith iets a erica are AES > Re Cat es stare ast eae sa sont tint en SAY Sel eve eae ih AD iawere: ERS, SIRO aay eS aie Coates ae Seeger sls ane RSPEI Sipe We eR eRe eS HERE rats ce lea SR ih cphiieas Gaeta Gia eA ills Saas Stes ge hor ee NIOY ee Nea eens seep tems eee Baa ere er ae) ocean Sal R Sabb Se oth RCS TR are OMAN Ceti MES tl Eiooatien My mye artes RRS See ete oad aa etee SUNS oes atten races eR Ae ale nd St oc St Sa ocak ep PRU RoR en Si vie PS So RIA te thes: eee WSUS may Men Sensi Sue race SFO Sees ae re auh Ba a8 gate eR rears Pe aL che Rall) Sar hersa SSeS Span ate wee Sean SIN an Ed ae pO SH ie: ie Peipea tor one NATIT OS at AVL Yanni pln te SORUS all eats AAR mali near nea ace ae Hite tents iiielne POR sree wate et Riss SCRE HM UE ANS essa ls sta Shes Oe gia ASR ete res irate 5 Panu bilponlee Arias Ave ee Seen ied lines ee Ss set aee af: aan ythune an ea en eee Ete Tae age I Saran eanin IAcesa ie eas ea iN teernione Rete i tAa cnet Pence ii soo es Maat Since: ee ame lay pa A Sta ae i pea Be a) kb aS ise Sear any . |"
+     },
+     {
+      "edits": 1760,
+      "gold": "Start Tab Amlodin 2.5 mg 1 tab PO BD before food x 3 months",
+      "hyp": "BS PUT Rad Seer Sess a a arse asl is ise <i of SNS VASE PS ess tee Eien to UNA aad UR ee = Pe past Fas MON Bling pats Ee Leaps pas Se Rabat SNES ee nu aa Hoe eit Serene IN Sis pete 4 eee ee Vea ep ET eet in OE Parrot os A asad BR NIM ican 4 ae See lems tal Mach wes: hota ice Ne ea MS Soot et Pages aa al at eee Ste ee toe son Stacy UM eh TSM PNP esis > ten SRSA CNG Cie Se Decpgest SOUS Laker See a 1G ORE emt ia ANT tree SU teste Pais Wibace meee AIOE Eran th aN Sheen a RD 16 Paced ORs Hay oy ay a Re bes ott whet ates be pee nan eh einer Aa ass TAS er ae \u2018Vester 5 ee Reesor |i Gt HEN Sa) Cape RGus Deus Paper ei ees Rh NC Ur Senin eau Gee rite Merete Vine ean en Susie Jy Mth Seng neces een eet SIS aoa I a aay on yrs lites ec decease Sones Vn Eee pa, ee icodt Ces Some TENS peers cr |Site iN ONG Bee Es Pe see Duras MeRY ees oN seats sigh: Ne RR peel = Fe BEDAIG Se oa Pp apes manta ESS Ge tae Sv 2 vata Se aha at He eaieet awa Set cal dees Ree Sa SPUL Sel Sisvalea abuae fomiaae fa Paap INR, Sat tt VaR Visa ae ice sl Rg chy MeN Roe din eee Ra paamet aN dat tat tases eae nce AS ae aero vy Dyess rt esky iphnceat Rea Uechipe aya RR cece Be ata aeneets Bear tee peal eee Una hain ces tae rival Cue Pek SiS Siniee, cw ee eet ata barca pe th MED b, henctige au AY Spier oes uses ae aes.) h alto ea seat shy Ee Sa dietsa es Ee sia) ep son eenels HS \u00a9 pee Ves SSE GaSe eat eens Reis i eae Suen ERS Mais AOR PRD uel seace Net PE af percents LE ea arene i ae Sit IS aici ct Pinks ati ora Bae Salaries RS Pate TE fe SURI Meee Sh) Bata Beale Moe Meek erg Pp EA UN eave ieee ie tary slice: \u2018tier PG ted an er lieusantees NS epee iva ihaseiiaa oe Fee al aye Soa NEST lleoy as Deak terres Woes res Nahe rere aE ea ASRS ae ie Nit ea SOR) Betas ae ets SEEN, : PIS a scr Pie eae ERE a He Me eet =S ay ge Seah sie OE ="
+     },
+     {
+      "edits": 1499,
+      "gold": "Tab - ROSUVASTATIN - 10 mg - 1 tab - 1-0-1 - after food - x 60 days",
+      "hyp": "Risrticees Sasa See Wances a ae amebrices Seaavetec 3 Nib: uO Bes : Z Keo Sard EN DEES sh os : ace mae : Sioa eit pitiah oe ne So oo : he Lak beet eta a ee ae Row gear = Aber pase ok C EA pean Lanta ie AbecRi elite Wb ores be | rena eee en Ss 2 hs oo Se Reese Rifogtitnis hese 2 oe ts oe se Rs Ra ae eee Nete ian ee ies esr ee PORES BR = ear | Res iS (ee hee ee we igi os se aylinieaile De Noe = Ne Sitesi: Rita aya iis Rk Bs SF ah asi iY taster hens eter pUaacaccay Deeg ie aap SEL SS ea ONE Sa Pista Sate fie one tect tN edna Soa SIDA RAN ite Be i pune Gest mre: Min Cath ain A Sarre aye fear icsuocsinns peat eee t Oe: Oe a rears Ken Satie SS | tae | PU ae hee Brine aed arent nnieta eben (Ms Sets! prea ASN. SR aeaatite eee ap ie wee ss wes Seat rene Mreyelsc ta enea! De EES realy 3 ise Leen Reece Bat: arrears ech fi AMINE REG ee Bee Ops Sati ae eee. TOC Siew as eee Eieupeiies.. OM Sneer atic ema Ui aR ee eis Bite en icy besten te Reeve i is gieeeaes etc re Saeae ea ecto ye ied f Puy Net tet } ad an Chen its te eet aares a nee uesteeeh yiiraiieces i si Beatie ae abet Ppstntreoih cet peor De eee eae See comecae Sas iat oe Re ty Cee nai ypieen Oe Ne reise PAincrvonrs pea ey i Lr epee CEN Ga gare ania haee SR oe SSNS Burhans. eke cei o See ee SNe te ae AAU ake iat cateat ete ae WNERS Ra tt pad estes Ne Re Sie . acy peat VAN ie ie . Boe = Ue ae nage RE OAT api du \u00a2 ate Sain es shang ea Se wade hy star ne Se, EEE path a : tee yest BUR boo rae 4 nee) NTA Neier Risa PEN Be CEN en aye he tiie dase RN Se eee i sre tat hn ait TH Soeh"
+     },
+     {
+      "edits": 1292,
+      "gold": "Tab - ATORVASTATIN - 20 mg - 2 tab - OD - before food - x 4 weeks",
+      "hyp": "soe ecu NENA > of 8 MiP i Lyre hi ay ae Wey ait tee: Eon oo nee teat th if ana a2) seu ue igor Sais ee ped EW a Seite oyna Sess ie ve NGS eat Nica t aay 8 AN Nees ae 5 DMS shal PRS Gre pa ae Ieceere eae bariit tap Ei he IPS te Deut Lila ie Neen crathei WP eantiAl OA Pie eA Ae er Sas a erena eat tha tige m ieeaste =: eee ee ONG oe ples Pasir Ser Ss Aiea, ee el a een APR ea Rib pea oh Gnu 5 kta ee Valles anette eo yg. sae ne pate Rise) tesa Panes erie 8 a ae ean Us rece se) Siar vies Si Miata ip ge ate Bete Spiga ae ten Alga ces teuniaoes tic = one ten Sate ary ees a ant eR te We bite EO earatianiieeets Neeru fei as Tecate BEN tee Bo ae eata aie eerie ise a Roe ene es ioe eA isan eke ae leat 1 Oui Pasar Creede teres = Rien hipse hai hetene Pssral's. [esis Se Nie altar 2 3 one Us ieee Beier Sretim direhisse 42 teas EY Bra BS Pah eS aerate ee tere aR eet Peon ce SH, teas ie anna ee ee why Maeeaeonee SHS Sra ater eae Msleite Rea Sore \u201cPONS Mier ears Seay aces Re tee See so : M vay enue ae oe net Sea eer Aaa ene: Fecaaist Se ae eee ee : a | Pre eaten Biss LOOT awe se Ne WEA pias ies eae ie oD Np nen renae ote ae raat SPR eet Ter aunt EUR pis RA ee o sed a a SACS Me Ge S eaineay EO ions Saye SHER R DEE (iit ot PONY eli Rac SNe et on RistegecsorN \u2018i ee aa Tee Mr SicmeescaKt pe ORISA tay ts set sane ~ eee ast een eye iriar"
+     },
+     {
+      "edits": 1100,
+      "gold": "Cont. - Tab - METFORMIN - 500 mg - PO - TDS - empty stomach - x 60 days",
+      "hyp": "=siatihry Awe Gal Hose Pe ee ib ECE Pia Verse ature ah Bri ae ee ia ie ald See epee Foran Ct tee elegans ch plot Mets Kaen no moti eee. ee Saree toa rh veri eR i f F ai. ee = pied isi ree ae Sel sh oaliteil ae KEE fs ee Sn OO str eli ECHR TES ice sokee yn an hi ate MS aes eee a er ayn suds Rae LN a PRS ese SeoaMis es fesiree NAN epee aise Eigse Hie aie oats ESS Nise aatpieip Meee at Nes oe ise PEASE Wr reece! roan RENE aia ecm Geen eeme 3 See Z Tein sae Rete EN Nes nlite Sos BTA AUS attae re Pie Fis Peceih Noes rile Rina seh OE ea Ge eas eRaun een =the isk Ui mea Nece SS aii eat Silt eh area ipleer was a ae) MpyAG gy ~ Shite ever fi Se e ieee iri Sen ae ieee fe FDS Burt Ee a aoe: fe ae amity ity Naor ia ERE Wee Seen pan tere acres eet Nae ebay SA ~ UL ETS ea metry nike Mayle Sate J Sas Meat oi RUS Racca a SR SN ea Sea ee Siar testy Saas) ten Shit eesee eta iia Z ape Sonera) SEH eee Seek. stb Deni a eee aay beeatenba ete ae pt a me sen et Ween Ce Ree Sea dase n-xGOdays arth pal aes CEU Seve tke a a Evuanye ie rahe atk rn: ep RR St Meher ua Mine ait ee ee aatinniasen Ue un ee eres ee ah eae as Eire ete 3 CO aa sales ih eee katy sen Aa"
+     },
+     {
+      "edits": 878,
+      "gold": "Start - Tab - LOSARTAN - 50 mg - 0-0-1 - x 90 days",
+      "hyp": "Anes anleaataen ieee ohare BEAN Perens Sinelbn ar LN Caio sl RET iN Cas Ar in Raves oh Sige ean Ean Bit nbri AU Seth to) ae Se eee a alin Boe AT ic ee eae ramet Rea es ee aac SNe Tage a emer USUI ee REE i RON dg) Ree ieee parla ies os Han SOR OTRAS See De aL cia As a es ERs RON t AME e a RES oar LU RRO Ea catuee aa OED aed, ESS ates ae a AAS Needing ner hy Bee ax Se oct GH 2:3, Se Daa Sor Re UM nce Oey mpage BEE eta Uae eT eco ay NE gaie hie NPA aL nase NTA TS os aN Ue a SRN Th we Ma ON Seay SY Bae eT nuh Ne See iaere Aon A Pena ea ORA es papa eats 3 Ne eas pe Cea anes Snes aa Se itest tre ee eae RCN hc ERIE Oat ee ha lah : Ba Nos Defoe We ane sd aR Ice =i gy ocd a. Sora sone NEY BEES hipaa Catal i Ie Atal) SM oe = \u201c9 Reon Say omg meN EE ie ad \\ pbnias ea Uh ce Pah renee en GNU baprren 8G cae spear SE Ue ates FS Sha ris Amini Shiawase aa Re ae Hy we pee oh aOR Ge re ar tomers \u00e9s mie MS, eR ee Sees A"
+     }
+    ]
+   }
+  }
+ },
+ "speed": {
+  "first_image_seconds": 0.223,
+  "images": 196,
+  "mean_seconds": 1.123,
+  "mean_seconds_by_profile": {
+   "P0": 0.246,
+   "P1": 0.379,
+   "P2": 0.487,
+   "P3": 3.36
+  },
+  "median_seconds": 0.386,
+  "p95_seconds": 4.471,
+  "total_seconds": 219.16
+ },
+ "timings": [
+  {
+   "id": "IMG-S-P001-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.2231702170000034
+  },
+  {
+   "id": "IMG-S-P001-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.30857313500000316
+  },
+  {
+   "id": "IMG-S-P001-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.3607122630000106
+  },
+  {
+   "id": "IMG-S-P001-1-RX-P3",
+   "profile": "P3",
+   "seconds": 2.2602920009999963
+  },
+  {
+   "id": "IMG-S-P002-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.2393693150000047
+  },
+  {
+   "id": "IMG-S-P002-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.3711386920000024
+  },
+  {
+   "id": "IMG-S-P002-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.4816891150000089
+  },
+  {
+   "id": "IMG-S-P002-1-RX-P3",
+   "profile": "P3",
+   "seconds": 4.144670606999981
+  },
+  {
+   "id": "IMG-S-P002-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.2388659179999877
+  },
+  {
+   "id": "IMG-S-P002-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.364241480000004
+  },
+  {
+   "id": "IMG-S-P002-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.48950481899998977
+  },
+  {
+   "id": "IMG-S-P002-3-RX-P3",
+   "profile": "P3",
+   "seconds": 3.898813904000008
+  },
+  {
+   "id": "IMG-S-P002-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1663444600000048
+  },
+  {
+   "id": "IMG-S-P002-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.23305822699998657
+  },
+  {
+   "id": "IMG-S-P002-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.28408646400001203
+  },
+  {
+   "id": "IMG-S-P002-4-RX-P3",
+   "profile": "P3",
+   "seconds": 1.2725533679999899
+  },
+  {
+   "id": "IMG-S-P003-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.21399590600000806
+  },
+  {
+   "id": "IMG-S-P003-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.31840144500000633
+  },
+  {
+   "id": "IMG-S-P003-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.3863353509999854
+  },
+  {
+   "id": "IMG-S-P003-1-RX-P3",
+   "profile": "P3",
+   "seconds": 1.9030575959999965
+  },
+  {
+   "id": "IMG-S-P003-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.3589962249999985
+  },
+  {
+   "id": "IMG-S-P003-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.6028220480000073
+  },
+  {
+   "id": "IMG-S-P003-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.7397507129999781
+  },
+  {
+   "id": "IMG-S-P003-2-RX-P3",
+   "profile": "P3",
+   "seconds": 7.621441463999986
+  },
+  {
+   "id": "IMG-S-P003-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.34189355300000557
+  },
+  {
+   "id": "IMG-S-P003-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.5519753959999889
+  },
+  {
+   "id": "IMG-S-P003-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6903863599999909
+  },
+  {
+   "id": "IMG-S-P003-3-RX-P3",
+   "profile": "P3",
+   "seconds": 3.818972573999986
+  },
+  {
+   "id": "IMG-S-P003-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.3203630460000113
+  },
+  {
+   "id": "IMG-S-P003-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.5143566060000069
+  },
+  {
+   "id": "IMG-S-P003-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6329036529999996
+  },
+  {
+   "id": "IMG-S-P003-4-RX-P3",
+   "profile": "P3",
+   "seconds": 4.5593500319999976
+  },
+  {
+   "id": "IMG-S-P004-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.2473968399999933
+  },
+  {
+   "id": "IMG-S-P004-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.37971761900001866
+  },
+  {
+   "id": "IMG-S-P004-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.4619000460000109
+  },
+  {
+   "id": "IMG-S-P004-1-RX-P3",
+   "profile": "P3",
+   "seconds": 3.2101433290000045
+  },
+  {
+   "id": "IMG-S-P004-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.27823694700001056
+  },
+  {
+   "id": "IMG-S-P004-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.44184859400002097
+  },
+  {
+   "id": "IMG-S-P004-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6247188180000194
+  },
+  {
+   "id": "IMG-S-P004-3-RX-P3",
+   "profile": "P3",
+   "seconds": 5.178055686000022
+  },
+  {
+   "id": "IMG-S-P005-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.3531376200000125
+  },
+  {
+   "id": "IMG-S-P005-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.5572379090000084
+  },
+  {
+   "id": "IMG-S-P005-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6954712470000004
+  },
+  {
+   "id": "IMG-S-P005-3-RX-P3",
+   "profile": "P3",
+   "seconds": 3.981919376999997
+  },
+  {
+   "id": "IMG-S-P006-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1851564129999872
+  },
+  {
+   "id": "IMG-S-P006-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.27157389199999216
+  },
+  {
+   "id": "IMG-S-P006-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.32502082299998847
+  },
+  {
+   "id": "IMG-S-P006-3-RX-P3",
+   "profile": "P3",
+   "seconds": 2.012543251000011
+  },
+  {
+   "id": "IMG-S-P007-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.24737892999999644
+  },
+  {
+   "id": "IMG-S-P007-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.37763604600002054
+  },
+  {
+   "id": "IMG-S-P007-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.4690041839999992
+  },
+  {
+   "id": "IMG-S-P007-3-RX-P3",
+   "profile": "P3",
+   "seconds": 2.5301319379999825
+  },
+  {
+   "id": "IMG-S-P008-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.3109286220000058
+  },
+  {
+   "id": "IMG-S-P008-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.5172201419999851
+  },
+  {
+   "id": "IMG-S-P008-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.7360603009999807
+  },
+  {
+   "id": "IMG-S-P008-2-RX-P3",
+   "profile": "P3",
+   "seconds": 8.679894614000006
+  },
+  {
+   "id": "IMG-S-P009-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.20181492800000456
+  },
+  {
+   "id": "IMG-S-P009-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.2989692200000036
+  },
+  {
+   "id": "IMG-S-P009-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.3799213430000066
+  },
+  {
+   "id": "IMG-S-P009-1-RX-P3",
+   "profile": "P3",
+   "seconds": 1.9038933909999969
+  },
+  {
+   "id": "IMG-S-P009-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.21024577299999692
+  },
+  {
+   "id": "IMG-S-P009-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.32580474200000253
+  },
+  {
+   "id": "IMG-S-P009-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.4289142479999839
+  },
+  {
+   "id": "IMG-S-P009-2-RX-P3",
+   "profile": "P3",
+   "seconds": 3.8391932629999985
+  },
+  {
+   "id": "IMG-S-P009-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.2442962659999921
+  },
+  {
+   "id": "IMG-S-P009-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.3739114759999893
+  },
+  {
+   "id": "IMG-S-P009-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.45942306200001326
+  },
+  {
+   "id": "IMG-S-P009-3-RX-P3",
+   "profile": "P3",
+   "seconds": 3.2719387870000105
+  },
+  {
+   "id": "IMG-S-P009-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.18513770100000215
+  },
+  {
+   "id": "IMG-S-P009-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.26625312499999154
+  },
+  {
+   "id": "IMG-S-P009-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.33515379299998926
+  },
+  {
+   "id": "IMG-S-P009-4-RX-P3",
+   "profile": "P3",
+   "seconds": 2.105031356000012
+  },
+  {
+   "id": "IMG-S-P010-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1834658169999841
+  },
+  {
+   "id": "IMG-S-P010-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.26700204200000144
+  },
+  {
+   "id": "IMG-S-P010-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.33830944800001816
+  },
+  {
+   "id": "IMG-S-P010-2-RX-P3",
+   "profile": "P3",
+   "seconds": 1.943740938000019
+  },
+  {
+   "id": "IMG-S-P010-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.18763710900000774
+  },
+  {
+   "id": "IMG-S-P010-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.2690473030000078
+  },
+  {
+   "id": "IMG-S-P010-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.3324260020000054
+  },
+  {
+   "id": "IMG-S-P010-3-RX-P3",
+   "profile": "P3",
+   "seconds": 2.395486664999993
+  },
+  {
+   "id": "IMG-S-P012-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.38671240200000057
+  },
+  {
+   "id": "IMG-S-P012-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.6363984959999982
+  },
+  {
+   "id": "IMG-S-P012-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.8985333429999969
+  },
+  {
+   "id": "IMG-S-P012-1-RX-P3",
+   "profile": "P3",
+   "seconds": 7.487193735999995
+  },
+  {
+   "id": "IMG-S-P012-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.3039365449999991
+  },
+  {
+   "id": "IMG-S-P012-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.47780128400000876
+  },
+  {
+   "id": "IMG-S-P012-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.5968269030000215
+  },
+  {
+   "id": "IMG-S-P012-2-RX-P3",
+   "profile": "P3",
+   "seconds": 2.7751628110000013
+  },
+  {
+   "id": "IMG-S-P012-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.203824424000004
+  },
+  {
+   "id": "IMG-S-P012-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.3065423030000147
+  },
+  {
+   "id": "IMG-S-P012-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.3783020630000067
+  },
+  {
+   "id": "IMG-S-P012-3-RX-P3",
+   "profile": "P3",
+   "seconds": 2.693687952999994
+  },
+  {
+   "id": "IMG-S-P012-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.18737552299998583
+  },
+  {
+   "id": "IMG-S-P012-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.27034486799999513
+  },
+  {
+   "id": "IMG-S-P012-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.3376706150000075
+  },
+  {
+   "id": "IMG-S-P012-4-RX-P3",
+   "profile": "P3",
+   "seconds": 1.7875203140000053
+  },
+  {
+   "id": "IMG-S-P013-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.21438041299998645
+  },
+  {
+   "id": "IMG-S-P013-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.3157713150000063
+  },
+  {
+   "id": "IMG-S-P013-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.38613691399999084
+  },
+  {
+   "id": "IMG-S-P013-2-RX-P3",
+   "profile": "P3",
+   "seconds": 1.784922795
+  },
+  {
+   "id": "IMG-S-P013-5-RX-P0",
+   "profile": "P0",
+   "seconds": 0.23066843300000528
+  },
+  {
+   "id": "IMG-S-P013-5-RX-P1",
+   "profile": "P1",
+   "seconds": 0.365447654999997
+  },
+  {
+   "id": "IMG-S-P013-5-RX-P2",
+   "profile": "P2",
+   "seconds": 0.48828810099999487
+  },
+  {
+   "id": "IMG-S-P013-5-RX-P3",
+   "profile": "P3",
+   "seconds": 3.1639055809999945
+  },
+  {
+   "id": "IMG-S-P014-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.28513402799998744
+  },
+  {
+   "id": "IMG-S-P014-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.46406081099999597
+  },
+  {
+   "id": "IMG-S-P014-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.643860477000004
+  },
+  {
+   "id": "IMG-S-P014-1-RX-P3",
+   "profile": "P3",
+   "seconds": 4.471337743000021
+  },
+  {
+   "id": "IMG-S-P014-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.23606801500000074
+  },
+  {
+   "id": "IMG-S-P014-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.3769270729999903
+  },
+  {
+   "id": "IMG-S-P014-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.48245633199999816
+  },
+  {
+   "id": "IMG-S-P014-2-RX-P3",
+   "profile": "P3",
+   "seconds": 3.8963566280000066
+  },
+  {
+   "id": "IMG-S-P015-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.2813280180000106
+  },
+  {
+   "id": "IMG-S-P015-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.4575002500000096
+  },
+  {
+   "id": "IMG-S-P015-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.5765029039999945
+  },
+  {
+   "id": "IMG-S-P015-1-RX-P3",
+   "profile": "P3",
+   "seconds": 2.9660197859999755
+  },
+  {
+   "id": "IMG-S-P016-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.18880337999999597
+  },
+  {
+   "id": "IMG-S-P016-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.2673957120000239
+  },
+  {
+   "id": "IMG-S-P016-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.3388720439999986
+  },
+  {
+   "id": "IMG-S-P016-1-RX-P3",
+   "profile": "P3",
+   "seconds": 1.9044714080000062
+  },
+  {
+   "id": "IMG-S-P017-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.283070543000008
+  },
+  {
+   "id": "IMG-S-P017-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.46560769100000243
+  },
+  {
+   "id": "IMG-S-P017-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6750041920000172
+  },
+  {
+   "id": "IMG-S-P017-1-RX-P3",
+   "profile": "P3",
+   "seconds": 6.774781725999958
+  },
+  {
+   "id": "IMG-S-P017-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.23032444099999339
+  },
+  {
+   "id": "IMG-S-P017-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.35286764500000345
+  },
+  {
+   "id": "IMG-S-P017-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.44891693200003147
+  },
+  {
+   "id": "IMG-S-P017-2-RX-P3",
+   "profile": "P3",
+   "seconds": 2.4899559770000224
+  },
+  {
+   "id": "IMG-S-P018-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.28648718099998405
+  },
+  {
+   "id": "IMG-S-P018-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.4438573559999668
+  },
+  {
+   "id": "IMG-S-P018-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.5486969529999897
+  },
+  {
+   "id": "IMG-S-P018-1-RX-P3",
+   "profile": "P3",
+   "seconds": 3.9704057289999923
+  },
+  {
+   "id": "IMG-S-P019-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.16132677500002046
+  },
+  {
+   "id": "IMG-S-P019-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.22457424199996012
+  },
+  {
+   "id": "IMG-S-P019-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.2679579470000135
+  },
+  {
+   "id": "IMG-S-P019-1-RX-P3",
+   "profile": "P3",
+   "seconds": 1.5525544749999654
+  },
+  {
+   "id": "IMG-S-P019-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.20701497499999277
+  },
+  {
+   "id": "IMG-S-P019-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.2975525069999776
+  },
+  {
+   "id": "IMG-S-P019-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.3555140720000054
+  },
+  {
+   "id": "IMG-S-P019-4-RX-P3",
+   "profile": "P3",
+   "seconds": 1.5996064130000036
+  },
+  {
+   "id": "IMG-S-P020-5-RX-P0",
+   "profile": "P0",
+   "seconds": 0.3233967399999642
+  },
+  {
+   "id": "IMG-S-P020-5-RX-P1",
+   "profile": "P1",
+   "seconds": 0.5176411630000075
+  },
+  {
+   "id": "IMG-S-P020-5-RX-P2",
+   "profile": "P2",
+   "seconds": 0.731448284999999
+  },
+  {
+   "id": "IMG-S-P020-5-RX-P3",
+   "profile": "P3",
+   "seconds": 5.2658920869999974
+  },
+  {
+   "id": "IMG-S-P021-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1825958230000424
+  },
+  {
+   "id": "IMG-S-P021-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.26814391300001716
+  },
+  {
+   "id": "IMG-S-P021-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.33404700199997706
+  },
+  {
+   "id": "IMG-S-P021-1-RX-P3",
+   "profile": "P3",
+   "seconds": 1.697527401000002
+  },
+  {
+   "id": "IMG-S-P021-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.21372037100002217
+  },
+  {
+   "id": "IMG-S-P021-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.32703438400000095
+  },
+  {
+   "id": "IMG-S-P021-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.46026262300000553
+  },
+  {
+   "id": "IMG-S-P021-2-RX-P3",
+   "profile": "P3",
+   "seconds": 3.300560978999954
+  },
+  {
+   "id": "IMG-S-P022-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.20404504599997608
+  },
+  {
+   "id": "IMG-S-P022-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.29245232099998475
+  },
+  {
+   "id": "IMG-S-P022-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.35190823499999624
+  },
+  {
+   "id": "IMG-S-P022-1-RX-P3",
+   "profile": "P3",
+   "seconds": 1.8765825710000286
+  },
+  {
+   "id": "IMG-S-P024-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.30071522999998024
+  },
+  {
+   "id": "IMG-S-P024-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.4654325360000371
+  },
+  {
+   "id": "IMG-S-P024-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.5940422449999687
+  },
+  {
+   "id": "IMG-S-P024-2-RX-P3",
+   "profile": "P3",
+   "seconds": 2.924780396000017
+  },
+  {
+   "id": "IMG-S-P026-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1950011130000462
+  },
+  {
+   "id": "IMG-S-P026-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.29464838800004145
+  },
+  {
+   "id": "IMG-S-P026-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.3850320000000238
+  },
+  {
+   "id": "IMG-S-P026-1-RX-P3",
+   "profile": "P3",
+   "seconds": 2.664510366999991
+  },
+  {
+   "id": "IMG-S-P026-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.16152597500001775
+  },
+  {
+   "id": "IMG-S-P026-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.22678972199997816
+  },
+  {
+   "id": "IMG-S-P026-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.2710144389999982
+  },
+  {
+   "id": "IMG-S-P026-3-RX-P3",
+   "profile": "P3",
+   "seconds": 1.1407182119999675
+  },
+  {
+   "id": "IMG-S-P027-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.4476551289999975
+  },
+  {
+   "id": "IMG-S-P027-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.7019282100000055
+  },
+  {
+   "id": "IMG-S-P027-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.9651836459999572
+  },
+  {
+   "id": "IMG-S-P027-1-RX-P3",
+   "profile": "P3",
+   "seconds": 9.78772520199999
+  },
+  {
+   "id": "IMG-S-P028-1-RX-P0",
+   "profile": "P0",
+   "seconds": 0.2764000720000013
+  },
+  {
+   "id": "IMG-S-P028-1-RX-P1",
+   "profile": "P1",
+   "seconds": 0.44157177400001046
+  },
+  {
+   "id": "IMG-S-P028-1-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6102642600000081
+  },
+  {
+   "id": "IMG-S-P028-1-RX-P3",
+   "profile": "P3",
+   "seconds": 4.5688189960000045
+  },
+  {
+   "id": "IMG-S-P028-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.23644126699997514
+  },
+  {
+   "id": "IMG-S-P028-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.35706613500002504
+  },
+  {
+   "id": "IMG-S-P028-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.4323174489999815
+  },
+  {
+   "id": "IMG-S-P028-2-RX-P3",
+   "profile": "P3",
+   "seconds": 2.7401751169999784
+  },
+  {
+   "id": "IMG-S-P028-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.1815306330000226
+  },
+  {
+   "id": "IMG-S-P028-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.26544934099996453
+  },
+  {
+   "id": "IMG-S-P028-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.32510707100004765
+  },
+  {
+   "id": "IMG-S-P028-4-RX-P3",
+   "profile": "P3",
+   "seconds": 1.5431283780000058
+  },
+  {
+   "id": "IMG-S-P029-3-RX-P0",
+   "profile": "P0",
+   "seconds": 0.3113318200000208
+  },
+  {
+   "id": "IMG-S-P029-3-RX-P1",
+   "profile": "P1",
+   "seconds": 0.4870620570000028
+  },
+  {
+   "id": "IMG-S-P029-3-RX-P2",
+   "profile": "P2",
+   "seconds": 0.6002292790000183
+  },
+  {
+   "id": "IMG-S-P029-3-RX-P3",
+   "profile": "P3",
+   "seconds": 3.519897945000025
+  },
+  {
+   "id": "IMG-S-P030-2-RX-P0",
+   "profile": "P0",
+   "seconds": 0.2551542859999927
+  },
+  {
+   "id": "IMG-S-P030-2-RX-P1",
+   "profile": "P1",
+   "seconds": 0.38163934099998187
+  },
+  {
+   "id": "IMG-S-P030-2-RX-P2",
+   "profile": "P2",
+   "seconds": 0.46192612400000144
+  },
+  {
+   "id": "IMG-S-P030-2-RX-P3",
+   "profile": "P3",
+   "seconds": 2.2325497100000007
+  },
+  {
+   "id": "IMG-S-P030-4-RX-P0",
+   "profile": "P0",
+   "seconds": 0.15814081999997143
+  },
+  {
+   "id": "IMG-S-P030-4-RX-P1",
+   "profile": "P1",
+   "seconds": 0.2192205150000177
+  },
+  {
+   "id": "IMG-S-P030-4-RX-P2",
+   "profile": "P2",
+   "seconds": 0.25864231999997855
+  },
+  {
+   "id": "IMG-S-P030-4-RX-P3",
+   "profile": "P3",
+   "seconds": 1.5433640550000405
+  }
+ ]
+}

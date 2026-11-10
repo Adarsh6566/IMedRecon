@@ -27,17 +27,18 @@ def tesseract_version() -> str:
 
 
 class TesseractReader:
-    def __init__(self, psm: int = 6, scale: float = 1.0, lang: str = "eng", timeout: float = 120.0, page: int = 1):
+    def __init__(self, psm: int = 3, scale: float = 1.0, lang: str = "eng", timeout: float = 120.0, page: int = 1, clean: bool = False, deskew: bool = False):
         self.psm, self.scale, self.lang, self.timeout, self.page = psm, scale, lang, timeout, page
+        self.clean, self.deskew = clean, deskew
         self.name = "tesseract"
-        self.config = "psm%d-scale%g" % (psm, scale)
+        self.config = "psm%d-scale%g%s%s" % (psm, scale, "-clean" if clean else "", "-deskew" if deskew else "")
         self._version = None
 
     def read(self, path: str, source_id: str):
         exe = tesseract_exe()
         if not exe:
             raise AdapterError("tesseract is not installed")
-        prepared = prepare(path, self.scale)
+        prepared = prepare(path, self.scale, self.clean, self.deskew)
         try:
             try:
                 run = subprocess.run([exe, prepared.path, "stdout", "-l", self.lang, "--psm", str(self.psm), "--dpi", "300", "tsv"], capture_output=True, timeout=self.timeout, env=dict(os.environ, OMP_THREAD_LIMIT="1"))
@@ -63,6 +64,7 @@ class TesseractReader:
                 ln["conf"] = sum(cs) / len(cs) if cs else None
             if self._version is None:
                 self._version = tesseract_version()
-            return source_from_lines(self.name, "%s [%s]" % (self._version, self.config), path, source_id, lines, self.page)
+            notes = [("deskewed by %.2f degrees" % prepared.angle)] if prepared.angle else []
+            return source_from_lines(self.name, "%s [%s]" % (self._version, self.config), path, source_id, lines, self.page, notes)
         finally:
             prepared.close()
