@@ -328,6 +328,11 @@ def phase_ocr(c):
         first = False
     s, _, body = c.upload(url, {"encounter": encounter_id(case_id, "O1")}, "blank.png", tiny_png(), page=page)
     check("upload of a page with no text accepted", s == 302, (s, body[:200]))
+    with zipfile.ZipFile(os.path.join(ROOT, "imrbench", "corpus", "imr-mm-bench-1.0.0.images.zip")) as z:
+        noisy = next(n for n in z.namelist() if n.endswith("-P3.jpg") or n.endswith("-P3.png"))
+        noisy_bytes = z.read(noisy)
+    s, _, body = c.upload(url, {"encounter": encounter_id(case_id, "O1")}, "noisy-scan.jpg", noisy_bytes, page=page)
+    check("upload of a heavily noisy scan accepted", s == 302, (s, body[:200]))
     state = wait_idle()
     check("the OCR documents were processed", state.get("queued") == 0 and state.get("running") == 0, state)
     out = shell_py("web", "import json\nfrom clinixmr.processing.models import RecognitionArtifact\nfrom clinixmr.documents.models import Document\n"
@@ -337,7 +342,8 @@ def phase_ocr(c):
     m = re.search(r"^ART (.*)$", out, re.M)
     data = json.loads(m.group(1)) if m else {"art": {}, "st": {}}
     check("every synthetic scan was recognised in the worker container", all(data["st"].get(names[cid], [""])[0] == "recognised" for cid in wanted), data["st"])
-    check("a page with no text is an explicit 'no text found', not a failure and not invented text", data["st"].get("blank.png") == ["recognised", "no_text_found"] and not data["art"].get("blank.png", {"units": [1]})["units"], data["st"].get("blank.png"))
+    check("a heavily noisy scan that cannot be read is an explicit failure (recognition_failed), never an empty or invented result", data["st"].get("noisy-scan.jpg", ["", ""])[0] == "failed" and "noisy-scan.jpg" not in data["art"], data["st"].get("noisy-scan.jpg"))
+    check("a blank page is an explicit 'no text found', not a failure and not invented text", data["st"].get("blank.png") == ["recognised", "no_text_found"] and not data["art"].get("blank.png", {"units": [1]})["units"], data["st"].get("blank.png"))
     scored = {}
     for cid in wanted:
         art = data["art"].get(names[cid])
@@ -347,9 +353,11 @@ def phase_ocr(c):
         rs = load_recognized(art)
         scored[cid] = st.score_case(cases[cid], rs, False)
         eng = art["engine"]
+        via_pdf = cases[cid]["kind"] == "pdf"
+        by_tesseract = ("read by tesseract" in " ".join(art["notes"])) if via_pdf else eng == "tesseract"       # a scanned PDF is opened by the PDF reader, which hands each blank page to the image reader
         check("%s: read by Tesseract with confidences in [0, 1] and boxes on the page" % cid,
-              eng == "tesseract" and all(t["conf"] is None or 0.0 <= t["conf"] <= 1.0 for u in art["units"] for t in u["tokens"]) and all(t["loc"]["kind"] == "box" for u in art["units"] for t in u["tokens"]),
-              (eng, art["engine_version"]))
+              by_tesseract and all(t["conf"] is None or 0.0 <= t["conf"] <= 1.0 for u in art["units"] for t in u["tokens"]) and all(t["loc"]["kind"] == "box" for u in art["units"] for t in u["tokens"]),
+              (eng, art["engine_version"], art["notes"][:2]))
         located = 0
         total = 0
         for pno, pg in enumerate(cases[cid]["pages"], 1):
@@ -365,7 +373,13 @@ def phase_ocr(c):
                     ix = max(0, min(x1, gx + gw) - max(x0, gx)) * max(0, min(y1, gy + gh) - max(y0, gy))
                     union = (x1 - x0) * (y1 - y0) + gw * gh - ix
                     located += 1 if union and ix / union >= 0.5 else 0
-        check("%s: recognised words sit on the gold lines (%d of %d lines located, IoU >= 0.5), page numbers and coordinates are those of the original page" % (cid, located, total), located >= 0.8 * total, (located, total))
+        skewed = bool(cases[cid]["params"].get("rotate"))
+        if skewed:      # the gold boxes of a skewed page are the (overlapping) bounding boxes of tilted lines: IoU is meaningless there; check that the words' centres fall on the gold lines
+            words = [t.locator.bbox for u in rs.units for t in u.tokens if t.locator]
+            on = sum(1 for b in words if any(g["bbox"][0] <= b[0] + b[2] / 2.0 <= g["bbox"][0] + g["bbox"][2] and g["bbox"][1] <= b[1] + b[3] / 2.0 <= g["bbox"][1] + g["bbox"][3] for pg in cases[cid]["pages"] for g in pg["lines"]))
+            check("%s: %d of %d recognised words have their centre on a gold line of the ORIGINAL (skewed) page" % (cid, on, len(words)), words and on >= 0.9 * len(words), (on, len(words)))
+        else:
+            check("%s: recognised words sit on the gold lines (%d of %d lines located, IoU >= 0.5), page numbers and coordinates are those of the original page" % (cid, located, total), located >= 0.8 * total, (located, total))
     if "S01-clean-30px" in scored:
         sm = st.summarize([scored["S01-clean-30px"]])
         check("clean scan: every critical token (name, strength, quantity, frequency, duration) exact", sm["exact"] == 1.0, sm)

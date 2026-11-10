@@ -73,7 +73,11 @@ class GhostscriptPdfReader:
                     continue
                 png = os.path.join(tmp, "page%d.png" % page_no)
                 self._run(["-sDEVICE=png16m", "-r%d" % self.dpi, "-dFirstPage=%d" % page_no, "-dLastPage=%d" % page_no, "-sOutputFile=" + png, os.path.abspath(path)])
-                sub = self.image_reader.read(png, "%s:p%d" % (source_id, page_no))
+                try:
+                    sub = self.image_reader.read(png, "%s:p%d" % (source_id, page_no))
+                except AdapterError as exc:             # one unreadable page must not lose the pages that were read: it is recorded, and the document is reported as partly read
+                    notes.append("page %d could not be read: %s" % (page_no, str(exc)[:160]))
+                    continue
                 page_units[page_no] = "px@%ddpi" % self.dpi
                 notes.append("page %d: no text layer, rasterised at %d dpi and read by %s" % (page_no, self.dpi, sub.engine))
                 for u in sub.units:
@@ -82,6 +86,8 @@ class GhostscriptPdfReader:
                             t.locator.page = page_no
                     units.append(TextUnit("%s:p%d:l%d" % (source_id, page_no, len(units)), len(units), u.text, u.tokens, u.confidence, u.language,
                                           u.language_probability, {"exact": False, "engine": sub.engine}))
+            if not units and any("could not be read" in n for n in notes):
+                raise AdapterError("no page of %s could be read: %s" % (os.path.basename(path), "; ".join(n for n in notes if "could not be read" in n)[:240]))
             return RecognizedSource(source_id, "document", path, file_sha256(path), self.name, "ghostscript text layer; rasterise+OCR fallback", units, False, page_units, notes)
 
     @staticmethod

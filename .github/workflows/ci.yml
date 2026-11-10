@@ -120,12 +120,15 @@ jobs:
           cache: pip
           cache-dependency-path: requirements/web.txt
       - run: python -m pip install -r requirements/web.txt -r requirements/ci.txt
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ghostscript
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ghostscript tesseract-ocr tesseract-ocr-eng
       - name: Landlock must be available on this runner (otherwise the tests below would skip and prove nothing)
         run: python -c "from clinixmr.clinical import landlock; v = landlock.abi_version(); print('landlock abi', v); assert v >= 1"
       - name: Adversarial filesystem-boundary tests (plain unittest, real kernel)
         shell: bash
         run: python -m unittest clinixmr.tests.test_landlock -v 2>&1 | tee ll.log && ! grep -E "(Boundary|ControlRun|FunctionalityAndLimitsSurvive).*skipped" ll.log
+      - name: Tesseract adapter - stand-in program tests and the real engine (must not be skipped)
+        shell: bash
+        run: python manage.py test clinixmr.tests.test_tesseract_adapter -v 2 2>&1 | tee tess.log && ! grep -E "(Parsing|RealEngine|ScannedPdfPages).*skipped" tess.log
       - name: Worker path under the policy (real readers) and sandbox limits
         shell: bash
         run: python manage.py test clinixmr.tests.test_isolated_fs clinixmr.tests.test_sandbox -v 2 2>&1 | tee iso.log && ! grep -E "RealReadersUnderTheKernelPolicy.*skipped" iso.log

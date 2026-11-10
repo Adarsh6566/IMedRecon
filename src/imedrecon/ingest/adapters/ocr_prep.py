@@ -124,6 +124,25 @@ def estimate_skew(gray) -> float:
     return round(best, 2)
 
 
+def has_content(path: str) -> bool:
+    """Is there anything on the page besides paper? True if at least 0.2% of the pixels are clearly darker than the page background (the median grey level). Used to tell a blank page
+    (no text, legitimately) from a page the engine could not read (heavy noise, tiny text, a layout it does not handle)."""
+    Image = importlib.import_module("PIL.Image")
+    with Image.open(path) as img:
+        gray = img.convert("L")
+        gray.thumbnail((800, 800))
+    hist = gray.histogram()
+    total = sum(hist)
+    acc, median = 0, 255
+    for v, n in enumerate(hist):
+        acc += n
+        if acc >= total / 2:
+            median = v
+            break
+    dark = sum(hist[:max(0, median - 40)])
+    return dark >= 0.002 * total
+
+
 def prepare(path: str, scale: float = 1.0, clean: bool = False, deskew: bool = False) -> Prepared:
     Image, ImageFilter, ImageOps = _pil()
     with Image.open(path) as img:

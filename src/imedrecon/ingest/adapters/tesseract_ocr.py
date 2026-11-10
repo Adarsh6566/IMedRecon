@@ -8,7 +8,8 @@ What the adapter guarantees:
   * every word has a box in the pixel grid of the image it was given (pre-processing, if any, is undone by `ocr_prep.Prepared.to_original`) and its own confidence in [0, 1]
     (None only if the engine gave none);
   * an unreadable or oversized image, a crash, a time-out, a missing engine or missing language data is an `AdapterError` (an explicit failure), never an empty result;
-  * a page on which the engine finds no text is returned with no units (explicit "no text found" downstream), never with invented text;
+  * a BLANK page is returned with no units (explicit "no text found" downstream); a page with content on which no word could be recognised is an `AdapterError`, so a noisy scan is
+    never mistaken for an empty page; no text is ever invented;
   * low-confidence words are KEPT with their confidence, never dropped or silently corrected: the extraction stage marks evidence below its clear threshold as degraded.
 Limits: printed text only (no handwriting), Latin script with the installed language data (English), no table structure (cells read as lines of words), pages rotated by 90/180 degrees
 are not detected, and heavily noisy scans can come back empty.
@@ -113,7 +114,9 @@ class TesseractOcrReader:
             if prepared.angle:
                 notes.append("page straightened by %.2f degrees before reading; boxes are in the original page's pixels" % prepared.angle)
             if not units:
-                notes.append("no text was recognised on this page")
+                if ocr_prep.has_content(path):         # something is on the page but the engine found no words: that is a failed read, not an empty page
+                    raise AdapterError("no text could be recognised on %s although the page is not blank (heavy noise, very small text or a layout this reader does not handle)" % os.path.basename(path))
+                notes.append("no text was recognised on this page (the page is blank)")
             return RecognizedSource(source_id, "document", path, file_sha256(path), self.name, "%s, language %s, %s" % (version, self.language, self.config), units, False,
                                     {self.page: "px"}, notes)
         finally:

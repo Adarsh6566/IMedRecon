@@ -124,7 +124,9 @@ def _recognise(job, engines):
     except worker.RecognitionFailed as exc:
         log.info("recognition failed document=%s code=%s %s", doc.pk, exc.code, exc.detail if exc.detail.startswith("sandbox_") else "")
         return _settle(job, doc, Document.State.FAILED, exc.code, exc.code, False, "RecognitionFailed", sandbox=label() + (":" + exc.detail if exc.detail.startswith("sandbox_") else ""))
-    return _settle(job, doc, Document.State.RECOGNISED, "" if dump["units"] else "no_text_found", "recognised", True, dump=dump, sandbox=label())
+    unread = sum(1 for n in dump.get("notes", []) if "could not be read" in n)
+    detail = ("partly_read: %d page%s not read" % (unread, "" if unread == 1 else "s")) if unread else ("" if dump["units"] else "no_text_found")
+    return _settle(job, doc, Document.State.RECOGNISED, detail, "recognised", True, dump=dump, sandbox=label())
 
 
 def _patient_id(case_id):
