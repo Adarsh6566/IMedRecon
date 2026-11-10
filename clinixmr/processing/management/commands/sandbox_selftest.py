@@ -8,6 +8,7 @@ The worker runs the first form at start-up and refuses to start (when CLINIXMR_F
 import glob
 import json
 import os
+import socket
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
@@ -22,7 +23,13 @@ def targets():
     for pattern in ("/run/appsecrets/*", "/run/secrets/*"):
         secrets.update(p for p in glob.glob(pattern) if os.path.isfile(p))
     db = settings.DATABASES.get("default", {})
-    tcp = (db["HOST"], int(db.get("PORT") or 5432)) if db.get("HOST") and "postgresql" in db.get("ENGINE", "") else None
+    tcp = None
+    if db.get("HOST") and "postgresql" in db.get("ENGINE", ""):
+        try:
+            host = socket.gethostbyname(db["HOST"])          # resolved HERE: the restricted child cannot read /etc/resolv.conf, so a name would fail for the wrong reason
+        except OSError:
+            host = None
+        tcp = (host, int(db.get("PORT") or 5432)) if host else None
     return str(settings.PRIVATE_STORAGE_ROOT), sorted(secrets), tcp, settings.WORK_ROOT
 
 

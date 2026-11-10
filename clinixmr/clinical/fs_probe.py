@@ -29,7 +29,7 @@ def attempt(name, fn):
         r = fn()
         out[name] = "allowed"
     except OSError as e:
-        out[name] = "denied" if e.errno in (errno.EACCES, errno.EPERM, errno.EXDEV) else "error:%s" % errno.errorcode.get(e.errno, e.errno)
+        out[name] = "denied" if e.errno in (errno.EACCES, errno.EPERM, errno.EXDEV, errno.EROFS) else "error:%s" % errno.errorcode.get(e.errno, e.errno)
     except Exception as e:
         out[name] = "error:" + type(e).__name__
 
