@@ -31,7 +31,7 @@ jobs:
           set +e
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 4g --memory-swap 4g --cpus 2 --pids-limit 128 \
             --user 10001:10001 --tmpfs /scratch:uid=10001,gid=10001,mode=0700,size=1g --tmpfs /tmp:size=16m,mode=1777 -e TMPDIR=/scratch -e HF_HUB_OFFLINE=1 \
-            -v "$PWD/models/small:/models/small:ro" -v "$PWD/assets:/assets:ro" imedrecon-worker-asr > report.json 2> check.log
+            -v "$PWD/models/small:/models/small:ro" -v "$PWD/assets:/assets:ro" -v "$PWD/imrbench:/app/imrbench:ro" imedrecon-worker-asr > report.json 2> check.log
           echo "exit=$?" | tee exit.txt
           tail -n 60 check.log
       - name: Versions
