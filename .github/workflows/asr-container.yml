@@ -1,0 +1,51 @@
+name: asr-container
+# Day 7b: the real faster-whisper `small` model, the real sandbox and Landlock policy, inside the worker image with the production hardening flags. Synthetic audio only.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - deploy/asr_check/**
+      - imrbench/asr_validate.py
+      - .github/workflows/asr-container.yml
+jobs:
+  container-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch the pinned model revision (host only) and verify its hashes
+        run: |
+          python -m pip install huggingface_hub==2.3.0
+          python deploy/asr_check/fetch_model.py "$PWD/models/small"
+      - name: Export the synthetic test clips
+        run: PYTHONPATH=src:. python -m imrbench.asr_validate export --out "$PWD/assets"
+      - name: Build the worker image and the speech layer
+        run: |
+          docker build -f deploy/Dockerfile --target worker -t imedrecon-worker:asr .
+          docker build -f deploy/asr_check/Dockerfile --build-arg BASE=imedrecon-worker:asr -t imedrecon-worker-asr .
+      - name: Run the check in the container (read-only root, no network, no capabilities, 4 GiB, 2 CPUs, 128 pids)
+        run: |
+          set +e
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 4g --memory-swap 4g --cpus 2 --pids-limit 128 \
+            --user 10001:10001 --tmpfs /scratch:uid=10001,gid=10001,mode=0700,size=1g --tmpfs /tmp:size=16m,mode=1777 -e TMPDIR=/scratch -e HF_HUB_OFFLINE=1 \
+            -v "$PWD/models/small:/models/small:ro" -v "$PWD/assets:/assets:ro" imedrecon-worker-asr > report.json 2> check.log
+          echo "exit=$?" | tee exit.txt
+          tail -n 60 check.log
+      - name: Versions
+        run: |
+          docker run --rm --entrypoint python imedrecon-worker-asr -c "import faster_whisper,ctranslate2,onnxruntime,av,sys;print(sys.version.split()[0],faster_whisper.__version__,ctranslate2.__version__,onnxruntime.__version__,av.__version__)" | tee versions.txt
+          uname -r | tee -a versions.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: asr-container
+          path: |
+            report.json
+            check.log
+            exit.txt
+            versions.txt
+      - name: Fail if any acceptance check failed
+        run: test "$(cat exit.txt)" = "exit=0"
