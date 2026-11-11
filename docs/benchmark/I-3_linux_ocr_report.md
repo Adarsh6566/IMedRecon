@@ -147,7 +147,17 @@ By class (exact, shipped): strength 90%, quantity 90%, frequency 92%, duration 9
   Leptonica 1.82.0, Ghostscript 10.0.0); the hosted-runner comparison above used Ubuntu's 5.3.4. **The two reproduce each other:** identical CER on P0-P2 (0.26 / 1.14 / 0.59% with straightening), identical extraction rows for P0-P2 (correct 99.2 / 98.8 / 98.2%),
   identical stress result (91.9% exact, 8 wrong-or-missing tokens without a low-confidence signal, 32 flagged), identical P3 (78.6% correct; 42 documents fail explicitly and 7 return unusable text, against 43 and 6 on 5.3.4). The language data pinned for this image:
   `eng.traineddata` SHA-256 `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`. Speed in the container on its hosted runner: 0.20 s per page (p95 0.31 s) with straightening, 0.14 s without; peak memory 43 MB.
-* The deployment smoke test (`deploy/smoke_test.py`) now has 122 checks, all passing in CI; the OCR ones are listed above.
+* The deployment smoke test (`deploy/smoke_test.py`) now has 122 checks. Results across the runs of this work: run 42854265552 (commit 7f58983) 122/122 passed; run 42856310072 (commit b8f71bb) **120 checks, 3 failed**
+  (see "Unresolved intermittent failure" below); run 42858057375 (commit 4d37b8a, the final commit) 122 checks, 0 failed, and all five CI jobs (test, web, postgres, sandbox-linux, deploy) green.
+
+### Unresolved intermittent failure (not fixed, cause unknown)
+
+In run 42856310072 the upload of the fourth OCR test document (S11-ambiguous-pairs, a PNG, sent right after three other uploads) returned **HTTP 500** ("Something went wrong"); the following uploads succeeded, the worker processed the other documents
+normally, and the two further checks that failed (`every synthetic scan was recognised`, `artefact of S11 present`) are consequences of that one failed upload. That run predates the diagnostics, and the job's containers were removed afterwards, so
+**no exception class, stack or database error was captured**. The same commit's code passed in run 42854265552 (same code except documentation/CI files) and in the later run 42858057375, whose smoke test now attaches the web container's
+error records to a failed upload (`web_errors()`); that run did not fail, so the diagnostics have not yet shown anything. It has **not been reproduced**, and no code was changed in response: a lock-order or deadlock interaction between the upload and the
+worker is one possibility, but nothing observed supports it over others, and a concurrency change made without evidence could introduce its own faults. If it recurs, the CI log of the failed check now carries the web container's error record. Until it is
+explained, treat the upload path as having **one unexplained transient server error in the three runs listed above**, and do not read the green final run as proof that it is gone.
 
 ## 9. Reproduce
 
@@ -163,4 +173,4 @@ Tests: `tests/test_benchmark_ocr.py`, `tests/test_ocr_prep.py`, `tests/test_tess
 ## 10. Limits and what remains open
 
 Synthetic text and three Windows fonts only; no handwriting; English only; tuned on the data it is scored on; speed/memory from a 2-vCPU hosted runner; Tesseract 5.3.4 (Ubuntu) was benchmarked, the image carries Debian's package (section 8); tables are a known weak
-spot; heavy noise is unreadable; 90/180 degree pages are not detected; partly-read documents are flagged in the status list but not yet in the analysis snapshot. Real-world clinical accuracy is **unknown**.
+spot; heavy noise is unreadable; 90/180 degree pages are not detected; partly-read documents are flagged in the status list but not yet in the analysis snapshot. An intermittent HTTP 500 on one upload in one container run is unexplained (section 8). All figures in this report come from synthetic documents; they say how the engines compare on that material and **nothing about real-world clinical accuracy, which is unknown**. Production readiness is not claimed.
