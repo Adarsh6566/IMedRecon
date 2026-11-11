@@ -102,7 +102,7 @@ def transcribe(a):
     except Exception:                                                  # noqa: BLE001
         pass
     if a.hash_model:
-        prov["model_files"] = {f: digest(os.path.join(a.model, f)) for f in sorted(os.listdir(a.model))}
+        prov["model_files"] = {f: digest(os.path.join(a.model, f)) for f in sorted(os.listdir(a.model)) if os.path.isfile(os.path.join(a.model, f))}
     ru = resource.getrusage(resource.RUSAGE_SELF)
     return {"status": "ok", "dump": artifacts.dump_source(source), "info": px.info, "provenance": prov,
             "timing": {"load_s": round(load_s, 2), "transcribe_s": round(run_s, 2), "max_rss_mb": round(ru.ru_maxrss / 1024.0, 1)}}

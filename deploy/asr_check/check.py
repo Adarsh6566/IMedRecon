@@ -106,7 +106,7 @@ def main():
 
     # ---- 2. provenance: the model files are exactly the pinned revision
     got = {}
-    for f in sorted(os.listdir(a.model)):
+    for f in sorted(x for x in os.listdir(a.model) if os.path.isfile(os.path.join(a.model, x))):
         h = __import__("hashlib").sha256()
         with open(os.path.join(a.model, f), "rb") as fh:
             for block in iter(lambda: fh.read(1 << 20), b""):

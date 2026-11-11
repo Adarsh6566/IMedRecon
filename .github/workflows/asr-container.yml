@@ -20,6 +20,7 @@ jobs:
         run: |
           python -m pip install huggingface_hub==2.3.0
           python deploy/asr_check/fetch_model.py "$PWD/models/small"
+          rm -rf "$PWD/models/small/.cache"
       - name: Export the synthetic test clips
         run: PYTHONPATH=src:. python -m imrbench.asr_validate export --out "$PWD/assets"
       - name: Build the worker image and the speech layer
