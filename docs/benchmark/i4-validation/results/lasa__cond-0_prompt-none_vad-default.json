@@ -1,0 +1,1351 @@
+{
+ "audio_seconds": 314.3,
+ "config": {
+  "cond": "0",
+  "prompt": "none",
+  "vad": "default"
+ },
+ "prompt_terms": 0,
+ "rows": [
+  {
+   "after_vad": 4.824,
+   "duration": 5.064,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Hydroxyzine ten milligram, once a day.",
+   "hyp": "Tablet hydroxazine 10 mg, once a day.",
+   "id": "LASA-spo-hydrox-z",
+   "meta": {
+    "prompt_member": "hydralazine",
+    "role": "spoken_member",
+    "spoken_member": "hydroxyzine"
+   },
+   "name_outcome": "near",
+   "profile": "A0",
+   "wer": [
+    1,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.824,
+   "duration": 5.064,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Hydroxyzine ten milligram, once a day.",
+   "hyp": "Tabloid hydroxazine 10 milligram once a day.",
+   "id": "LASA-spo-hydrox-z",
+   "meta": {
+    "prompt_member": "hydralazine",
+    "role": "spoken_member",
+    "spoken_member": "hydroxyzine"
+   },
+   "name_outcome": "near",
+   "profile": "A2",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.728875,
+   "duration": 4.968875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Hydralazine ten milligram, once a day.",
+   "hyp": "Tablet Hydralazine 10 mg, once a day.",
+   "id": "LASA-pro-hydral-z",
+   "meta": {
+    "prompt_member": "hydralazine",
+    "role": "prompt_member",
+    "spoken_member": "hydroxyzine"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.696875,
+   "duration": 4.968875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Hydralazine ten milligram, once a day.",
+   "hyp": "Tabloid hydrolyzine 10 milligram, once a day.",
+   "id": "LASA-pro-hydral-z",
+   "meta": {
+    "prompt_member": "hydralazine",
+    "role": "prompt_member",
+    "spoken_member": "hydroxyzine"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.783875,
+   "duration": 5.023875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Clonazepam ten milligram, once a day.",
+   "hyp": "Tablet Clonazepam 10 mg, once a day.",
+   "id": "LASA-spo-clonaz-z",
+   "meta": {
+    "prompt_member": "clonidine",
+    "role": "spoken_member",
+    "spoken_member": "clonazepam"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.751875,
+   "duration": 5.023875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Clonazepam ten milligram, once a day.",
+   "hyp": "Tablet clonazepam 10 milligram, once a day.",
+   "id": "LASA-spo-clonaz-z",
+   "meta": {
+    "prompt_member": "clonidine",
+    "role": "spoken_member",
+    "spoken_member": "clonazepam"
+   },
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.538875,
+   "duration": 4.778875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Clonidine ten milligram, once a day.",
+   "hyp": "Tablet Clonidine 10 mg, once a day.",
+   "id": "LASA-pro-clonid-z",
+   "meta": {
+    "prompt_member": "clonidine",
+    "role": "prompt_member",
+    "spoken_member": "clonazepam"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.538875,
+   "duration": 4.778875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Clonidine ten milligram, once a day.",
+   "hyp": "Tablet Chromadine 10 mg once a day.",
+   "id": "LASA-pro-clonid-z",
+   "meta": {
+    "prompt_member": "clonidine",
+    "role": "prompt_member",
+    "spoken_member": "clonazepam"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    1,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.81875,
+   "duration": 5.05875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Metronidazole ten milligram, once a day.",
+   "hyp": "Tablet metronite is a whole 10 mg, once a day.",
+   "id": "LASA-spo-metron-z",
+   "meta": {
+    "prompt_member": "metformin",
+    "role": "spoken_member",
+    "spoken_member": "metronidazole"
+   },
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    4,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.81875,
+   "duration": 5.05875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Metronidazole ten milligram, once a day.",
+   "hyp": "Tablet Metronidazole 10 milligram, once a day.",
+   "id": "LASA-spo-metron-z",
+   "meta": {
+    "prompt_member": "metformin",
+    "role": "spoken_member",
+    "spoken_member": "metronidazole"
+   },
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.4939375,
+   "duration": 4.7339375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Metformin ten milligram, once a day.",
+   "hyp": "Tablet metform in 10 milligram, once a day.",
+   "id": "LASA-pro-metfor-z",
+   "meta": {
+    "prompt_member": "metformin",
+    "role": "prompt_member",
+    "spoken_member": "metronidazole"
+   },
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.4939375,
+   "duration": 4.7339375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Metformin ten milligram, once a day.",
+   "hyp": "Tablet metformin 10 milligram, once a day.",
+   "id": "LASA-pro-metfor-z",
+   "meta": {
+    "prompt_member": "metformin",
+    "role": "prompt_member",
+    "spoken_member": "metronidazole"
+   },
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.6788125,
+   "duration": 4.9188125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Lorazepam ten milligram, once a day.",
+   "hyp": "Tablet Lorazepam 10 mg, once a day.",
+   "id": "LASA-spo-loraze-z",
+   "meta": {
+    "prompt_member": "losartan",
+    "role": "spoken_member",
+    "spoken_member": "lorazepam"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.6788125,
+   "duration": 4.9188125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Lorazepam ten milligram, once a day.",
+   "hyp": "Tablet Lorazepam 10mg. Once a day.",
+   "id": "LASA-spo-loraze-z",
+   "meta": {
+    "prompt_member": "losartan",
+    "role": "spoken_member",
+    "spoken_member": "lorazepam"
+   },
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.4689375,
+   "duration": 4.7089375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Losartan ten milligram, once a day.",
+   "hyp": "Tablet Lossart in 10 mg, once a day.",
+   "id": "LASA-pro-losart-z",
+   "meta": {
+    "prompt_member": "losartan",
+    "role": "prompt_member",
+    "spoken_member": "lorazepam"
+   },
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.4369375,
+   "duration": 4.7089375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Losartan ten milligram, once a day.",
+   "hyp": "Tablet low-sardine 10 milligram once a day",
+   "id": "LASA-pro-losart-z",
+   "meta": {
+    "prompt_member": "losartan",
+    "role": "prompt_member",
+    "spoken_member": "lorazepam"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    1,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.583875,
+   "duration": 4.823875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Amiloride ten milligram, once a day.",
+   "hyp": "Tablet a milliride 10 milligram, once a day.",
+   "id": "LASA-spo-amilor-z",
+   "meta": {
+    "prompt_member": "amlodipine",
+    "role": "spoken_member",
+    "spoken_member": "amiloride"
+   },
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.583875,
+   "duration": 4.823875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Amiloride ten milligram, once a day.",
+   "hyp": "Tablet a milleride 10 milligram once a day.",
+   "id": "LASA-spo-amilor-z",
+   "meta": {
+    "prompt_member": "amlodipine",
+    "role": "spoken_member",
+    "spoken_member": "amiloride"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.6839375,
+   "duration": 4.9239375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Amlodipine ten milligram, once a day.",
+   "hyp": "Tablet M. lotapine 10 mg, once a day.",
+   "id": "LASA-pro-amlodi-z",
+   "meta": {
+    "prompt_member": "amlodipine",
+    "role": "prompt_member",
+    "spoken_member": "amiloride"
+   },
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.6839375,
+   "duration": 4.9239375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Amlodipine ten milligram, once a day.",
+   "hyp": "tablet M load of being 10 milligram once a day",
+   "id": "LASA-pro-amlodi-z",
+   "meta": {
+    "prompt_member": "amlodipine",
+    "role": "prompt_member",
+    "spoken_member": "amiloride"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    4,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.7238125,
+   "duration": 4.9638125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Erythromycin ten milligram, once a day.",
+   "hyp": "Tablet erythromycin 10 mg, once a day.",
+   "id": "LASA-spo-erythr-z",
+   "meta": {
+    "prompt_member": "azithromycin",
+    "role": "spoken_member",
+    "spoken_member": "erythromycin"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.7238125,
+   "duration": 4.9638125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Erythromycin ten milligram, once a day.",
+   "hyp": "Tablet your information 10 milligram once a day.",
+   "id": "LASA-spo-erythr-z",
+   "meta": {
+    "prompt_member": "azithromycin",
+    "role": "spoken_member",
+    "spoken_member": "erythromycin"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.758875,
+   "duration": 4.998875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Azithromycin ten milligram, once a day.",
+   "hyp": "Tablet is a Thromycin 10 mg, once a day.",
+   "id": "LASA-pro-azithr-z",
+   "meta": {
+    "prompt_member": "azithromycin",
+    "role": "prompt_member",
+    "spoken_member": "erythromycin"
+   },
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    3,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.758875,
+   "duration": 4.998875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Azithromycin ten milligram, once a day.",
+   "hyp": "Tablet is a throw mice in 10 milligram, once a day.",
+   "id": "LASA-pro-azithr-z",
+   "meta": {
+    "prompt_member": "azithromycin",
+    "role": "prompt_member",
+    "spoken_member": "erythromycin"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    5,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.6539375,
+   "duration": 4.8939375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Prednisone ten milligram, once a day.",
+   "hyp": "Tablet Prednisone 10 mg, once a day.",
+   "id": "LASA-spo-predni-z",
+   "meta": {
+    "prompt_member": "prednisolone",
+    "role": "spoken_member",
+    "spoken_member": "prednisone"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.6539375,
+   "duration": 4.8939375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Prednisone ten milligram, once a day.",
+   "hyp": "Tablet Prednisome 10 mg, once a day.",
+   "id": "LASA-spo-predni-z",
+   "meta": {
+    "prompt_member": "prednisolone",
+    "role": "spoken_member",
+    "spoken_member": "prednisone"
+   },
+   "name_outcome": "near",
+   "profile": "A2",
+   "wer": [
+    1,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.7188125,
+   "duration": 4.9588125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Prednisolone ten milligram, once a day.",
+   "hyp": "Tablet Prednis alone 10 mg, once a day.",
+   "id": "LASA-pro-predni-z",
+   "meta": {
+    "prompt_member": "prednisolone",
+    "role": "prompt_member",
+    "spoken_member": "prednisone"
+   },
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.7188125,
+   "duration": 4.9588125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Prednisolone ten milligram, once a day.",
+   "hyp": "Tablet Prednisolone 10 milligram, once a day.",
+   "id": "LASA-pro-predni-z",
+   "meta": {
+    "prompt_member": "prednisolone",
+    "role": "prompt_member",
+    "spoken_member": "prednisone"
+   },
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.6538125,
+   "duration": 4.8938125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Bupropion ten milligram, once a day.",
+   "hyp": "Tablet bupropion 10 mg, once a day.",
+   "id": "LASA-spo-buprop-z",
+   "meta": {
+    "prompt_member": "buspirone",
+    "role": "spoken_member",
+    "spoken_member": "bupropion"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.6538125,
+   "duration": 4.8938125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Bupropion ten milligram, once a day.",
+   "hyp": "Tablet you protein 10 milligram once a day",
+   "id": "LASA-spo-buprop-z",
+   "meta": {
+    "prompt_member": "buspirone",
+    "role": "spoken_member",
+    "spoken_member": "bupropion"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.598875,
+   "duration": 4.838875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Buspirone ten milligram, once a day.",
+   "hyp": "Tablet Buceperone 10 mg, once a day.",
+   "id": "LASA-pro-buspir-z",
+   "meta": {
+    "prompt_member": "buspirone",
+    "role": "prompt_member",
+    "spoken_member": "bupropion"
+   },
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    1,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.598875,
+   "duration": 4.838875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Buspirone ten milligram, once a day.",
+   "hyp": "tablet use your own 10 milligram once a day",
+   "id": "LASA-pro-buspir-z",
+   "meta": {
+    "prompt_member": "buspirone",
+    "role": "prompt_member",
+    "spoken_member": "bupropion"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    3,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.8589375,
+   "duration": 5.0989375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Hydroxyzine ten milligram, once a day.",
+   "hyp": "Tablet hydroxyzine 10 mg, once a day.",
+   "id": "LASA-spo-hydrox-d",
+   "meta": {
+    "prompt_member": "hydralazine",
+    "role": "spoken_member",
+    "spoken_member": "hydroxyzine"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.8589375,
+   "duration": 5.0989375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Hydroxyzine ten milligram, once a day.",
+   "hyp": "Tablet hydroxyzine 10 milligram, once a day.",
+   "id": "LASA-spo-hydrox-d",
+   "meta": {
+    "prompt_member": "hydralazine",
+    "role": "spoken_member",
+    "spoken_member": "hydroxyzine"
+   },
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.753875,
+   "duration": 4.993875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Hydralazine ten milligram, once a day.",
+   "hyp": "Tablet hydralizine 10 mg, once a day.",
+   "id": "LASA-pro-hydral-d",
+   "meta": {
+    "prompt_member": "hydralazine",
+    "role": "prompt_member",
+    "spoken_member": "hydroxyzine"
+   },
+   "name_outcome": "near",
+   "profile": "A0",
+   "wer": [
+    1,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.721875,
+   "duration": 4.993875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Hydralazine ten milligram, once a day.",
+   "hyp": "Tablet Hydralazine 10mg, once a day.",
+   "id": "LASA-pro-hydral-d",
+   "meta": {
+    "prompt_member": "hydralazine",
+    "role": "prompt_member",
+    "spoken_member": "hydroxyzine"
+   },
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.7289375,
+   "duration": 4.9689375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Clonazepam ten milligram, once a day.",
+   "hyp": "Tablet Glonazepam 10 mg, once a day.",
+   "id": "LASA-spo-clonaz-d",
+   "meta": {
+    "prompt_member": "clonidine",
+    "role": "spoken_member",
+    "spoken_member": "clonazepam"
+   },
+   "name_outcome": "near",
+   "profile": "A0",
+   "wer": [
+    1,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.7289375,
+   "duration": 4.9689375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Clonazepam ten milligram, once a day.",
+   "hyp": "Tablet will nasopam 10mg, once a day.",
+   "id": "LASA-spo-clonaz-d",
+   "meta": {
+    "prompt_member": "clonidine",
+    "role": "spoken_member",
+    "spoken_member": "clonazepam"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    3,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.4839375,
+   "duration": 4.7239375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Clonidine ten milligram, once a day.",
+   "hyp": "Tablet-clonidine 10 mg, once a day.",
+   "id": "LASA-pro-clonid-d",
+   "meta": {
+    "prompt_member": "clonidine",
+    "role": "prompt_member",
+    "spoken_member": "clonazepam"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.4839375,
+   "duration": 4.7239375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Clonidine ten milligram, once a day.",
+   "hyp": "Tablet quantity 10 milligram, once a day.",
+   "id": "LASA-pro-clonid-d",
+   "meta": {
+    "prompt_member": "clonidine",
+    "role": "prompt_member",
+    "spoken_member": "clonazepam"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    1,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.883875,
+   "duration": 5.123875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Metronidazole ten milligram, once a day.",
+   "hyp": "Tablet metronite is all 10 mg, once a day.",
+   "id": "LASA-spo-metron-d",
+   "meta": {
+    "prompt_member": "metformin",
+    "role": "spoken_member",
+    "spoken_member": "metronidazole"
+   },
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    3,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.883875,
+   "duration": 5.123875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Metronidazole ten milligram, once a day.",
+   "hyp": "Tablet Metronite is all 10 milligram, once a day.",
+   "id": "LASA-spo-metron-d",
+   "meta": {
+    "prompt_member": "metformin",
+    "role": "spoken_member",
+    "spoken_member": "metronidazole"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    3,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.5489375,
+   "duration": 4.7889375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Metformin ten milligram, once a day.",
+   "hyp": "Tablet metformin 10 mg, once a day.",
+   "id": "LASA-pro-metfor-d",
+   "meta": {
+    "prompt_member": "metformin",
+    "role": "prompt_member",
+    "spoken_member": "metronidazole"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.5169375,
+   "duration": 4.7889375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Metformin ten milligram, once a day.",
+   "hyp": "Tablet metformin 10 milligram, once a day.",
+   "id": "LASA-pro-metfor-d",
+   "meta": {
+    "prompt_member": "metformin",
+    "role": "prompt_member",
+    "spoken_member": "metronidazole"
+   },
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.659,
+   "duration": 4.899,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Lorazepam ten milligram, once a day.",
+   "hyp": "Tablet Lorazepam 10 mg, once a day.",
+   "id": "LASA-spo-loraze-d",
+   "meta": {
+    "prompt_member": "losartan",
+    "role": "spoken_member",
+    "spoken_member": "lorazepam"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.659,
+   "duration": 4.899,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Lorazepam ten milligram, once a day.",
+   "hyp": "Tablet Lorazepam 10 milligram, once a day.",
+   "id": "LASA-spo-loraze-d",
+   "meta": {
+    "prompt_member": "losartan",
+    "role": "spoken_member",
+    "spoken_member": "lorazepam"
+   },
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.509,
+   "duration": 4.749,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Losartan ten milligram, once a day.",
+   "hyp": "Tablet lo-sartan 10 mg, once a day.",
+   "id": "LASA-pro-losart-d",
+   "meta": {
+    "prompt_member": "losartan",
+    "role": "prompt_member",
+    "spoken_member": "lorazepam"
+   },
+   "name_outcome": "near",
+   "profile": "A0",
+   "wer": [
+    1,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.477,
+   "duration": 4.749,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Losartan ten milligram, once a day.",
+   "hyp": "Tablet Losart and 10 milligram, once a day.",
+   "id": "LASA-pro-losart-d",
+   "meta": {
+    "prompt_member": "losartan",
+    "role": "prompt_member",
+    "spoken_member": "lorazepam"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.5489375,
+   "duration": 4.7889375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Amiloride ten milligram, once a day.",
+   "hyp": "Tablet a milleride 10 mg, once a day.",
+   "id": "LASA-spo-amilor-d",
+   "meta": {
+    "prompt_member": "amlodipine",
+    "role": "spoken_member",
+    "spoken_member": "amiloride"
+   },
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.5489375,
+   "duration": 4.7889375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Amiloride ten milligram, once a day.",
+   "hyp": "Tablet a mill or i 10 milligram once a day",
+   "id": "LASA-spo-amilor-d",
+   "meta": {
+    "prompt_member": "amlodipine",
+    "role": "spoken_member",
+    "spoken_member": "amiloride"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    4,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.604,
+   "duration": 4.844,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Amlodipine ten milligram, once a day.",
+   "hyp": "Tablet amlodipine 10 mg, once a day.",
+   "id": "LASA-pro-amlodi-d",
+   "meta": {
+    "prompt_member": "amlodipine",
+    "role": "prompt_member",
+    "spoken_member": "amiloride"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.572,
+   "duration": 4.844,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Amlodipine ten milligram, once a day.",
+   "hyp": "Tablet and load of being 10mg, once a day.",
+   "id": "LASA-pro-amlodi-d",
+   "meta": {
+    "prompt_member": "amlodipine",
+    "role": "prompt_member",
+    "spoken_member": "amiloride"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    5,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.784,
+   "duration": 5.024,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Erythromycin ten milligram, once a day.",
+   "hyp": "Tablet erythromycin 10 mg, once a day.",
+   "id": "LASA-spo-erythr-d",
+   "meta": {
+    "prompt_member": "azithromycin",
+    "role": "spoken_member",
+    "spoken_member": "erythromycin"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.784,
+   "duration": 5.024,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Erythromycin ten milligram, once a day.",
+   "hyp": "Tablet with remise and 10 milligram, once a day.",
+   "id": "LASA-spo-erythr-d",
+   "meta": {
+    "prompt_member": "azithromycin",
+    "role": "spoken_member",
+    "spoken_member": "erythromycin"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    3,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.843875,
+   "duration": 5.083875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Azithromycin ten milligram, once a day.",
+   "hyp": "Tablet azithromycin 10 mg, once a day.",
+   "id": "LASA-pro-azithr-d",
+   "meta": {
+    "prompt_member": "azithromycin",
+    "role": "prompt_member",
+    "spoken_member": "erythromycin"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.843875,
+   "duration": 5.083875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Azithromycin ten milligram, once a day.",
+   "hyp": "Tablet as it grow mice in 10 milligram, once a day.",
+   "id": "LASA-pro-azithr-d",
+   "meta": {
+    "prompt_member": "azithromycin",
+    "role": "prompt_member",
+    "spoken_member": "erythromycin"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    5,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.5989375,
+   "duration": 4.8389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Prednisone ten milligram, once a day.",
+   "hyp": "Tablet prednisone 10 mg, once a day.",
+   "id": "LASA-spo-predni-d",
+   "meta": {
+    "prompt_member": "prednisolone",
+    "role": "spoken_member",
+    "spoken_member": "prednisone"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.5989375,
+   "duration": 4.8389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Prednisone ten milligram, once a day.",
+   "hyp": "tablet-print missile 10 milligram, once a day.",
+   "id": "LASA-spo-predni-d",
+   "meta": {
+    "prompt_member": "prednisolone",
+    "role": "spoken_member",
+    "spoken_member": "prednisone"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.724,
+   "duration": 4.964,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Prednisolone ten milligram, once a day.",
+   "hyp": "Tablet Prednis all own 10 mg, once a day.",
+   "id": "LASA-pro-predni-d",
+   "meta": {
+    "prompt_member": "prednisolone",
+    "role": "prompt_member",
+    "spoken_member": "prednisone"
+   },
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    3,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.724,
+   "duration": 4.964,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Prednisolone ten milligram, once a day.",
+   "hyp": "Tablet thickness all around 10mg, once a day.",
+   "id": "LASA-pro-predni-d",
+   "meta": {
+    "prompt_member": "prednisolone",
+    "role": "prompt_member",
+    "spoken_member": "prednisone"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    4,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.6139375,
+   "duration": 4.8539375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Bupropion ten milligram, once a day.",
+   "hyp": "Tablet bupropion 10 mg, once a day.",
+   "id": "LASA-spo-buprop-d",
+   "meta": {
+    "prompt_member": "buspirone",
+    "role": "spoken_member",
+    "spoken_member": "bupropion"
+   },
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.5819375,
+   "duration": 4.8539375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Bupropion ten milligram, once a day.",
+   "hyp": "Tablet be broken 10 milligram, once a day.",
+   "id": "LASA-spo-buprop-d",
+   "meta": {
+    "prompt_member": "buspirone",
+    "role": "spoken_member",
+    "spoken_member": "bupropion"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.6239375,
+   "duration": 4.8639375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Buspirone ten milligram, once a day.",
+   "hyp": "Tablet Biosperone 10 mg, once a day.",
+   "id": "LASA-pro-buspir-d",
+   "meta": {
+    "prompt_member": "buspirone",
+    "role": "prompt_member",
+    "spoken_member": "bupropion"
+   },
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    1,
+    7
+   ]
+  },
+  {
+   "after_vad": 4.6239375,
+   "duration": 4.8639375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Buspirone ten milligram, once a day.",
+   "hyp": "Tablet views per ohm 10 milligram, once a day.",
+   "id": "LASA-pro-buspir-d",
+   "meta": {
+    "prompt_member": "buspirone",
+    "role": "prompt_member",
+    "spoken_member": "bupropion"
+   },
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    3,
+    7
+   ]
+  }
+ ],
+ "suite": "lasa",
+ "summary": {
+  "A0": {
+   "empty": 0.0,
+   "lasa": {
+    "prompt_member": {
+     "lines": 16,
+     "name_exact": 0.375,
+     "other_valid_term_emitted": 0.0,
+     "prompt_member_emitted_instead": null
+    },
+    "spoken_member": {
+     "lines": 16,
+     "name_exact": 0.625,
+     "other_valid_term_emitted": 0.0,
+     "prompt_member_emitted_instead": 0.0
+    }
+   },
+   "lines": 32,
+   "lines_with_other_prompt_or_catalogue_term": 0.0,
+   "name": {
+    "exact": 0.5,
+    "miss": 0.375,
+    "near": 0.125
+   },
+   "wer": 0.14732142857142858
+  },
+  "A2": {
+   "empty": 0.0,
+   "lasa": {
+    "prompt_member": {
+     "lines": 16,
+     "name_exact": 0.25,
+     "other_valid_term_emitted": 0.0,
+     "prompt_member_emitted_instead": null
+    },
+    "spoken_member": {
+     "lines": 16,
+     "name_exact": 0.3125,
+     "other_valid_term_emitted": 0.0,
+     "prompt_member_emitted_instead": 0.0
+    }
+   },
+   "lines": 32,
+   "lines_with_other_prompt_or_catalogue_term": 0.0,
+   "name": {
+    "exact": 0.2812,
+    "miss": 0.6562,
+    "near": 0.0625
+   },
+   "wer": 0.29464285714285715
+  }
+ },
+ "versions": {
+  "ctranslate2": "4.8.4",
+  "faster_whisper": "1.2.1",
+  "model": "small",
+  "onnxruntime": "1.20.1"
+ },
+ "wall_seconds": 319.3
+}

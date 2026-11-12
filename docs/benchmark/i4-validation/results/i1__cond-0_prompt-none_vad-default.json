@@ -1,0 +1,286 @@
+{
+ "config": {
+  "cond": "0",
+  "prompt": "none",
+  "vad": "default"
+ },
+ "controls": {
+  "false_transcription_rate_all": 0.0,
+  "kinds": {
+   "noise": {
+    "clips": 12,
+    "clips_with_text": 0,
+    "examples": [],
+    "words_per_minute": 0.0
+   },
+   "room_tone": {
+    "clips": 12,
+    "clips_with_text": 0,
+    "examples": [],
+    "words_per_minute": 0.0
+   },
+   "silence": {
+    "clips": 12,
+    "clips_with_text": 0,
+    "examples": [],
+    "words_per_minute": 0.0
+   }
+  }
+ },
+ "extraction": {
+  "A0": {
+   "e3": {
+    "event_pairs_f1": 0.8135964912280702,
+    "invented_status_rate": 0.0,
+    "lineage_pairs_f1": 0.8269604666234608,
+    "provenance_valid_rate": 1.0,
+    "relationships_f1": 0.5195729537366548,
+    "value_choice_rate": 0.8
+   },
+   "fields": {
+    "correct": 2203,
+    "extra": 79,
+    "gold": 2247,
+    "missed_flagged": 3,
+    "missed_silent": 10,
+    "no_statement": 30,
+    "wrong": 1
+   },
+   "identity": {
+    "f1": 0.9036777583187391,
+    "fn": 109,
+    "fp": 1,
+    "precision": 0.9980657640232108,
+    "recall": 0.8256,
+    "tp": 516
+   }
+  },
+  "A1": {
+   "e3": {
+    "event_pairs_f1": 0.792368125701459,
+    "invented_status_rate": 0.0,
+    "lineage_pairs_f1": 0.8056412516527105,
+    "provenance_valid_rate": 1.0,
+    "relationships_f1": 0.5285714285714286,
+    "value_choice_rate": 0.8
+   },
+   "fields": {
+    "correct": 2179,
+    "extra": 80,
+    "gold": 2247,
+    "missed_flagged": 4,
+    "missed_silent": 8,
+    "no_statement": 55,
+    "wrong": 1
+   },
+   "identity": {
+    "f1": 0.900709219858156,
+    "fn": 112,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 0.8193548387096774,
+    "tp": 508
+   }
+  },
+  "A2": {
+   "e3": {
+    "event_pairs_f1": 0.7560693641618497,
+    "invented_status_rate": 0.0,
+    "lineage_pairs_f1": 0.7781785392245266,
+    "provenance_valid_rate": 1.0,
+    "relationships_f1": 0.5,
+    "value_choice_rate": 0.8
+   },
+   "fields": {
+    "correct": 2122,
+    "extra": 77,
+    "gold": 2247,
+    "missed_flagged": 3,
+    "missed_silent": 13,
+    "no_statement": 107,
+    "wrong": 2
+   },
+   "identity": {
+    "f1": 0.8929219600725953,
+    "fn": 117,
+    "fp": 1,
+    "precision": 0.9979716024340771,
+    "recall": 0.8078817733990148,
+    "tp": 492
+   }
+  }
+ },
+ "profiles": {
+  "A0": {
+   "asr": {
+    "audio_seconds": 873.2309999999997,
+    "calibration_words": 1007,
+    "cer": 0.037830446672743843,
+    "character_accuracy": 0.9621695533272562,
+    "clips": 62,
+    "clips_perfect": 0.11290322580645161,
+    "drug_name": {
+     "exact": 0.41379310344827586,
+     "miss": 0.3275862068965517,
+     "n": 116,
+     "near_1_edit": 0.25862068965517243
+    },
+    "ece": 0.026808975019723895,
+    "gap_words_per_clip": 0.24193548387096775,
+    "gold_lines": 134,
+    "language_counts": {
+     "en": 134
+    },
+    "language_en_fraction": 1.0,
+    "lines_with_no_text": 0.0,
+    "median_end_error_s": 0.8504999999999998,
+    "median_start_error_s": 0.2485000000000004,
+    "number_unit_error_rate": 0.1709401709401709,
+    "number_unit_pairs": 117,
+    "real_time_factor": 1.2431579541953925,
+    "wall_seconds": 1085.5640634999963,
+    "wer": 0.125
+   },
+   "leak": {
+    "lines": 134,
+    "lines_with_unspoken_catalogue_term": 1,
+    "lines_with_unspoken_prompt_term": 0
+   },
+   "names": {
+    "absent_from_prompt": {
+     "exact": 48,
+     "miss": 38,
+     "near": 30
+    },
+    "in_prompt": {}
+   }
+  },
+  "A1": {
+   "asr": {
+    "audio_seconds": 873.2309999999997,
+    "calibration_words": 1035,
+    "cer": 0.04846551200243087,
+    "character_accuracy": 0.9515344879975691,
+    "clips": 62,
+    "clips_perfect": 0.0967741935483871,
+    "drug_name": {
+     "exact": 0.35344827586206895,
+     "miss": 0.43103448275862066,
+     "n": 116,
+     "near_1_edit": 0.21551724137931033
+    },
+    "ece": 0.03575848392891987,
+    "gap_words_per_clip": 0.0,
+    "gold_lines": 134,
+    "language_counts": {
+     "en": 130
+    },
+    "language_en_fraction": 1.0,
+    "lines_with_no_text": 0.0,
+    "median_end_error_s": 0.8384999999999994,
+    "median_start_error_s": 0.26,
+    "number_unit_error_rate": 0.05982905982905984,
+    "number_unit_pairs": 117,
+    "real_time_factor": 3.4446576179728017,
+    "wall_seconds": 3007.981816400006,
+    "wer": 0.1377245508982036
+   },
+   "leak": {
+    "lines": 134,
+    "lines_with_unspoken_catalogue_term": 0,
+    "lines_with_unspoken_prompt_term": 0
+   },
+   "names": {
+    "absent_from_prompt": {
+     "exact": 41,
+     "miss": 50,
+     "near": 25
+    },
+    "in_prompt": {}
+   }
+  },
+  "A2": {
+   "asr": {
+    "audio_seconds": 873.2309999999997,
+    "calibration_words": 1073,
+    "cer": 0.08037070799149194,
+    "character_accuracy": 0.9196292920085081,
+    "clips": 62,
+    "clips_perfect": 0.016129032258064516,
+    "drug_name": {
+     "exact": 0.2413793103448276,
+     "miss": 0.6379310344827587,
+     "n": 116,
+     "near_1_edit": 0.1206896551724138
+    },
+    "ece": 0.053040458526492446,
+    "gap_words_per_clip": 0.0,
+    "gold_lines": 134,
+    "language_counts": {
+     "en": 134
+    },
+    "language_en_fraction": 1.0,
+    "lines_with_no_text": 0.0,
+    "median_end_error_s": 0.8695000000000004,
+    "median_start_error_s": 0.2530000000000001,
+    "number_unit_error_rate": 0.10256410256410253,
+    "number_unit_pairs": 117,
+    "real_time_factor": 0.46473329852008366,
+    "wall_seconds": 405.819522999991,
+    "wer": 0.18937125748502995
+   },
+   "leak": {
+    "lines": 134,
+    "lines_with_unspoken_catalogue_term": 0,
+    "lines_with_unspoken_prompt_term": 0
+   },
+   "names": {
+    "absent_from_prompt": {
+     "exact": 28,
+     "miss": 74,
+     "near": 14
+    },
+    "in_prompt": {}
+   }
+  }
+ },
+ "suite": "i1",
+ "versions": {
+  "ctranslate2": "4.8.4",
+  "faster_whisper": "1.2.1",
+  "model": "small",
+  "onnxruntime": "1.20.1"
+ },
+ "vocab_sizes": {
+  "P001": 2,
+  "P002": 3,
+  "P003": 8,
+  "P004": 6,
+  "P005": 8,
+  "P006": 7,
+  "P007": 3,
+  "P008": 2,
+  "P009": 3,
+  "P010": 2,
+  "P011": 2,
+  "P012": 6,
+  "P013": 5,
+  "P014": 3,
+  "P015": 2,
+  "P016": 1,
+  "P017": 6,
+  "P018": 8,
+  "P019": 5,
+  "P020": 8,
+  "P021": 2,
+  "P022": 3,
+  "P023": 4,
+  "P024": 6,
+  "P025": 2,
+  "P026": 3,
+  "P027": 8,
+  "P028": 2,
+  "P029": 6,
+  "P030": 6
+ }
+}

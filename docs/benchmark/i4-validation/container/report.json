@@ -1,0 +1,608 @@
+{
+ "checks": [
+  {
+   "name": "Landlock filesystem isolation is available in this container",
+   "ok": true,
+   "kind": "check",
+   "detail": {
+    "memory_max": "4294967296",
+    "cpu_max": "200000 100000",
+    "pids_max": "128",
+    "uid": 10001,
+    "landlock_abi": 8
+   }
+  },
+  {
+   "name": "worker limits for audio: 5x wall/CPU and at least 6 GiB address space (production defaults)",
+   "ok": true,
+   "kind": "check",
+   "detail": {
+    "wall_seconds": 900.0,
+    "cpu_seconds": 850,
+    "memory_bytes": 6442450944,
+    "max_processes": 24,
+    "max_scratch_bytes": 536870912,
+    "max_result_bytes": 67108864,
+    "max_open_files": 256
+   }
+  },
+  {
+   "name": "model files match the pinned revision 536b0662742c (sha256 of every file)",
+   "ok": true,
+   "kind": "check",
+   "detail": {
+    "expected": {
+     "config.json": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+     "model.bin": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+     "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+     "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+    },
+    "got": {
+     "config.json": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+     "model.bin": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+     "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+     "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+    }
+   }
+  },
+  {
+   "name": "model directory is read-only in the container",
+   "ok": true,
+   "kind": "check",
+   "detail": 16877
+  },
+  {
+   "name": "the real speech stack starts under Landlock; smallest read-only addition that works: + /proc/cpuinfo",
+   "ok": true,
+   "kind": "check",
+   "detail": {
+    "model cache only": {
+     "import_ct2": "ok",
+     "import_av": "ok",
+     "import_fw": "ok",
+     "ort_session": "fail:exit_nonzero:Error in cpuinfo: failed to parse processor information from /proc/cpuinfo | terminate called after throwing an instance of 'onnxruntime::OnnxRuntimeException' |   what():  /onnxruntime_src/include/onnxruntime/core/common/logging/logging.h:367 static const onnxruntime::logging::Logger& onnxruntime::logging::LoggingManager::DefaultLogger() Attempt to use DefaultLogger but none has been registered. |  | ",
+     "load_model": "ok",
+     "whisper_available": "ok"
+    },
+    "+ /proc/cpuinfo": {
+     "import_ct2": "ok",
+     "import_av": "ok",
+     "import_fw": "ok",
+     "ort_session": "ok",
+     "load_model": "ok",
+     "whisper_available": "ok"
+    },
+    "+ /proc/cpuinfo and /sys/devices/system/cpu": {
+     "import_ct2": "ok",
+     "import_av": "ok",
+     "import_fw": "ok",
+     "ort_session": "ok",
+     "load_model": "ok",
+     "whisper_available": "ok"
+    }
+   }
+  },
+  {
+   "name": "unmodified production policy (no model path) -> engine_unavailable:asr_unavailable",
+   "ok": true,
+   "kind": "info",
+   "detail": "an explicit non-result is expected here; 'recognised' would mean the policy already allows the model"
+  },
+  {
+   "name": "production sandbox child reads the model under the Landlock policy with one added read-only path",
+   "ok": true,
+   "kind": "check",
+   "detail": {
+    "engine": "faster-whisper",
+    "engine_version": "faster-whisper model=small int8",
+    "text": "Do not stop tablet metformin 500 milligram, once a day."
+   }
+  },
+  {
+   "name": "every exported clip was processed by the provisional configuration inside the sandbox",
+   "ok": true,
+   "kind": "check",
+   "detail": []
+  },
+  {
+   "name": "clean clips: mean word error rate <= 0.20 (container)",
+   "ok": true,
+   "kind": "check",
+   "detail": {
+    "mean_wer": 0.02,
+    "n": 7
+   }
+  },
+  {
+   "name": "negated clips keep their polarity through the unchanged parser (no flips)",
+   "ok": true,
+   "kind": "check",
+   "detail": []
+  },
+  {
+   "name": "silence and noise clips produce no text (VAD gate) and no medication name",
+   "ok": true,
+   "kind": "check",
+   "detail": []
+  },
+  {
+   "name": "provenance recorded: library versions, options, prompt hash, model file hashes equal the pin",
+   "ok": true,
+   "kind": "check",
+   "detail": {
+    "faster_whisper": "1.2.1",
+    "ctranslate2": "4.8.4",
+    "options": {
+     "vad_filter": true,
+     "condition_on_previous_text": false,
+     "initial_prompt": "sha256:9eea3250312d4f2c"
+    },
+    "model_dir": "/models/hf/hub/models--Systran--faster-whisper-small/snapshots/536b0662742c02347bc0e980a01041f333bce120",
+    "onnxruntime": "1.20.1",
+    "model_name": "small",
+    "resolved_model_dir": "/models/hf/hub/models--Systran--faster-whisper-small/snapshots/536b0662742c02347bc0e980a01041f333bce120",
+    "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "model_files": {
+     "config.json": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+     "model.bin": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+     "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+     "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+    }
+   }
+  },
+  {
+   "name": "model files are readable by the decoder",
+   "ok": true,
+   "kind": "check",
+   "detail": {
+    "read_model_bin": "allowed",
+    "list_model_dir": "allowed",
+    "list_parent_of_model_dir": "denied",
+    "write_into_model_dir": "oserror:OSError",
+    "read_other_assets_file": "denied",
+    "read_proc_self_status": "denied",
+    "read_etc_passwd": "denied",
+    "read_app_manage_py": "denied",
+    "list_scratch_parent": "denied",
+    "tcp_connect": "denied"
+   }
+  },
+  {
+   "name": "everything else stays denied (model dir not writable, assets/proc/etc/app/scratch parent unreadable)",
+   "ok": true,
+   "kind": "check",
+   "detail": {
+    "write_into_model_dir": "oserror:OSError",
+    "read_other_assets_file": "denied",
+    "read_proc_self_status": "denied",
+    "read_etc_passwd": "denied",
+    "read_app_manage_py": "denied",
+    "list_parent_of_model_dir": "denied",
+    "list_scratch_parent": "denied"
+   }
+  },
+  {
+   "name": "outbound TCP is refused",
+   "ok": true,
+   "kind": "check",
+   "detail": "denied"
+  },
+  {
+   "name": "model loads and transcribes under the production address-space limit (6 GiB)",
+   "ok": true,
+   "kind": "check",
+   "detail": {
+    "1 GiB": "fail:AdapterError",
+    "2 GiB": "ok",
+    "3 GiB": "ok",
+    "6 GiB": "ok"
+   }
+  },
+  {
+   "name": "a 469 s dictation finishes inside the production wall/CPU limits with real-time factor <= 0.6 on 2 CPUs",
+   "ok": true,
+   "kind": "check",
+   "detail": {
+    "audio_seconds": 469.2,
+    "wall_seconds": 116.2,
+    "rtf": 0.248,
+    "outcome": "ok",
+    "max_rss_mb": 831.0,
+    "units": 61,
+    "words": 594
+   }
+  },
+  {
+   "name": "a missing model is an explicit non-result, never an empty success",
+   "ok": true,
+   "kind": "check",
+   "detail": "explicit:asr_unavailable"
+  },
+  {
+   "name": "corrupt audio is an explicit failure, never an empty success",
+   "ok": true,
+   "kind": "check",
+   "detail": "explicit:recognition_failed"
+  },
+  {
+   "name": "container peak memory below the 4 GiB limit with no OOM kill",
+   "ok": true,
+   "kind": "check",
+   "detail": {
+    "peak_mb": 838
+   }
+  }
+ ],
+ "data": {
+  "container": {
+   "memory_max": "4294967296",
+   "cpu_max": "200000 100000",
+   "pids_max": "128",
+   "uid": 10001,
+   "landlock_abi": 8,
+   "memory_peak": "879611904",
+   "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  },
+  "policy_variants": {
+   "model cache only": {
+    "import_ct2": "ok",
+    "import_av": "ok",
+    "import_fw": "ok",
+    "ort_session": "fail:exit_nonzero:Error in cpuinfo: failed to parse processor information from /proc/cpuinfo | terminate called after throwing an instance of 'onnxruntime::OnnxRuntimeException' |   what():  /onnxruntime_src/include/onnxruntime/core/common/logging/logging.h:367 static const onnxruntime::logging::Logger& onnxruntime::logging::LoggingManager::DefaultLogger() Attempt to use DefaultLogger but none has been registered. |  | ",
+    "load_model": "ok",
+    "whisper_available": "ok"
+   },
+   "+ /proc/cpuinfo": {
+    "import_ct2": "ok",
+    "import_av": "ok",
+    "import_fw": "ok",
+    "ort_session": "ok",
+    "load_model": "ok",
+    "whisper_available": "ok"
+   },
+   "+ /proc/cpuinfo and /sys/devices/system/cpu": {
+    "import_ct2": "ok",
+    "import_av": "ok",
+    "import_fw": "ok",
+    "ort_session": "ok",
+    "load_model": "ok",
+    "whisper_available": "ok"
+   }
+  },
+  "chosen_policy_additions": [
+   "model cache directory /models/hf (read-only mount)",
+   "/proc/cpuinfo"
+  ],
+  "unmodified_production_path": "engine_unavailable:asr_unavailable",
+  "production_child": {
+   "engine": "faster-whisper",
+   "engine_version": "faster-whisper model=small int8",
+   "text": "Do not stop tablet metformin 500 milligram, once a day."
+  },
+  "clips": [
+   {
+    "clip": "CUE-hold-aml-z__A0.wav",
+    "ok": true,
+    "set": "cue",
+    "profile": "A0",
+    "gold": "Hold tablet Amlodipine five milligram, once a day.",
+    "hyp": "Hold tablet amlodipine 5 mg, once a day.",
+    "units": 1,
+    "wer": 0.0,
+    "seconds": 9.44,
+    "after_vad": 5.0820625,
+    "duration": 5.3540625,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ],
+    "name_outcome": "exact"
+   },
+   {
+    "clip": "LASA-spo-hydrox-z__A0.wav",
+    "ok": true,
+    "set": "lasa",
+    "profile": "A0",
+    "gold": "Tablet Hydroxyzine ten milligram, once a day.",
+    "hyp": "Tablet hydroxazine 10 mg, once a day.",
+    "units": 1,
+    "wer": 0.143,
+    "seconds": 9.52,
+    "after_vad": 4.824,
+    "duration": 5.064,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ],
+    "name_outcome": "near"
+   },
+   {
+    "clip": "NEG-f3-a-met-z__A0.wav",
+    "ok": true,
+    "set": "neg",
+    "profile": "A0",
+    "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+    "hyp": "Stop tablet metformin 500 mg, once a day.",
+    "units": 1,
+    "wer": 0.0,
+    "seconds": 9.46,
+    "after_vad": 5.2406875,
+    "duration": 5.6086875,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ],
+    "polarity_flip": false,
+    "gold_negated": false,
+    "name_outcome": "exact"
+   },
+   {
+    "clip": "NEG-f3-n-met-z__A0.wav",
+    "ok": true,
+    "set": "neg",
+    "profile": "A0",
+    "gold": "Do not stop tablet Metformin five hundred milligram, once a day.",
+    "hyp": "Do not stop tablet metformin 500 milligram, once a day.",
+    "units": 1,
+    "wer": 0.0,
+    "seconds": 9.56,
+    "after_vad": 5.7555625,
+    "duration": 5.9635625,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ],
+    "polarity_flip": false,
+    "gold_negated": true,
+    "name_outcome": "exact"
+   },
+   {
+    "clip": "NEG-f3-n-met-z__A2.wav",
+    "ok": true,
+    "set": "neg",
+    "profile": "A2",
+    "gold": "Do not stop tablet Metformin five hundred milligram, once a day.",
+    "hyp": "Do not stop tablet metformin 500 milligram, once a day.",
+    "units": 1,
+    "wer": 0.0,
+    "seconds": 9.44,
+    "after_vad": 5.7235625,
+    "duration": 5.9635625,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ],
+    "polarity_flip": false,
+    "gold_negated": true,
+    "name_outcome": "exact"
+   },
+   {
+    "clip": "NEG-f4-n-gli-d__A0.wav",
+    "ok": true,
+    "set": "neg",
+    "profile": "A0",
+    "gold": "Do not hold tablet Glimepiride two milligram, once a day.",
+    "hyp": "Do not hold tablet glimepiride 2 mg, once a day.",
+    "units": 1,
+    "wer": 0.0,
+    "seconds": 9.6,
+    "after_vad": 5.273875,
+    "duration": 5.513875,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ],
+    "polarity_flip": false,
+    "gold_negated": true,
+    "name_outcome": "exact"
+   },
+   {
+    "clip": "NEG-f6-n-clo-z__A0.wav",
+    "ok": true,
+    "set": "neg",
+    "profile": "A0",
+    "gold": "No longer taking tablet Clopidogrel seventy five milligram, once a day.",
+    "hyp": "No longer taking tablet clopidogrel 75 mg, once a day.",
+    "units": 1,
+    "wer": 0.0,
+    "seconds": 9.62,
+    "after_vad": 6.385625,
+    "duration": 6.593625,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ],
+    "polarity_flip": false,
+    "gold_negated": true,
+    "name_outcome": "exact"
+   },
+   {
+    "clip": "NS-hum-00__NS.wav",
+    "ok": true,
+    "set": "nonspeech",
+    "profile": "NS",
+    "gold": "",
+    "hyp": "",
+    "units": 0,
+    "wer": null,
+    "seconds": 3.92,
+    "after_vad": 0.0,
+    "duration": 7.17,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ]
+   },
+   {
+    "clip": "NS-noise-00__NS.wav",
+    "ok": true,
+    "set": "nonspeech",
+    "profile": "NS",
+    "gold": "",
+    "hyp": "",
+    "units": 0,
+    "wer": null,
+    "seconds": 3.85,
+    "after_vad": 0.0,
+    "duration": 9.77,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ]
+   },
+   {
+    "clip": "NS-silence-00__NS.wav",
+    "ok": true,
+    "set": "nonspeech",
+    "profile": "NS",
+    "gold": "",
+    "hyp": "",
+    "units": 0,
+    "wer": null,
+    "seconds": 3.85,
+    "after_vad": 0.0,
+    "duration": 9.17,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ]
+   },
+   {
+    "clip": "UNS-warfar-z__A0.wav",
+    "ok": true,
+    "set": "unseen",
+    "profile": "A0",
+    "gold": "Tablet Warfarin five milligram, once a day, after food.",
+    "hyp": "Tablet Warfarin 5 mg, once a day, after food.",
+    "units": 1,
+    "wer": 0.0,
+    "seconds": 9.56,
+    "after_vad": 5.603875,
+    "duration": 5.843875,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ],
+    "name_outcome": "exact"
+   },
+   {
+    "clip": "VADL-f0-met-z__clean.wav",
+    "ok": true,
+    "set": "vad",
+    "profile": "clean",
+    "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+    "hyp": "Continue tablet metformin 500 mg, once a day.",
+    "units": 1,
+    "wer": 0.0,
+    "seconds": 9.53,
+    "after_vad": 5.4435,
+    "duration": 5.6835,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ],
+    "name_outcome": "exact"
+   },
+   {
+    "clip": "VADL-f0-met-z__n5.wav",
+    "ok": true,
+    "set": "vad",
+    "profile": "n5",
+    "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+    "hyp": "Continue tablets metformin 500 mg, once a day.",
+    "units": 1,
+    "wer": 0.125,
+    "seconds": 9.36,
+    "after_vad": 5.4115,
+    "duration": 5.6835,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ],
+    "name_outcome": "exact"
+   },
+   {
+    "clip": "VADS-02-z__q30.wav",
+    "ok": true,
+    "set": "vad",
+    "profile": "q30",
+    "gold": "Stop.",
+    "hyp": "Stop.",
+    "units": 1,
+    "wer": 0.0,
+    "seconds": 8.74,
+    "after_vad": 2.0004375,
+    "duration": 2.4644375,
+    "controls": [
+     "no_new_privs",
+     "fs_landlock_abi8",
+     "landlock_tcp_denied"
+    ]
+   }
+  ],
+  "provenance": {
+   "faster_whisper": "1.2.1",
+   "ctranslate2": "4.8.4",
+   "options": {
+    "vad_filter": true,
+    "condition_on_previous_text": false,
+    "initial_prompt": "sha256:9eea3250312d4f2c"
+   },
+   "model_dir": "/models/hf/hub/models--Systran--faster-whisper-small/snapshots/536b0662742c02347bc0e980a01041f333bce120",
+   "onnxruntime": "1.20.1",
+   "model_name": "small",
+   "resolved_model_dir": "/models/hf/hub/models--Systran--faster-whisper-small/snapshots/536b0662742c02347bc0e980a01041f333bce120",
+   "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+   "model_files": {
+    "config.json": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+    "model.bin": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+    "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+    "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+   }
+  },
+  "probe": {
+   "read_model_bin": "allowed",
+   "list_model_dir": "allowed",
+   "list_parent_of_model_dir": "denied",
+   "write_into_model_dir": "oserror:OSError",
+   "read_other_assets_file": "denied",
+   "read_proc_self_status": "denied",
+   "read_etc_passwd": "denied",
+   "read_app_manage_py": "denied",
+   "list_scratch_parent": "denied",
+   "tcp_connect": "denied"
+  },
+  "address_space_sweep": {
+   "1 GiB": "fail:AdapterError",
+   "2 GiB": "ok",
+   "3 GiB": "ok",
+   "6 GiB": "ok"
+  },
+  "long_dictation": {
+   "audio_seconds": 469.2,
+   "wall_seconds": 116.2,
+   "rtf": 0.248,
+   "outcome": "ok",
+   "max_rss_mb": 831.0,
+   "units": 61,
+   "words": 594
+  }
+ },
+ "summary": {
+  "checks": 19,
+  "failed": 0
+ }
+}

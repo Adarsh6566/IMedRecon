@@ -1,0 +1,23 @@
+PASS  Landlock filesystem isolation is available in this container 
+PASS  worker limits for audio: 5x wall/CPU and at least 6 GiB address space (production defaults) 
+PASS  model files match the pinned revision 536b0662742c (sha256 of every file) 
+PASS  model directory is read-only in the container 
+model cache only {"import_ct2": "ok", "import_av": "ok", "import_fw": "ok", "ort_session": "fail:exit_nonzero:Error in cpuinfo: failed to parse processor information from /proc/cpuinfo | terminate called after throwing an instance of 'onnxruntime::OnnxRuntimeException' |   what():  /onnxruntime_src/include/onnxruntime/core/common/logging/logging.h:367 static const onnxruntime::logging::Logger& onnxruntime::logging::LoggingManager::DefaultLogger() Attempt to use DefaultLogger but none has been registered. |  | ", "load_model": "ok", "whisper_available": "ok"}
++ /proc/cpuinfo {"import_ct2": "ok", "import_av": "ok", "import_fw": "ok", "ort_session": "ok", "load_model": "ok", "whisper_available": "ok"}
++ /proc/cpuinfo and /sys/devices/system/cpu {"import_ct2": "ok", "import_av": "ok", "import_fw": "ok", "ort_session": "ok", "load_model": "ok", "whisper_available": "ok"}
+PASS  the real speech stack starts under Landlock; smallest read-only addition that works: + /proc/cpuinfo 
+PASS  unmodified production policy (no model path) -> engine_unavailable:asr_unavailable 
+PASS  production sandbox child reads the model under the Landlock policy with one added read-only path 
+PASS  every exported clip was processed by the provisional configuration inside the sandbox 
+PASS  clean clips: mean word error rate <= 0.20 (container) 
+PASS  negated clips keep their polarity through the unchanged parser (no flips) 
+PASS  silence and noise clips produce no text (VAD gate) and no medication name 
+PASS  provenance recorded: library versions, options, prompt hash, model file hashes equal the pin 
+PASS  model files are readable by the decoder 
+PASS  everything else stays denied (model dir not writable, assets/proc/etc/app/scratch parent unreadable) 
+PASS  outbound TCP is refused 
+PASS  model loads and transcribes under the production address-space limit (6 GiB) 
+PASS  a 469 s dictation finishes inside the production wall/CPU limits with real-time factor <= 0.6 on 2 CPUs 
+PASS  a missing model is an explicit non-result, never an empty success 
+PASS  corrupt audio is an explicit failure, never an empty success 
+PASS  container peak memory below the 4 GiB limit with no OOM kill 

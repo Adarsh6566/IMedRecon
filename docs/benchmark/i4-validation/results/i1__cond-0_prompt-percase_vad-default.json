@@ -1,0 +1,300 @@
+{
+ "config": {
+  "cond": "0",
+  "prompt": "percase",
+  "vad": "default"
+ },
+ "controls": {
+  "false_transcription_rate_all": 0.0,
+  "kinds": {
+   "noise": {
+    "clips": 12,
+    "clips_with_text": 0,
+    "examples": [],
+    "words_per_minute": 0.0
+   },
+   "room_tone": {
+    "clips": 12,
+    "clips_with_text": 0,
+    "examples": [],
+    "words_per_minute": 0.0
+   },
+   "silence": {
+    "clips": 12,
+    "clips_with_text": 0,
+    "examples": [],
+    "words_per_minute": 0.0
+   }
+  }
+ },
+ "extraction": {
+  "A0": {
+   "e3": {
+    "event_pairs_f1": 0.9261477045908184,
+    "invented_status_rate": 0.0,
+    "lineage_pairs_f1": 0.9275534441805225,
+    "provenance_valid_rate": 1.0,
+    "relationships_f1": 0.6738351254480287,
+    "value_choice_rate": 0.6
+   },
+   "fields": {
+    "correct": 2231,
+    "extra": 80,
+    "gold": 2247,
+    "missed_flagged": 4,
+    "missed_silent": 0,
+    "no_statement": 12,
+    "wrong": 0
+   },
+   "identity": {
+    "f1": 0.9483333333333334,
+    "fn": 62,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 0.901743264659271,
+    "tp": 569
+   }
+  },
+  "A1": {
+   "e3": {
+    "event_pairs_f1": 0.9250749250749251,
+    "invented_status_rate": 0.0,
+    "lineage_pairs_f1": 0.9273411205701841,
+    "provenance_valid_rate": 1.0,
+    "relationships_f1": 0.6785714285714286,
+    "value_choice_rate": 0.6
+   },
+   "fields": {
+    "correct": 2230,
+    "extra": 80,
+    "gold": 2247,
+    "missed_flagged": 3,
+    "missed_silent": 0,
+    "no_statement": 13,
+    "wrong": 1
+   },
+   "identity": {
+    "f1": 0.9483333333333334,
+    "fn": 62,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 0.901743264659271,
+    "tp": 569
+   }
+  },
+  "A2": {
+   "e3": {
+    "event_pairs_f1": 0.9167502507522568,
+    "invented_status_rate": 0.0,
+    "lineage_pairs_f1": 0.9171314741035856,
+    "provenance_valid_rate": 1.0,
+    "relationships_f1": 0.635036496350365,
+    "value_choice_rate": 0.6
+   },
+   "fields": {
+    "correct": 2215,
+    "extra": 79,
+    "gold": 2247,
+    "missed_flagged": 4,
+    "missed_silent": 4,
+    "no_statement": 24,
+    "wrong": 0
+   },
+   "identity": {
+    "f1": 0.9463986599664992,
+    "fn": 63,
+    "fp": 1,
+    "precision": 0.9982332155477032,
+    "recall": 0.8996815286624203,
+    "tp": 565
+   }
+  }
+ },
+ "profiles": {
+  "A0": {
+   "asr": {
+    "audio_seconds": 873.2309999999997,
+    "calibration_words": 986,
+    "cer": 0.010938924339106655,
+    "character_accuracy": 0.9890610756608933,
+    "clips": 62,
+    "clips_perfect": 0.5967741935483871,
+    "drug_name": {
+     "exact": 0.8879310344827587,
+     "miss": 0.08620689655172414,
+     "n": 116,
+     "near_1_edit": 0.02586206896551724
+    },
+    "ece": 0.06265353342886948,
+    "gap_words_per_clip": 0.22580645161290322,
+    "gold_lines": 134,
+    "language_counts": {
+     "en": 132
+    },
+    "language_en_fraction": 1.0,
+    "lines_with_no_text": 0.0,
+    "median_end_error_s": 0.8464999999999989,
+    "median_start_error_s": 0.2410000000000001,
+    "number_unit_error_rate": 0.05128205128205132,
+    "number_unit_pairs": 117,
+    "real_time_factor": 3.4659649407774205,
+    "wall_seconds": 3026.5880312000063,
+    "wer": 0.038922155688622756
+   },
+   "leak": {
+    "lines": 134,
+    "lines_with_unspoken_catalogue_term": 1,
+    "lines_with_unspoken_prompt_term": 0
+   },
+   "names": {
+    "absent_from_prompt": {
+     "exact": 4,
+     "miss": 1,
+     "near": 1
+    },
+    "in_prompt": {
+     "exact": 99,
+     "miss": 9,
+     "near": 2
+    }
+   }
+  },
+  "A1": {
+   "asr": {
+    "audio_seconds": 873.2309999999997,
+    "calibration_words": 989,
+    "cer": 0.014433302947432392,
+    "character_accuracy": 0.9855666970525676,
+    "clips": 62,
+    "clips_perfect": 0.5483870967741935,
+    "drug_name": {
+     "exact": 0.896551724137931,
+     "miss": 0.07758620689655173,
+     "n": 116,
+     "near_1_edit": 0.02586206896551724
+    },
+    "ece": 0.07533899383381158,
+    "gap_words_per_clip": 0.0,
+    "gold_lines": 134,
+    "language_counts": {
+     "en": 127
+    },
+    "language_en_fraction": 1.0,
+    "lines_with_no_text": 0.0,
+    "median_end_error_s": 0.8569999999999993,
+    "median_start_error_s": 0.26,
+    "number_unit_error_rate": 0.07692307692307687,
+    "number_unit_pairs": 117,
+    "real_time_factor": 0.4885705309362523,
+    "wall_seconds": 426.6349332999944,
+    "wer": 0.05089820359281437
+   },
+   "leak": {
+    "lines": 134,
+    "lines_with_unspoken_catalogue_term": 2,
+    "lines_with_unspoken_prompt_term": 1,
+    "name_wrong_and_other_prompt_term_present_in_prompt": 1
+   },
+   "names": {
+    "absent_from_prompt": {
+     "exact": 4,
+     "near": 2
+    },
+    "in_prompt": {
+     "exact": 100,
+     "miss": 9,
+     "near": 1
+    }
+   }
+  },
+  "A2": {
+   "asr": {
+    "audio_seconds": 873.2309999999997,
+    "calibration_words": 995,
+    "cer": 0.022941355211182013,
+    "character_accuracy": 0.977058644788818,
+    "clips": 62,
+    "clips_perfect": 0.45161290322580644,
+    "drug_name": {
+     "exact": 0.8189655172413793,
+     "miss": 0.13793103448275862,
+     "n": 116,
+     "near_1_edit": 0.04310344827586207
+    },
+    "ece": 0.07504254351893089,
+    "gap_words_per_clip": 0.016129032258064516,
+    "gold_lines": 134,
+    "language_counts": {
+     "en": 132
+    },
+    "language_en_fraction": 1.0,
+    "lines_with_no_text": 0.0,
+    "median_end_error_s": 0.8740000000000014,
+    "median_start_error_s": 0.2360000000000002,
+    "number_unit_error_rate": 0.05982905982905984,
+    "number_unit_pairs": 117,
+    "real_time_factor": 1.2532028277740894,
+    "wall_seconds": 1094.3355584999954,
+    "wer": 0.0658682634730539
+   },
+   "leak": {
+    "lines": 134,
+    "lines_with_unspoken_catalogue_term": 6,
+    "lines_with_unspoken_prompt_term": 5,
+    "name_wrong_and_other_prompt_term_present_absent_from_prompt": 1,
+    "name_wrong_and_other_prompt_term_present_in_prompt": 4
+   },
+   "names": {
+    "absent_from_prompt": {
+     "exact": 3,
+     "miss": 2,
+     "near": 1
+    },
+    "in_prompt": {
+     "exact": 92,
+     "miss": 14,
+     "near": 4
+    }
+   }
+  }
+ },
+ "suite": "i1",
+ "versions": {
+  "ctranslate2": "4.8.4",
+  "faster_whisper": "1.2.1",
+  "model": "small",
+  "onnxruntime": "1.20.1"
+ },
+ "vocab_sizes": {
+  "P001": 2,
+  "P002": 3,
+  "P003": 8,
+  "P004": 6,
+  "P005": 8,
+  "P006": 7,
+  "P007": 3,
+  "P008": 2,
+  "P009": 3,
+  "P010": 2,
+  "P011": 2,
+  "P012": 6,
+  "P013": 5,
+  "P014": 3,
+  "P015": 2,
+  "P016": 1,
+  "P017": 6,
+  "P018": 8,
+  "P019": 5,
+  "P020": 8,
+  "P021": 2,
+  "P022": 3,
+  "P023": 4,
+  "P024": 6,
+  "P025": 2,
+  "P026": 3,
+  "P027": 8,
+  "P028": 2,
+  "P029": 6,
+  "P030": 6
+ }
+}

@@ -1,0 +1,1323 @@
+{
+ "audio_seconds": 513.4,
+ "config": {
+  "cond": "0",
+  "prompt": "catalogue",
+  "vad": "default"
+ },
+ "prompt_terms": 40,
+ "rows": [
+  {
+   "after_vad": 5.603875,
+   "duration": 5.843875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Warfarin five milligram, once a day, after food.",
+   "hyp": "Tablet Warfarin 5 mg, once a day, after food.",
+   "id": "UNS-warfar-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.603875,
+   "duration": 5.843875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Warfarin five milligram, once a day, after food.",
+   "hyp": "Tablet warfarin 5 milligram, once a day, after food.",
+   "id": "UNS-warfar-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.3486875,
+   "duration": 6.5886875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Digoxin point two five milligram, once a day, after food.",
+   "hyp": "Tablet Dijoxin.25 mg, once a day, after food.",
+   "id": "UNS-digoxi-z",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A0",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.3486875,
+   "duration": 6.5886875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Digoxin point two five milligram, once a day, after food.",
+   "hyp": "Tablet Dijoxin 0.25 milligram, once a day, after food.",
+   "id": "UNS-digoxi-z",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A2",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.918875,
+   "duration": 6.158875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Furosemide forty milligram, once a day, after food.",
+   "hyp": "Tablet furosamide 40 mg, once a day, after food.",
+   "id": "UNS-furose-z",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A0",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.918875,
+   "duration": 6.158875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Furosemide forty milligram, once a day, after food.",
+   "hyp": "Tablet Furosamide 40 mg, once a day, after food.",
+   "id": "UNS-furose-z",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A2",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.768625,
+   "duration": 6.008625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Prednisolone ten milligram, once a day, after food.",
+   "hyp": "Tablet-prednis alone 10 mg, once a day, after food.",
+   "id": "UNS-predni-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.768625,
+   "duration": 6.008625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Prednisolone ten milligram, once a day, after food.",
+   "hyp": "Tablet-credmissalone, 10 mg, once a day, after food.",
+   "id": "UNS-predni-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.2836875,
+   "duration": 6.5236875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Ibuprofen four hundred milligram, once a day, after food.",
+   "hyp": "Tablet Ibuprofen 400 mg, once a day, after food.",
+   "id": "UNS-ibupro-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.2836875,
+   "duration": 6.5236875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Ibuprofen four hundred milligram, once a day, after food.",
+   "hyp": "Tablet-by-view Crofen, 400 mg, once a day, after food.",
+   "id": "UNS-ibupro-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.8438125,
+   "duration": 6.0838125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Omeprazole twenty milligram, once a day, after food.",
+   "hyp": "Tablet omeprazole 20 mg, once a day, after food.",
+   "id": "UNS-omepra-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.8118125,
+   "duration": 6.0838125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Omeprazole twenty milligram, once a day, after food.",
+   "hyp": "Tablet omeprazole 20 mg, once a day, after food.",
+   "id": "UNS-omepra-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.8236875,
+   "duration": 6.0636875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Simvastatin twenty milligram, once a day, after food.",
+   "hyp": "Tablet Simvastatin 20 mg, once a day, after food.",
+   "id": "UNS-simvas-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.8236875,
+   "duration": 6.0636875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Simvastatin twenty milligram, once a day, after food.",
+   "hyp": "Tablet Simpastatin 20 mg, once a day, after food.",
+   "id": "UNS-simvas-z",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A2",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.4636875,
+   "duration": 6.7036875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Ciprofloxacin five hundred milligram, once a day, after food.",
+   "hyp": "Tablet Ciprofloxus and 500 mg, once a day, after food.",
+   "id": "UNS-ciprof-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.4636875,
+   "duration": 6.7036875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Ciprofloxacin five hundred milligram, once a day, after food.",
+   "hyp": "Tablet-sicrofloxis in 500 mg, once a day, after food.",
+   "id": "UNS-ciprof-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.2686875,
+   "duration": 6.5086875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Doxycycline one hundred milligram, once a day, after food.",
+   "hyp": "Tablet doxycycline 100 mg, once a day, after food.",
+   "id": "UNS-doxycy-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.2686875,
+   "duration": 6.5086875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Doxycycline one hundred milligram, once a day, after food.",
+   "hyp": "Tablet Doxa Cyclean 100 mg, once a day, after food.",
+   "id": "UNS-doxycy-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.793875,
+   "duration": 6.033875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Sertraline fifty milligram, once a day, after food.",
+   "hyp": "Tablet searcher line 50 mg, once a day, after food.",
+   "id": "UNS-sertra-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.793875,
+   "duration": 6.033875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Sertraline fifty milligram, once a day, after food.",
+   "hyp": "Tablet searcher line 50 mg, once a day, after food.",
+   "id": "UNS-sertra-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.9086875,
+   "duration": 6.1486875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Amitriptyline ten milligram, once a day, after food.",
+   "hyp": "Tablet Amitriptoline 10 mg, once a day, after food.",
+   "id": "UNS-amitri-z",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A0",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.9086875,
+   "duration": 6.1486875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Amitriptyline ten milligram, once a day, after food.",
+   "hyp": "Tablet Amatryptoline 10 mg, once a day, after food.",
+   "id": "UNS-amitri-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.088625,
+   "duration": 6.328625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Gabapentin three hundred milligram, once a day, after food.",
+   "hyp": "Tablet Gabapentin 300 mg, once a day, after food.",
+   "id": "UNS-gabape-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.088625,
+   "duration": 6.328625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Gabapentin three hundred milligram, once a day, after food.",
+   "hyp": "Tablet Gavapentin 300 mg, once a day, after food.",
+   "id": "UNS-gabape-z",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A2",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.7236875,
+   "duration": 5.9636875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Tramadol fifty milligram, once a day, after food.",
+   "hyp": "Tablet Tramadol 50 mg, once a day, after food.",
+   "id": "UNS-tramad-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.7236875,
+   "duration": 5.9636875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Tramadol fifty milligram, once a day, after food.",
+   "hyp": "Tablet Tramadol 50 mg, once a day, after food.",
+   "id": "UNS-tramad-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.6386875,
+   "duration": 5.8786875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Lisinopril ten milligram, once a day, after food.",
+   "hyp": "Tablet listenapril 10 mg, once a day, after food.",
+   "id": "UNS-lisino-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.6386875,
+   "duration": 5.8786875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Lisinopril ten milligram, once a day, after food.",
+   "hyp": "Tablet listenaphril 10 mg, once a day, after food.",
+   "id": "UNS-lisino-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.568625,
+   "duration": 6.808625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Bisoprolol two point five milligram, once a day, after food.",
+   "hyp": "Tablet by Soprolol 2.5 mg, once a day, after food.",
+   "id": "UNS-bisopr-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.568625,
+   "duration": 6.808625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Bisoprolol two point five milligram, once a day, after food.",
+   "hyp": "Tablet by Sokolol 2.5 mg, once a day, after food.",
+   "id": "UNS-bisopr-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.5485625,
+   "duration": 6.7885625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Spironolactone twenty five milligram, once a day, after food.",
+   "hyp": "Tablets Peronolactone 25 mg, once a day, after food.",
+   "id": "UNS-spiron-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.5485625,
+   "duration": 6.7885625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Spironolactone twenty five milligram, once a day, after food.",
+   "hyp": "Tablets Peronolactome 25 mg, once a day, after food.",
+   "id": "UNS-spiron-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.3335,
+   "duration": 6.5735,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Carbamazepine two hundred milligram, once a day, after food.",
+   "hyp": "Tablet carbamazepine 200 mg, once a day, after food.",
+   "id": "UNS-carbam-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.3335,
+   "duration": 6.5735,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Carbamazepine two hundred milligram, once a day, after food.",
+   "hyp": "Tablet carbamazepine 200 mg, once a day, after food.",
+   "id": "UNS-carbam-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.2635,
+   "duration": 6.5035,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Allopurinol one hundred milligram, once a day, after food.",
+   "hyp": "Tablet Allopurinol 100 mg, once a day, after food.",
+   "id": "UNS-allopu-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.2635,
+   "duration": 6.5035,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Allopurinol one hundred milligram, once a day, after food.",
+   "hyp": "Tablet allopurinol 100 mg, once a day, after food.",
+   "id": "UNS-allopu-z",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.5235,
+   "duration": 6.7635,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Levetiracetam five hundred milligram, once a day, after food.",
+   "hyp": "Tablet Levatyracetam 500 mg, once a day, after food.",
+   "id": "UNS-leveti-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.4915,
+   "duration": 6.7635,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Levetiracetam five hundred milligram, once a day, after food.",
+   "hyp": "Tablet Levitai Race Attempt 500mg, once a day, after food.",
+   "id": "UNS-leveti-z",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    4,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.3284375,
+   "duration": 6.5684375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Ranitidine one hundred fifty milligram, once a day, after food.",
+   "hyp": "Tablet ranididine 150 mg, once a day, after food.",
+   "id": "UNS-raniti-z",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A0",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.2964375,
+   "duration": 6.5684375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Ranitidine one hundred fifty milligram, once a day, after food.",
+   "hyp": "Tabla granitidine 150 mg, once a day, after food.",
+   "id": "UNS-raniti-z",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.6989375,
+   "duration": 5.9389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Warfarin five milligram, once a day, after food.",
+   "hyp": "Tablet warfarin 5 mg, once a day, after food.",
+   "id": "UNS-warfar-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.6989375,
+   "duration": 5.9389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Warfarin five milligram, once a day, after food.",
+   "hyp": "Tablet warfare in 5 milligram, once a day, after food.",
+   "id": "UNS-warfar-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.4038125,
+   "duration": 6.6438125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Digoxin point two five milligram, once a day, after food.",
+   "hyp": "Tablet digoxin.25 mg, once a day, after food.",
+   "id": "UNS-digoxi-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.4038125,
+   "duration": 6.6438125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Digoxin point two five milligram, once a day, after food.",
+   "hyp": "Tablet Dijoxin.25 mg, once a day, after food.",
+   "id": "UNS-digoxi-d",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.05375,
+   "duration": 6.29375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Furosemide forty milligram, once a day, after food.",
+   "hyp": "Tablet furosamide 40 mg, once a day, after food.",
+   "id": "UNS-furose-d",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A0",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.05375,
+   "duration": 6.29375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Furosemide forty milligram, once a day, after food.",
+   "hyp": "Tablet furosamide 40 mg, once a day, after food.",
+   "id": "UNS-furose-d",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A2",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.888875,
+   "duration": 6.128875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Prednisolone ten milligram, once a day, after food.",
+   "hyp": "Tablet Prednisol own 10 mg, once a day, after food.",
+   "id": "UNS-predni-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.888875,
+   "duration": 6.128875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Prednisolone ten milligram, once a day, after food.",
+   "hyp": "Tablet-printness I'll own 10 mg, once a day, after food.",
+   "id": "UNS-predni-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    4,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.36375,
+   "duration": 6.60375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Ibuprofen four hundred milligram, once a day, after food.",
+   "hyp": "Tablet Ibuprofen 400 mg, once a day, after food.",
+   "id": "UNS-ibupro-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.36375,
+   "duration": 6.60375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Ibuprofen four hundred milligram, once a day, after food.",
+   "hyp": "Tablet ID Profen 400 mg, once a day, after food.",
+   "id": "UNS-ibupro-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.0438125,
+   "duration": 6.2838125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Omeprazole twenty milligram, once a day, after food.",
+   "hyp": "Tablet omeprazole 20 mg, once a day, after food.",
+   "id": "UNS-omepra-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.0438125,
+   "duration": 6.2838125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Omeprazole twenty milligram, once a day, after food.",
+   "hyp": "Tablet omeprazole 20 mg, once a day, after food.",
+   "id": "UNS-omepra-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.9738125,
+   "duration": 6.2138125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Simvastatin twenty milligram, once a day, after food.",
+   "hyp": "Tablets and Vastatin 20 mg, once a day, after food.",
+   "id": "UNS-simvas-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    3,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.9738125,
+   "duration": 6.2138125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Simvastatin twenty milligram, once a day, after food.",
+   "hyp": "Tablets and pastat in 20 mg, once a day, after food.",
+   "id": "UNS-simvas-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    4,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.6486875,
+   "duration": 6.8886875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Ciprofloxacin five hundred milligram, once a day, after food.",
+   "hyp": "Tablet Ciprofloxacin 500 mg, once a day, after food.",
+   "id": "UNS-ciprof-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.6486875,
+   "duration": 6.8886875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Ciprofloxacin five hundred milligram, once a day, after food.",
+   "hyp": "Tablet Ziproploxacin 500 mg, once a day, after food.",
+   "id": "UNS-ciprof-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.45875,
+   "duration": 6.69875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Doxycycline one hundred milligram, once a day, after food.",
+   "hyp": "Tablet Doxycycline 100 mg, once a day, after food.",
+   "id": "UNS-doxycy-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.45875,
+   "duration": 6.69875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Doxycycline one hundred milligram, once a day, after food.",
+   "hyp": "Tablet Doxocycline 100 mg, once a day, after food.",
+   "id": "UNS-doxycy-d",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A2",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.9438125,
+   "duration": 6.1838125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Sertraline fifty milligram, once a day, after food.",
+   "hyp": "Tablet search-reline 50 mg, once a day, after food.",
+   "id": "UNS-sertra-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.9438125,
+   "duration": 6.1838125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Sertraline fifty milligram, once a day, after food.",
+   "hyp": "Tablet search relied 50 mg, once a day, after food.",
+   "id": "UNS-sertra-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.9638125,
+   "duration": 6.2038125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Amitriptyline ten milligram, once a day, after food.",
+   "hyp": "Tablet amitriptyline 10 mg, once a day, after food.",
+   "id": "UNS-amitri-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.9318125,
+   "duration": 6.2038125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Amitriptyline ten milligram, once a day, after food.",
+   "hyp": "Tablet Amatrypiline 10 mg, once a day, after food.",
+   "id": "UNS-amitri-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.3236875,
+   "duration": 6.5636875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Gabapentin three hundred milligram, once a day, after food.",
+   "hyp": "Tablet Gabapentin 300 mg, once a day, after food.",
+   "id": "UNS-gabape-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.3236875,
+   "duration": 6.5636875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Gabapentin three hundred milligram, once a day, after food.",
+   "hyp": "Tablet Gabapendin 300 mg, once a day, after food.",
+   "id": "UNS-gabape-d",
+   "meta": {},
+   "name_outcome": "near",
+   "profile": "A2",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.888875,
+   "duration": 6.128875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Tramadol fifty milligram, once a day, after food.",
+   "hyp": "Tablet Tramadol 50 mg, once a day, after food.",
+   "id": "UNS-tramad-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.856875,
+   "duration": 6.128875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Tramadol fifty milligram, once a day, after food.",
+   "hyp": "Tablet tramadol 50 mg, once a day, after food.",
+   "id": "UNS-tramad-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.74375,
+   "duration": 5.98375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Lisinopril ten milligram, once a day, after food.",
+   "hyp": "Tablet listenapril 10 mg, once a day, after food.",
+   "id": "UNS-lisino-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 5.74375,
+   "duration": 5.98375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Lisinopril ten milligram, once a day, after food.",
+   "hyp": "Tablet-lessenapril 10 mg, once a day, after food.",
+   "id": "UNS-lisino-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.6936875,
+   "duration": 6.9336875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Bisoprolol two point five milligram, once a day, after food.",
+   "hyp": "Tablet by Soprolol 2.5 mg, once a day, after food.",
+   "id": "UNS-bisopr-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.6936875,
+   "duration": 6.9336875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Bisoprolol two point five milligram, once a day, after food.",
+   "hyp": "Tablet-bisoprolol 2.5 mg, once a day, after food.",
+   "id": "UNS-bisopr-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.6836875,
+   "duration": 6.9236875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Spironolactone twenty five milligram, once a day, after food.",
+   "hyp": "Tablet Spironolactone 25 mg, once a day, after food.",
+   "id": "UNS-spiron-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.6516875,
+   "duration": 6.9236875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Spironolactone twenty five milligram, once a day, after food.",
+   "hyp": "Tablets for Onolactone 25 milligram, once a day, after food.",
+   "id": "UNS-spiron-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    3,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.488625,
+   "duration": 6.728625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Carbamazepine two hundred milligram, once a day, after food.",
+   "hyp": "Tablet carbamazepine 200 mg, once a day, after food.",
+   "id": "UNS-carbam-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A0",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.456625,
+   "duration": 6.728625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Carbamazepine two hundred milligram, once a day, after food.",
+   "hyp": "Tablet carbamazepine 200 mg, once a day, after food.",
+   "id": "UNS-carbam-d",
+   "meta": {},
+   "name_outcome": "exact",
+   "profile": "A2",
+   "wer": [
+    0,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.3986875,
+   "duration": 6.6386875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Allopurinol one hundred milligram, once a day, after food.",
+   "hyp": "Tablet alapurinol 100 mg, once a day, after food.",
+   "id": "UNS-allopu-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.3666875,
+   "duration": 6.6386875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Allopurinol one hundred milligram, once a day, after food.",
+   "hyp": "Tablet-alipurinol 100 mg, once a day, after food.",
+   "id": "UNS-allopu-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    2,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.768625,
+   "duration": 7.008625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Levetiracetam five hundred milligram, once a day, after food.",
+   "hyp": "Tablet Levitaracetam 500 mg, once a day, after food.",
+   "id": "UNS-leveti-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.768625,
+   "duration": 7.008625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Levetiracetam five hundred milligram, once a day, after food.",
+   "hyp": "Tablet Levatyracetam 500 mg, once a day, after food.",
+   "id": "UNS-leveti-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    1,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.5985625,
+   "duration": 6.8385625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Ranitidine one hundred fifty milligram, once a day, after food.",
+   "hyp": "Tablet ran at a dine 150 mg, once a day, after food.",
+   "id": "UNS-raniti-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A0",
+   "wer": [
+    4,
+    9
+   ]
+  },
+  {
+   "after_vad": 6.5985625,
+   "duration": 6.8385625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Tablet Ranitidine one hundred fifty milligram, once a day, after food.",
+   "hyp": "Tablet ran at a 950 milligram, once a day, after food.",
+   "id": "UNS-raniti-d",
+   "meta": {},
+   "name_outcome": "miss",
+   "profile": "A2",
+   "wer": [
+    4,
+    9
+   ]
+  }
+ ],
+ "suite": "unseen",
+ "summary": {
+  "A0": {
+   "empty": 0.0,
+   "lines": 40,
+   "lines_with_other_prompt_or_catalogue_term": 0.0,
+   "name": {
+    "exact": 0.5,
+    "miss": 0.375,
+    "near": 0.125
+   },
+   "wer": 0.09444444444444444
+  },
+  "A2": {
+   "empty": 0.0,
+   "lines": 40,
+   "lines_with_other_prompt_or_catalogue_term": 0.0,
+   "name": {
+    "exact": 0.225,
+    "miss": 0.55,
+    "near": 0.225
+   },
+   "wer": 0.16944444444444445
+  }
+ },
+ "versions": {
+  "ctranslate2": "4.8.4",
+  "faster_whisper": "1.2.1",
+  "model": "small",
+  "onnxruntime": "1.20.1"
+ },
+ "wall_seconds": 756.8
+}
