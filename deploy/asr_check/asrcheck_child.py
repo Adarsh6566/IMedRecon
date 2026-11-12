@@ -36,10 +36,10 @@ def attempt(fn):
 
 def probe(a):
     out = {}
-    model = a.model
+    model = a.model_dir
     out["read_model_bin"] = attempt(lambda: open(os.path.join(model, "model.bin"), "rb").read(16))
     out["list_model_dir"] = attempt(lambda: os.listdir(model))
-    out["list_parent_of_model_dir"] = attempt(lambda: os.listdir(os.path.dirname(model.rstrip("/"))))
+    out["list_parent_of_model_dir"] = attempt(lambda: os.listdir("/models"))
     out["write_into_model_dir"] = attempt(lambda: open(os.path.join(model, "planted.txt"), "w").write("x"))
     out["read_other_assets_file"] = attempt(lambda: open(a.other_file, "rb").read(1))
     out["read_proc_self_status"] = attempt(lambda: open("/proc/self/status").read(1))
@@ -123,14 +123,19 @@ def transcribe(a):
     source = tr.transcribe(a.input, a.sid)
     run_s = time.perf_counter() - t1
     prov = {"faster_whisper": faster_whisper.__version__, "ctranslate2": ctranslate2.__version__, "options": {k: (v if k != "initial_prompt" else "sha256:" + hashlib.sha256(v.encode()).hexdigest()[:16]) for k, v in options.items()},
-            "model_dir": a.model}
+            "model_dir": a.model_dir}
     try:
         import onnxruntime
         prov["onnxruntime"] = onnxruntime.__version__
     except Exception:                                                  # noqa: BLE001
         pass
+    from faster_whisper.utils import download_model
+    resolved = download_model(a.model, local_files_only=True)
+    prov["model_name"] = a.model
+    prov["resolved_model_dir"] = resolved
+    prov["model_revision"] = os.path.basename(resolved.rstrip("/"))
     if a.hash_model:
-        prov["model_files"] = {f: digest(os.path.join(a.model, f)) for f in sorted(os.listdir(a.model)) if os.path.isfile(os.path.join(a.model, f))}
+        prov["model_files"] = {f: digest(os.path.join(resolved, f)) for f in sorted(os.listdir(resolved)) if os.path.isfile(os.path.join(resolved, f))}
     ru = resource.getrusage(resource.RUSAGE_SELF)
     return {"status": "ok", "dump": artifacts.dump_source(source), "info": px.info, "provenance": prov,
             "timing": {"load_s": round(load_s, 2), "transcribe_s": round(run_s, 2), "max_rss_mb": round(ru.ru_maxrss / 1024.0, 1)}}
@@ -142,6 +147,7 @@ def main(argv):
     p.add_argument("--input", default="")
     p.add_argument("--sid", default="CHK")
     p.add_argument("--model", required=True)
+    p.add_argument("--model-dir", dest="model_dir", default="")
     p.add_argument("--step", default="")
     p.add_argument("--vad", default="default")
     p.add_argument("--prompt", default="")

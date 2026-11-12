@@ -532,6 +532,7 @@ def run_i1_suite(cfg: dict, corpus_dir: str, out_dir: str, model_name: str, prof
         s.pop("worst_lines", None)
         split = {"in_prompt": collections.Counter(), "absent_from_prompt": collections.Counter()}
         leak = collections.Counter()
+        examples = []
         for it, im in zip([i for i in plan_["audios"] if i["profile"] == prof], items):
             tl = set(terms_of_item[it["id"]])
             for r in im["lines"]:
@@ -542,13 +543,15 @@ def run_i1_suite(cfg: dict, corpus_dir: str, out_dir: str, model_name: str, prof
                 from_prompt = {w for w in hw if w in tl and w not in gw}
                 leak["lines"] += 1
                 leak["lines_with_unspoken_prompt_term"] += 1 if from_prompt else 0
+                if from_prompt and len(examples) < 12:
+                    examples.append({"gold": r["gold"], "hyp": r["hyp"], "unspoken_prompt_terms": sorted(from_prompt), "name_outcome": r["name"]})
                 leak["lines_with_unspoken_catalogue_term"] += 1 if foreign else 0
                 if nm and r["name"]:
                     key = "in_prompt" if nm.lower() in tl or any(part in tl for part in nm.lower().split("-")) else "absent_from_prompt"
                     split[key][r["name"]] += 1
                     if r["name"] != "exact" and from_prompt:
                         leak["name_wrong_and_other_prompt_term_present_" + key] += 1
-        res["profiles"][prof] = {"asr": s, "names": {k: dict(v) for k, v in split.items()}, "leak": dict(leak)}
+        res["profiles"][prof] = {"asr": s, "names": {k: dict(v) for k, v in split.items()}, "leak": dict(leak), "leak_examples": examples}
     ctrl_terms = {"none": [], "catalogue": cat, "half": half}.get(cfg["prompt"], vocab[pids[0]])
     c_opts = decode_options(cfg, ctrl_terms)
     tr._model.options_for = lambda p: c_opts
