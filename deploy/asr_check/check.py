@@ -97,7 +97,7 @@ def main():
     pin = json.load(open(a.pin))
     a.model = os.path.join(a.hf_home, "hub", "models--" + pin["repo"].replace("/", "--"), "snapshots", pin["revision"])      # the snapshot directory of the pinned revision (Hugging Face cache layout)
     roots = [a.hf_home]
-    name = a.name
+    mname = a.name
     work = tempfile.mkdtemp(prefix="work-", dir=os.environ.get("TMPDIR", "/scratch"))
     prod_audio_limits = isolated._limits("wav", sandbox.Limits())
     REPORT["data"]["container"] = {"memory_max": cg("memory.max"), "cpu_max": cg("cpu.max"), "pids_max": cg("pids.max"), "uid": os.getuid(), "landlock_abi": None}
@@ -127,10 +127,10 @@ def main():
     variants = [("model cache only", []), ("+ /proc/cpuinfo", ["/proc/cpuinfo"]), ("+ /proc/cpuinfo and /sys/devices/system/cpu", ["/proc/cpuinfo", "/sys/devices/system/cpu"])]
     chosen, tried = None, {}
     for vname, extra in variants:
-        e = ModelEngines(name, roots, extra_read=extra, fs_mode="required")
+        e = ModelEngines(mname, roots, extra_read=extra, fs_mode="required")
         res = {}
         for st_ in steps:
-            out, ans = e.run_child(["--mode", "step", "--step", st_, "--model", name, "--model-dir", a.model], clip0, sandbox.Limits())
+            out, ans = e.run_child(["--mode", "step", "--step", st_, "--model", mname, "--model-dir", a.model], clip0, sandbox.Limits())
             if out.ok and ans and ans.get("status") == "ok":
                 res[st_] = "ok"
             elif out.ok and ans:
@@ -145,12 +145,12 @@ def main():
     check("the real speech stack starts under Landlock; smallest read-only addition that works: %s" % (chosen[0] if chosen else "NONE"), chosen is not None, tried)
     extra_read = chosen[1] if chosen else variants[-1][1]
     REPORT["data"]["chosen_policy_additions"] = ["model cache directory %s (read-only mount)" % a.hf_home] + list(extra_read)
-    eng = ModelEngines(name, roots, extra_read=extra_read, fs_mode="required")
+    eng = ModelEngines(mname, roots, extra_read=extra_read, fs_mode="required")
     catalogue = V.PROMPT_HEAD + ", ".join(V.catalogue_terms() + V.LASA_EXTRA) + "."
-    base_args = lambda path, sid="CHK", **kw: ["--mode", "transcribe", "--input", path, "--sid", sid, "--model", name, "--model-dir", a.model, "--vad", kw.get("vad", "default"), "--prompt", kw.get("prompt", catalogue), "--cond0"] + (["--hash-model"] if kw.get("hash") else [])
+    base_args = lambda path, sid="CHK", **kw: ["--mode", "transcribe", "--input", path, "--sid", sid, "--model", mname, "--model-dir", a.model, "--vad", kw.get("vad", "default"), "--prompt", kw.get("prompt", catalogue), "--cond0"] + (["--hash-model"] if kw.get("hash") else [])
 
     # ---- 3. the UNMODIFIED production path (finding, not an acceptance check)
-    plain = isolated.IsolatedEngines(whisper_model=name, fs_mode="required")
+    plain = isolated.IsolatedEngines(whisper_model=mname, fs_mode="required")
     try:
         plain.isolated_read(clip0, "wav", "CHK-PLAIN")
         res = "recognised"
@@ -165,7 +165,7 @@ def main():
 
     # ---- 4. production child, policy + the one model path: the existing adapter configuration (no VAD, no prompt) works under Landlock
     try:
-        dump = ModelEngines(name, roots, extra_read=extra_read, fs_mode="required").isolated_read(clip0, "wav", "CHK-PROD")
+        dump = ModelEngines(mname, roots, extra_read=extra_read, fs_mode="required").isolated_read(clip0, "wav", "CHK-PROD")
         ok = dump["engine"] == "faster-whisper" and len(dump["units"]) > 0
         REPORT["data"]["production_child"] = {"engine": dump["engine"], "engine_version": dump["engine_version"], "text": text_of(dump)}
         check("production sandbox child reads the model under the Landlock policy with one added read-only path", ok, REPORT["data"]["production_child"])
@@ -209,7 +209,7 @@ def main():
 
     # ---- 6. adversarial probes inside the model-aware policy
     staged = stage(os.path.join(a.assets, "clips", "NEG-f3-n-met-z__A0.wav"), work)
-    out, ans = eng.run_child(["--mode", "probe", "--model", name, "--model-dir", a.model, "--other-file", os.path.join(a.assets, "gold.json")], staged, sandbox.Limits())
+    out, ans = eng.run_child(["--mode", "probe", "--model", mname, "--model-dir", a.model, "--other-file", os.path.join(a.assets, "gold.json")], staged, sandbox.Limits())
     pr = (ans or {}).get("probe", {})
     REPORT["data"]["probe"] = pr
     expect_denied = ["write_into_model_dir", "read_other_assets_file", "read_proc_self_status", "read_etc_passwd", "read_app_manage_py", "list_parent_of_model_dir", "list_scratch_parent"]
