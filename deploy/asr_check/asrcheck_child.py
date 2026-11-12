@@ -58,6 +58,34 @@ def probe(a):
     return {"status": "ok", "probe": out}
 
 
+def step(a):
+    """One import/initialisation step, so a refusal by the sandbox can be pinned to the library that needs the resource."""
+    name = a.step
+    if name == "import_ct2":
+        import ctranslate2  # noqa: F401
+    elif name == "import_av":
+        import av  # noqa: F401
+    elif name == "import_fw":
+        import faster_whisper  # noqa: F401
+    elif name == "ort_session":
+        import onnxruntime
+        from faster_whisper.vad import get_assets_path
+        onnx = [f for f in os.listdir(get_assets_path()) if f.endswith(".onnx")][0]
+        so = onnxruntime.SessionOptions()
+        so.inter_op_num_threads = so.intra_op_num_threads = 1
+        onnxruntime.InferenceSession(os.path.join(get_assets_path(), onnx), sess_options=so, providers=["CPUExecutionProvider"])
+    elif name == "load_model":
+        from faster_whisper import WhisperModel
+        WhisperModel(a.model, device="cpu", compute_type="int8", local_files_only=True)
+    elif name == "whisper_available":
+        from imedrecon.ingest.adapters.whisper_asr import whisper_available
+        if not whisper_available(a.model):
+            raise RuntimeError("whisper_available returned False")
+    else:
+        raise ValueError(name)
+    return {"status": "ok"}
+
+
 class Proxy:
     def __init__(self, model, options):
         self.model, self.options, self.info = model, options, None
@@ -114,6 +142,7 @@ def main(argv):
     p.add_argument("--input", default="")
     p.add_argument("--sid", default="CHK")
     p.add_argument("--model", required=True)
+    p.add_argument("--step", default="")
     p.add_argument("--vad", default="default")
     p.add_argument("--prompt", default="")
     p.add_argument("--cond0", action="store_true")
@@ -124,7 +153,7 @@ def main(argv):
     if not out:
         return 2
     try:
-        answer = probe(a) if a.mode == "probe" else transcribe(a)
+        answer = probe(a) if a.mode == "probe" else (step(a) if a.mode == "step" else transcribe(a))
     except Exception as exc:                                           # noqa: BLE001
         answer = {"status": "failed", "error": exc.__class__.__name__, "detail": str(exc)[:200]}
     with open(out, "w", encoding="utf-8") as fh:

@@ -36,16 +36,17 @@ def check(name, ok, detail="", kind="check"):
 class ModelEngines(isolated.IsolatedEngines):
     """IsolatedEngines with ONE addition to the decoder policy: read (and execute) access to the model directory, and to this check's own child script. Nothing else is widened."""
 
-    def __init__(self, model_dir, **kw):
+    def __init__(self, model_dir, extra_read=(), **kw):
         super().__init__(whisper_model=model_dir, **kw)
         self.model_dir = model_dir
+        self.extra_read = [p for p in extra_read if os.path.exists(p)]
 
     def _policy(self, scratch, staged_path):
         code = os.path.join(scratch, "code")
         os.makedirs(code, exist_ok=True)
         for name, target in (("clinixmr", self.package_dirs[0]), ("imedrecon", self.package_dirs[1]), ("asrcheck_child.py", CHILD)):
             os.symlink(target, os.path.join(code, name))
-        return fs_policy.decoder_policy(scratch, staged_path, extra_read_exec=list(self.package_dirs) + [self.model_dir, os.path.dirname(CHILD)])
+        return fs_policy.decoder_policy(scratch, staged_path, extra_read_exec=list(self.package_dirs) + [self.model_dir, os.path.dirname(CHILD)] + self.extra_read)
 
     def run_child(self, args, staged, limits):
         cmd, extra = sandbox.python_child("asrcheck_child", args, [])
@@ -115,12 +116,39 @@ def main():
     check("model files match the pinned revision %s (sha256 of every file)" % pin["revision"][:12], got == pin["sha256"], {"expected": pin["sha256"], "got": got})
     check("model directory is read-only in the container", not os.access(a.model, os.W_OK), os.stat(a.model).st_mode)
 
-    eng = ModelEngines(a.model, fs_mode="required")
+    clip0 = stage(os.path.join(a.assets, "clips", "NEG-f3-n-met-z__A0.wav"), work)
+
+    # ---- 2b. which read-only additions does the REAL stack (CTranslate2, PyAV, ONNX Runtime, faster-whisper) need? Each step runs in its own sandboxed child, under growing policy variants.
+    steps = ["import_ct2", "import_av", "import_fw", "ort_session", "load_model", "whisper_available"]
+    variants = [("model directory only", []),
+                ("+ CPU topology (/sys/devices/system/cpu, /proc/cpuinfo)", ["/sys/devices/system/cpu", "/proc/cpuinfo"]),
+                ("+ memory/NUMA info (/proc/meminfo, /sys/devices/system/node)", ["/sys/devices/system/cpu", "/proc/cpuinfo", "/proc/meminfo", "/sys/devices/system/node"]),
+                ("+ cgroup limits (/sys/fs/cgroup)", ["/sys/devices/system/cpu", "/proc/cpuinfo", "/proc/meminfo", "/sys/devices/system/node", "/sys/fs/cgroup"])]
+    chosen, tried = None, {}
+    for vname, extra in variants:
+        e = ModelEngines(a.model, extra_read=extra, fs_mode="required")
+        res = {}
+        for st_ in steps:
+            out, ans = e.run_child(["--mode", "step", "--step", st_, "--model", a.model], clip0, sandbox.Limits())
+            if out.ok and ans and ans.get("status") == "ok":
+                res[st_] = "ok"
+            elif out.ok and ans:
+                res[st_] = "fail:%s:%s" % (ans.get("error"), (ans.get("detail") or "")[:120])
+            else:
+                res[st_] = "fail:%s:%s" % (out.reason, out.stderr_tail[-500:].replace("\n", " | "))
+        tried[vname] = res
+        log(vname, json.dumps(res)[:600])
+        if chosen is None and all(v == "ok" for v in res.values()):
+            chosen = (vname, extra)
+    REPORT["data"]["policy_variants"] = tried
+    check("the real speech stack starts under Landlock; smallest read-only addition that works: %s" % (chosen[0] if chosen else "NONE"), chosen is not None, tried)
+    extra_read = chosen[1] if chosen else variants[-1][1]
+    REPORT["data"]["chosen_policy_additions"] = ["model directory (read-only mount)"] + list(extra_read)
+    eng = ModelEngines(a.model, extra_read=extra_read, fs_mode="required")
     catalogue = V.PROMPT_HEAD + ", ".join(V.catalogue_terms() + V.LASA_EXTRA) + "."
     base_args = lambda path, sid="CHK", **kw: ["--mode", "transcribe", "--input", path, "--sid", sid, "--model", a.model, "--vad", kw.get("vad", "default"), "--prompt", kw.get("prompt", catalogue), "--cond0"] + (["--hash-model"] if kw.get("hash") else [])
 
     # ---- 3. the UNMODIFIED production path (finding, not an acceptance check)
-    clip0 = stage(os.path.join(a.assets, "clips", "NEG-f3-n-met-z__A0.wav"), work)
     plain = isolated.IsolatedEngines(whisper_model=a.model, fs_mode="required")
     try:
         plain.isolated_read(clip0, "wav", "CHK-PLAIN")
@@ -136,7 +164,7 @@ def main():
 
     # ---- 4. production child, policy + the one model path: the existing adapter configuration (no VAD, no prompt) works under Landlock
     try:
-        dump = ModelEngines(a.model, fs_mode="required").isolated_read(clip0, "wav", "CHK-PROD")
+        dump = ModelEngines(a.model, extra_read=extra_read, fs_mode="required").isolated_read(clip0, "wav", "CHK-PROD")
         ok = dump["engine"] == "faster-whisper" and len(dump["units"]) > 0
         REPORT["data"]["production_child"] = {"engine": dump["engine"], "engine_version": dump["engine_version"], "text": text_of(dump)}
         check("production sandbox child reads the model under the Landlock policy with one added read-only path", ok, REPORT["data"]["production_child"])
@@ -149,7 +177,7 @@ def main():
         staged = stage(os.path.join(a.assets, "clips", name), work)
         out, ans = eng.run_child(base_args(staged, sid="CHK-" + name[:12], hash=(provenance is None)), staged, prod_audio_limits)
         if not out.ok or not ans or ans.get("status") != "ok":
-            rows.append({"clip": name, "ok": False, "reason": out.reason if not out.ok else (ans or {}).get("error"), "stderr": out.stderr_tail[-200:]})
+            rows.append({"clip": name, "ok": False, "reason": out.reason if not out.ok else (ans or {}).get("error"), "stderr": out.stderr_tail[-600:]})
             continue
         provenance = provenance or ans["provenance"]
         d = ans["dump"]

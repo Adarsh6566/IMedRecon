@@ -635,6 +635,9 @@ def run_matrix(out_dir, corpus, zip_path, jobs, model) -> int:
 
     def one(sc):
         suite, config = sc
+        cfg = parse_config(config)
+        if os.path.exists(os.path.join(out_dir, "%s__%s.json" % (suite, "_".join("%s-%s" % kv for kv in sorted(cfg.items()))))):
+            return suite, config, 0, "already done"
         cmd = [sys.executable, "-m", "imrbench.asr_validate", "run", "--suite", suite, "--config", config, "--out", out_dir, "--zip", zip_path, "--model", model]
         if suite == "i1":
             cmd += ["--corpus", corpus]
