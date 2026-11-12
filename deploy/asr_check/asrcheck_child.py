@@ -71,9 +71,7 @@ def step(a):
         import onnxruntime
         from faster_whisper.vad import get_assets_path
         onnx = [f for f in os.listdir(get_assets_path()) if f.endswith(".onnx")][0]
-        so = onnxruntime.SessionOptions()
-        so.inter_op_num_threads = so.intra_op_num_threads = 1
-        onnxruntime.InferenceSession(os.path.join(get_assets_path(), onnx), sess_options=so, providers=["CPUExecutionProvider"])
+        onnxruntime.InferenceSession(os.path.join(get_assets_path(), onnx), sess_options=onnxruntime.SessionOptions(), providers=["CPUExecutionProvider"])      # default threading, as faster-whisper does
     elif name == "load_model":
         from faster_whisper import WhisperModel
         WhisperModel(a.model, device="cpu", compute_type="int8", local_files_only=True)

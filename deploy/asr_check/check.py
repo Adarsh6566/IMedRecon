@@ -178,7 +178,7 @@ def main():
         staged = stage(os.path.join(a.assets, "clips", name), work)
         out, ans = eng.run_child(base_args(staged, sid="CHK-" + name[:12], hash=(provenance is None)), staged, prod_audio_limits)
         if not out.ok or not ans or ans.get("status") != "ok":
-            rows.append({"clip": name, "ok": False, "reason": out.reason if not out.ok else (ans or {}).get("error"), "stderr": out.stderr_tail[-600:]})
+            rows.append({"clip": name, "ok": False, "reason": out.reason if not out.ok else (ans or {}).get("error"), "stderr": out.stderr_tail[-600:], "detail": (ans or {}).get("detail")})
             continue
         provenance = provenance or ans["provenance"]
         d = ans["dump"]
