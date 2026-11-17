@@ -507,5 +507,5 @@ class LockOrderOnPostgres(PurgeableTransactionTestCase):
             t.join(60)
         self.assertEqual(errors, [])
         self.assertFalse(any(t.is_alive() for t in threads))
-        self.assertEqual(sorted(AuditEvent.objects.filter(case_id=case.pk).values_list("type", flat=True)), ["web.event", "worker.event"])
+        self.assertEqual(sorted(AuditEvent.objects.filter(case_id=case.pk).values_list("type", flat=True)), ["case.created", "web.event", "worker.event"])      # case.created: from creating the case
         self.assertTrue(audit.verify_chain())
