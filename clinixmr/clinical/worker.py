@@ -52,10 +52,11 @@ class Engines:
     Speech recognition is behind an explicit boundary: `asr_mode` "off" (the default) never opens an audio file (an explicit `asr_disabled` non-result); "experimental" uses the I-4 validated
     configuration (`whisper_validated`: voice-activity gate, per-case medication prompt, provenance, standing limitation note). The unvalidated baseline configuration is not offered here."""
 
-    def __init__(self, whisper_model="small", asr_mode="off", vocabulary=()):
+    def __init__(self, whisper_model="small", asr_mode="off", vocabulary=(), asr_max_seconds=None):
         if asr_mode not in ASR_MODES:
             raise ValueError("asr_mode must be one of %s" % ", ".join(ASR_MODES))
         self.whisper_model, self.asr_mode, self.vocabulary = whisper_model, asr_mode, tuple(vocabulary)
+        self.asr_max_seconds = asr_max_seconds                       # recordings longer than this are refused before the model is loaded (None: no limit)
         self._doc = None
 
     def unavailable(self, kind, file_type):
@@ -80,7 +81,7 @@ class Engines:
     def transcribe(self, path, sid, vocabulary=None):
         from imedrecon.ingest.adapters.whisper_validated import ValidatedWhisperTranscriber
         terms = self.vocabulary if vocabulary is None else vocabulary
-        return ValidatedWhisperTranscriber(model=self.whisper_model, vocabulary=terms).transcribe(path, sid)
+        return ValidatedWhisperTranscriber(model=self.whisper_model, vocabulary=terms, max_audio_seconds=self.asr_max_seconds, digest_model=True).transcribe(path, sid)
 
 
 def case_vocabulary(dumps) -> list:
@@ -120,7 +121,7 @@ def recognise(engines, staged_path, file_type, source_id, vocabulary=()):
             return engines.transcribe(staged_path, source_id, vocabulary=tuple(vocabulary))
         return read_history(staged_path, source_id)
     except AdapterError as exc:
-        raise RecognitionFailed("recognition_failed", exc)
+        raise RecognitionFailed(getattr(exc, "code", "recognition_failed"), exc)       # an adapter may name a permanent, explicit reason (audio_too_long)
     except (OSError, ValueError, KeyError) as exc:
         raise RecognitionFailed("unreadable_input" if kind == "history" else "recognition_failed", "%s: %s" % (type(exc).__name__, exc))
 

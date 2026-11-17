@@ -1,0 +1,14 @@
+# Staging/hosting override that switches the EXPERIMENTAL speech recognition on. Use it together with the base file:
+#   docker compose -f deploy/compose.yaml -f deploy/compose.asr.yaml up -d --build
+# The worker image then comes from the `worker-asr` target: pinned speech libraries (requirements/asr.txt) and the pinned model revision baked in and verified at build time. The worker
+# re-verifies the model files before it takes a job and refuses to start if they differ, so the feature is available only when it works. Speech recognition is experimental,
+# validated on synthetic audio only (docs/benchmark/I-4_asr_validation.md); every statement derived from it needs human review. Without this file speech recognition is OFF.
+services:
+  worker:
+    build: {context: .., dockerfile: deploy/Dockerfile, target: worker-asr}
+    environment:
+      CLINIXMR_ASR_MODE: experimental
+      CLINIXMR_ASR_MAX_SECONDS: ${CLINIXMR_ASR_MAX_SECONDS:-900}
+  web:
+    environment:
+      CLINIXMR_ASR_MODE: experimental     # only so the upload page tells the truth about audio; the web process loads no speech library

@@ -59,6 +59,11 @@ def finding_list(request, case):
             by_group.setdefault(f.group, []).append(f)
         ctx["queue"] = {"unreviewed": sum(1 for f in listed if states[f.key]["state"] in ("machine", "superseded")), "asr": sum(1 for f in listed if f.asr),
                         "asr_unreviewed": sum(1 for f in listed if f.asr and states[f.key]["state"] in ("machine", "superseded"))}
+        want = request.GET.get("review") if request.GET.get("review") in ("open", "reviewed") else ""           # a display filter only: the counts above are over the whole list
+        if want:
+            is_open = lambda f: states[f.key]["state"] in ("machine", "superseded")                          # noqa: E731
+            by_group = {g: [f for f in fs if is_open(f) == (want == "open")] for g, fs in by_group.items()}
+        ctx["review_filter"] = want
         ctx.update({"by_group": [(g, t, by_group.get(g, [])) for g, t in GROUPS], "show_routine": show_routine, "excluded": run.snapshot.get("excluded_documents", []),
                     "state_labels": STATE_LABELS, "pipeline": run.pipeline, "total": run.finding_count})
     return render(request, "web/processing/findings.html", ctx)
@@ -126,6 +131,7 @@ CATEGORIES = {"queued": ("Queued", "queued"), "recognising": ("Processing", "pro
 
 DETAIL_HELP = {"asr_disabled": "Speech recognition is switched off on this installation (it is experimental). The recording is stored but was not transcribed; nothing was invented from it.",
                "asr_unavailable": "Speech recognition is switched on but the model is not available to the worker. The recording was not transcribed; retry once the worker has the model.",
+               "audio_too_long": "This recording is longer than the limit for speech recognition on this installation. It was not transcribed; split it into shorter recordings and upload them.",
                "no_text_found": "No text was found in this file."}
 
 

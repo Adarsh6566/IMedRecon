@@ -1,0 +1,8 @@
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'cases:list' %}">Cases</a><span aria-hidden="true"> / </span><span class="crumb-here">{{ case.label }}</span>{% if case.status != "open" %} <span class="chip">archived</span>{% endif %}</nav>
+<nav class="tabs" aria-label="Case sections"><ul>
+  <li><a href="{% url 'cases:detail' case_id=case.pk %}"{% if active == "overview" %} aria-current="page"{% endif %}>Overview</a></li>
+  <li><a href="{% url 'documents:list' case_id=case.pk %}"{% if active == "documents" %} aria-current="page"{% endif %}>Documents</a></li>
+  <li><a href="{% url 'processing:status' case_id=case.pk %}"{% if active == "processing" %} aria-current="page"{% endif %}>Processing</a></li>
+  <li><a href="{% url 'processing:findings' case_id=case.pk %}"{% if active == "findings" %} aria-current="page"{% endif %}>Findings</a></li>
+  {% if can_activity %}<li><a href="{% url 'cases:activity' case_id=case.pk %}"{% if active == "activity" %} aria-current="page"{% endif %}>Activity</a></li>{% endif %}
+</ul></nav>

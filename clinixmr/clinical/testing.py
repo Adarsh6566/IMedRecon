@@ -80,6 +80,12 @@ def static_dictation_dump(text, confidence=0.9, source_id="S2"):
     return artifacts.dump_source(StaticTranscriber({"q": [(text, confidence)]}).transcribe("q", source_id))
 
 
+def audio_too_long_error(message="the recording is 960 s long; the limit is 900 s"):
+    """The adapter's explicit refusal of a recording over the duration limit (carries the machine-readable code `audio_too_long`)."""
+    from imedrecon.ingest.adapters.whisper_validated import AudioTooLong
+    return AudioTooLong(message)
+
+
 def speech_engine_available():
     from imedrecon.ingest.adapters.whisper_asr import whisper_available
     return whisper_available()

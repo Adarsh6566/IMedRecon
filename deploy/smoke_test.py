@@ -22,6 +22,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import tempfile
 import uuid
 import zipfile
 
@@ -31,7 +32,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 from clinixmr.accounts import totp  # noqa: E402  (stdlib-only module)
 
 FIX = os.path.join(ROOT, "clinixmr", "tests", "fixtures")
-COMPOSE = ["docker", "compose", "-f", os.path.join(ROOT, "deploy", "compose.yaml")]
+COMPOSE = ["docker", "compose", "-f", os.path.join(ROOT, "deploy", "compose.yaml")] + (["-f", os.path.join(ROOT, "deploy", "compose.asr.yaml")] if os.environ.get("SMOKE_ASR") == "1" else [])
 RESULTS = []
 LAST_STEP = {}          # secret -> newest TOTP step this test has used (the server refuses anything not newer)
 
@@ -488,6 +489,160 @@ def phase_review(base, cafile, users, c, case_id):
     check("nothing was invented from the recording (no artefact, no finding)", "N 0 0" in out, out)
 
 
+def phase_concurrent_uploads(c):
+    """The upload-500 regression in the DEPLOYED stack. An upload once answered HTTP 500 (an OperationalError at COMMIT) while the worker was busy reading the previous uploads. Here 20 uploads
+    arrive from 4 threads at once, on top of a backlog the worker is still reading; every one must be accepted, every file must reach a final state, and the web container must log no
+    server error. (The cause is established by tests/test_postgres.py: LockOrderOnPostgres and the upload stress test; this is the same check on the real containers.)"""
+    import collections
+    import threading
+    s, h, _ = c.post("/cases/new/", {"label": "SMOKE-STRESS"})
+    case_id = re.search(r"/cases/([0-9a-f-]{36})/", h["Location"]).group(1)
+    url, page = "/cases/%s/documents/upload/" % case_id, "/cases/%s/documents/" % case_id
+    s, _, _ = c.upload(url, {"new_label": "S1", "new_date": "2025-03-01"}, "s_first.png", tiny_png(80, 60), page=page)
+    check("the first stress upload (creates the encounter) is accepted", s == 302, s)
+    enc = encounter_id(case_id, "S1")
+    errors_before = dc("logs", "--no-color", "web", ok=False).stdout.count("Internal Server Error")
+    results, lock = [], threading.Lock()
+
+    def uploader(n):
+        for i in range(5):
+            st, _, body = c.upload(url, {"encounter": enc}, "s%d_%d.png" % (n, i), tiny_png(81 + n * 7 + i, 61 + i, (255 - n, 255 - i, 250)), page=page)
+            with lock:
+                results.append(st)
+    threads = [threading.Thread(target=uploader, args=(n,)) for n in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(300)
+    check("20 uploads from 4 threads while the worker reads: every one is accepted, none is a server error", len(results) == 20 and set(results) == {302}, collections.Counter(results))
+    state = wait_idle()
+    check("the worker drained every parallel upload", state.get("queued") == 0 and state.get("running") == 0, state)
+    out = shell_py("web", "from clinixmr.documents.models import Document\nfrom django.db.models import Count\nfor r in Document.objects.filter(case_id='%s').values('state', 'status_detail').annotate(n=Count('id')): print('ST', r['state'], r['status_detail'] or '-', r['n'])\n" % case_id).stdout
+    states = {(m.group(1), m.group(2)): int(m.group(3)) for m in re.finditer(r"^ST (\S+) (\S+) (\d+)$", out, re.M)}
+    check("all 21 files reached a final state (read; a blank page is an explicit no_text_found)", sum(states.values()) == 21 and set(k[0] for k in states) <= {"recognised"}, states)
+    errors_after = dc("logs", "--no-color", "web", ok=False).stdout.count("Internal Server Error")
+    check("the web container logged no server error during the parallel uploads", errors_after == errors_before, web_errors())
+    return case_id, enc
+
+
+def phase_crash_recovery(c, case_id, enc):
+    """A worker that disappears while it holds a job. The deployed worker is stopped; a file is uploaded; the job is then put into the state a killed worker leaves behind (claimed, lease
+    long expired) - the state is written by the test, the recovery that follows is the real code - and the worker is started again. The file must be read exactly once more, nothing is
+    lost or duplicated, and the stored files, results and audit chain must still agree."""
+    dc("stop", "worker")
+    url, page = "/cases/%s/documents/upload/" % case_id, "/cases/%s/documents/" % case_id
+    s, _, body = c.upload(url, {"encounter": enc}, "crash.png", tiny_png(77, 55, (250, 250, 249)), page=page)
+    check("an upload is accepted while the worker is down", s == 302, (s, body[:200]))
+    out = shell_py("web", "import datetime\nfrom django.utils import timezone\nfrom clinixmr.processing.models import Job\nfrom clinixmr.documents.models import Document\n"
+                          "j = Job.objects.filter(state='queued', kind='recognise', case_id='%s').order_by('-created_at').first()\nlong_ago = timezone.now() - datetime.timedelta(hours=1)\n"
+                          "Job.objects.filter(pk=j.pk).update(state='running', locked_by='dead-worker', lease_until=long_ago, started_at=long_ago, attempts=1)\n"
+                          "Document.objects.filter(pk=j.document_id).update(state='recognising')\nprint('CLAIMED', j.pk)\n" % case_id).stdout
+    job_id = re.search(r"^CLAIMED (\S+)$", out, re.M).group(1)
+    p = manage("web", "queue_status", "--fail-on-stale", ok=False)
+    rep = json.loads(p.stdout.strip().splitlines()[-1])
+    check("queue_status shows a job running past its lease and exits non-zero", p.returncode == 1 and rep["running_past_lease"] >= 1, (p.returncode, rep))
+    dc("start", "worker")
+    end = time.time() + 150
+    while time.time() < end:
+        cid = dc("ps", "-q", "worker").stdout.strip()
+        health = subprocess.run(["docker", "inspect", "--format", "{{.State.Health.Status}}", cid], capture_output=True, text=True).stdout.strip() if cid else ""
+        if health == "healthy":
+            break
+        time.sleep(3)
+    state = wait_idle()
+    check("the restarted worker reclaimed the abandoned job and drained the queue", state.get("queued") == 0 and state.get("running") == 0, state)
+    out = shell_py("web", "from clinixmr.processing.models import Job\nfrom clinixmr.documents.models import Document\nfrom clinixmr.audit.models import AuditEvent\n"
+                          "j = Job.objects.get(pk='%s')\nprint('JOB', j.state, j.outcome, j.attempts)\nprint('DOC', Document.objects.get(pk=j.document_id).state)\n"
+                          "print('REQ', AuditEvent.objects.filter(type='job.requeued', payload__job='%s').count())\n"
+                          "print('JOBS', Job.objects.filter(document_id=j.document_id, kind='recognise').count())\n" % (job_id, job_id)).stdout
+    check("the abandoned job was requeued once and then succeeded; the document was read once", "JOB succeeded recognised 2" in out and "DOC recognised" in out and "REQ 1" in out and "JOBS 1" in out, out)
+    rep = json.loads(manage("web", "verify_integrity").stdout.strip().splitlines()[-1])
+    check("after the crash recovery the stored files, results, decisions and audit chain still agree", rep["ok"] and rep["problems"] == [], rep)
+    check("no orphan file is left in the file store", rep["orphan_files"] == 0, rep["orphan_files"])
+
+
+def phase_asr(c):
+    """EXPERIMENTAL speech recognition in the real worker container (read-only root, internal network, Landlock): real recordings through upload, queue, the isolated decoder, the verified
+    model, the analysis and the finding page; the limits and the explicit non-results. Only run when the stack was started with deploy/compose.asr.yaml (SMOKE_ASR=1)."""
+    import io
+    import wave
+    import zipfile
+    sys.path.insert(0, os.path.join(ROOT, "src"))
+    from imrbench import asr_validate as A
+    pin = json.load(open(os.path.join(ROOT, "deploy", "asr_check", "model-pin.json")))
+    mode = dc("exec", "-T", "worker", "printenv", "CLINIXMR_ASR_MODE", ok=False).stdout.strip()
+    check("the worker runs with speech recognition switched on", mode == "experimental", mode)
+    logs = dc("logs", "--no-color", "worker", ok=False).stdout
+    check("the worker verified the pinned model files before it took a job", "speech model verified" in logs and pin["sha256"]["model.bin"] in logs, [ln[-300:] for ln in logs.splitlines() if "speech model" in ln][:3])
+    out = dc("exec", "-T", "worker", "python", "-c", "import faster_whisper, ctranslate2, onnxruntime, av; print(faster_whisper.__version__, ctranslate2.__version__, onnxruntime.__version__, av.__version__)", ok=False).stdout.strip()
+    check("the worker image carries the pinned speech libraries", out == "1.2.1 4.8.4 1.20.1 18.1.0", out)
+    check("the web image carries none of them", "ModuleNotFoundError" in dc("exec", "-T", "web", "python", "-c", "import faster_whisper", ok=False).stderr)
+    s, h, _ = c.post("/cases/new/", {"label": "SMOKE-SPEECH"})
+    case_id = re.search(r"/cases/([0-9a-f-]{36})/", h["Location"]).group(1)
+    url, page = "/cases/%s/documents/upload/" % case_id, "/cases/%s/documents/" % case_id
+    with open(os.path.join(FIX, "rx_e1.png"), "rb") as fh:
+        s, _, _ = c.upload(url, {"new_label": "E1", "new_date": "2025-01-06"}, "rx_e1.png", fh.read(), page=page)
+    check("the prescription image is accepted (its names become the speech vocabulary)", s == 302, s)
+    wait_idle()
+    zf = zipfile.ZipFile(os.path.join(ROOT, "imrbench", "corpus", "imr-asr-validation-1.0.0.zip"))
+    man = json.loads(zf.read("manifest.json"))
+    clip = os.path.join(tempfile.mkdtemp(), "stop.wav")
+    A.render_clip(man, zf, next(i for i in man["items"] if i["id"] == "NEG-f3-a-aml-z"), "A0", clip)
+    enc = encounter_id(case_id, "E1")
+    s, _, body = c.upload(url, {"encounter": enc}, "stop.wav", open(clip, "rb").read(), page=page)
+    check("a real synthetic recording ('Stop tablet Amlodipine five milligram, once a day.') is accepted", s == 302, (s, body[:200]))
+    limit = int(dc("exec", "-T", "worker", "printenv", "CLINIXMR_ASR_MAX_SECONDS", ok=False).stdout.strip() or "900")
+    for name, data in (("silence.wav", _wav_bytes(3).getvalue()), ("too_long.wav", _wav_bytes(limit + 60).getvalue()), ("corrupt.wav", b"RIFF\x00\x00\x00\x00WAVE" + os.urandom(2000))):
+        s, _, body = c.upload(url, {"encounter": enc}, name, data, page=page)
+        check("%s is accepted for processing" % name, s == 302, (s, body[:120]))
+    wait_idle()
+    out = shell_py("web", "from clinixmr.documents.models import Document\nfrom clinixmr.processing.models import RecognitionArtifact\nfrom clinixmr.audit.models import AuditEvent\n"
+                          "for d in Document.objects.filter(case_id='%s', kind='dictation'):\n    print('DOC', d.original_name, d.state, d.status_detail or '-')\n"
+                          "    for e in AuditEvent.objects.filter(type__in=['document.recognised', 'document.not_recognised'], payload__document=str(d.pk)): print('ISO', d.original_name, e.type, e.payload.get('isolation'))\n"
+                          "for a in RecognitionArtifact.objects.filter(document__case_id='%s', engine='faster-whisper'):\n    print('ART', a.document.original_name, '|', a.engine_version, '|', ' // '.join(a.source_json['notes']), '|', ' '.join(u['text'] for u in a.source_json['units']))\n" % (case_id, case_id)).stdout
+    docs = {m.group(1): (m.group(2), m.group(3)) for m in re.finditer(r"^DOC (\S+) (\S+) (\S+)$", out, re.M)}
+    check("the recording was read (state recognised)", docs.get("stop.wav") == ("recognised", "-"), docs)
+    check("a recording without speech is an explicit no_text_found", docs.get("silence.wav") == ("recognised", "no_text_found"), docs.get("silence.wav"))
+    check("a recording over the %d s limit is refused before the model runs (audio_too_long)" % limit, docs.get("too_long.wav") == ("failed", "audio_too_long"), docs.get("too_long.wav"))
+    check("a corrupt recording is an explicit failure, never an empty success", docs.get("corrupt.wav", ("", ""))[0] == "failed", docs.get("corrupt.wav"))
+    iso = re.findall(r"^ISO (\S+) \S+ (\S+)$", out, re.M)
+    check("every recording was handled by a decoder under the Landlock policy (audit trail)", bool(iso) and all(lbl == "process+landlock" for _, lbl in iso), iso)
+    art = re.search(r"^ART stop.wav \| (.*?) \| (.*?) \| (.*)$", out, re.M)
+    check("the artefact records the engine version, the voice-activity gate, the prompt and the digest of the weights that were loaded",
+          bool(art) and "exp-vad" in art.group(1) and "voice-activity gate" in art.group(2) and "medication names" in art.group(2) and ("model.bin sha256 " + pin["sha256"]["model.bin"]) in art.group(2) and "EXPERIMENTAL" in art.group(2), art.groups() if art else out[-600:])
+    check("the transcript contains the spoken drug and status word", bool(art) and "amlodipine" in art.group(3).lower() and "stop" in art.group(3).lower(), art.group(3) if art else None)
+    s, _, body = c.get("/cases/%s/findings/" % case_id)
+    text = body.decode()
+    keys = re.findall(r"/findings/([0-9a-f]{16})/", text)
+    check("the findings page marks speech-derived findings as experimental and needing human review", s == 200 and "speech recognition, experimental: needs human review" in text, s)
+    seen = False
+    for key in keys:
+        s, _, body = c.get("/cases/%s/findings/%s/" % (case_id, key))
+        page_text = body.decode()
+        if "Speech recognition (experimental)" in page_text:
+            seen = True
+            check("a speech-derived finding shows the experimental notice, the status limitation and the provenance",
+                  "stop heard as" in page_text and "Speech recognition provenance" in page_text and pin["sha256"]["model.bin"] in page_text, s)
+            break
+    check("at least one finding rests on the speech evidence", seen, keys)
+    rep = json.loads(manage("web", "verify_integrity").stdout.strip().splitlines()[-1])
+    check("integrity is clean after the speech phase", rep["ok"], rep)
+    mem = subprocess.run(["docker", "inspect", "--format", "{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}} {{.HostConfig.PidsLimit}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.NetworkMode}}", dc("ps", "-q", "worker").stdout.strip()], capture_output=True, text=True).stdout.split()
+    check("the speech worker keeps its limits: 4 GiB, 2 CPUs, 128 pids, read-only root", mem[:4] == ["4294967296", "2000000000", "128", "true"], mem)
+
+
+def _wav_bytes(seconds, rate=8000):
+    import io
+    import wave
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(bytes(2 * rate * int(seconds)))
+    return buf
+
+
 def phase_containers():
     for svc in ("web", "worker", "proxy", "migrate"):
         cid = dc("ps", "--all", "-q", svc).stdout.strip().splitlines()[0]
@@ -673,6 +828,10 @@ def main():
         c, case_id, rep = phase_workflow(base, cafile, users)
         phase_ocr(c)
         phase_review(base, cafile, users, c, case_id)
+        stress_case, stress_enc = phase_concurrent_uploads(c)
+        phase_crash_recovery(c, stress_case, stress_enc)
+        if os.environ.get("SMOKE_ASR") == "1":
+            phase_asr(c)
         phase_containers()
         phase_decoder_boundary()
         phase_database()

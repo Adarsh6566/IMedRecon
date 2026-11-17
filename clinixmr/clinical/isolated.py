@@ -27,13 +27,14 @@ class IsolatedEngines:
 
     mode = "process"
 
-    def __init__(self, whisper_model="small", limits=None, python_paths=None, fs_mode="auto", asr_mode="off"):
+    def __init__(self, whisper_model="small", limits=None, python_paths=None, fs_mode="auto", asr_mode="off", asr_max_seconds=0):
         """fs_mode: "off" | "auto" | "required" (see clinixmr.clinical.sandbox). "required" never starts a decoder without the kernel-enforced filesystem policy.
-        asr_mode: "off" (audio is never opened) | "experimental" (the I-4 validated speech configuration; see worker.Engines)."""
+        asr_mode: "off" (audio is never opened) | "experimental" (the I-4 validated speech configuration; see worker.Engines). asr_max_seconds: longest recording transcribed (0: no limit);
+        the sandbox's wall-clock, CPU-time and address-space limits for audio apply on top."""
         self.whisper_model = whisper_model
         self.limits = limits or sandbox.Limits()
         self.fs_mode = fs_mode
-        self.asr_mode = asr_mode
+        self.asr_mode, self.asr_max_seconds = asr_mode, int(asr_max_seconds or 0)
         self.package_dirs = [os.path.dirname(os.path.abspath(clinixmr.__file__)), os.path.dirname(os.path.abspath(importlib.util.find_spec("imedrecon").origin))]
         self.paths = python_paths or [os.path.dirname(d) for d in self.package_dirs]
         self.last_controls = ()
@@ -65,6 +66,8 @@ class IsolatedEngines:
             raise worker.EngineUnavailable("asr_disabled")
         if speech:
             args += ["--asr", self.asr_mode]
+            if self.asr_max_seconds:
+                args += ["--asr-max-seconds", str(self.asr_max_seconds)]
             if vocabulary:
                 args += ["--vocab", ",".join(vocabulary)]
         extra_read = self.asr_read_paths() if speech else ()

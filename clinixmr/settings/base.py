@@ -171,6 +171,9 @@ if FS_ISOLATION not in ("off", "auto", "required"):
 ASR_MODE = env("CLINIXMR_ASR_MODE", "off")
 if ASR_MODE not in ("off", "experimental"):
     raise ImproperlyConfigured("CLINIXMR_ASR_MODE must be off or experimental")
+ASR_MAX_AUDIO_SECONDS = int(env("CLINIXMR_ASR_MAX_SECONDS", "900"))              # longer recordings are refused (audio_too_long) before the model is loaded; the worker also bounds time and memory per job
+if ASR_MAX_AUDIO_SECONDS < 1:
+    raise ImproperlyConfigured("CLINIXMR_ASR_MAX_SECONDS must be at least 1")
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 

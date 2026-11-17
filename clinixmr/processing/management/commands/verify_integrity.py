@@ -3,11 +3,14 @@
     python manage.py verify_integrity [--no-files]
 
 Checks: the audit hash chain; every document's stored bytes exist and match the SHA-256 and size recorded at upload; every recognised document has its artefact; every analysis run
-has the number of findings it recorded; run numbers are consecutive per case. It also reports counts and the audit head hash, which a restore drill compares with the source system.
+has the number of findings it recorded; run numbers are consecutive per case; every reviewer decision still points at the finding (run, key, fingerprint) it was made about. It also reports counts,
+the audit head hash (which a restore drill compares with the source system) and `orphan_files`: stored files no document row points to (left by a crash between storing a file and
+writing its row; reported, not an error).
 Read-only: it changes nothing.
 """
 import hashlib
 import json
+import os
 
 from django.core.management.base import BaseCommand
 from django.db.models import Count
@@ -16,7 +19,7 @@ from clinixmr.audit import services as audit
 from clinixmr.audit.models import AuditEvent
 from clinixmr.documents.models import Document
 from clinixmr.documents.storage import StorageError, get_storage
-from clinixmr.processing.models import AnalysisRun, Finding, RecognitionArtifact
+from clinixmr.processing.models import AnalysisRun, Finding, RecognitionArtifact, ReviewDecision
 
 
 class Command(BaseCommand):
@@ -29,9 +32,11 @@ class Command(BaseCommand):
         problems = []
         if not audit.verify_chain():
             problems.append("audit_chain_broken")
-        files_checked = 0
+        files_checked, orphans = 0, 0
         if not no_files:
             storage = get_storage()
+            known = set(Document.objects.values_list("storage_key", flat=True))
+            orphans = sum(1 for _, _, names in os.walk(storage.objects) for n in names if n not in known)
             for doc in Document.objects.order_by("uploaded_at").iterator():
                 try:
                     h, n = hashlib.sha256(), 0
@@ -57,9 +62,12 @@ class Command(BaseCommand):
         for case_id, numbers in by_case.items():
             if numbers != list(range(1, len(numbers) + 1)):
                 problems.append("run_numbers_not_consecutive:%s" % case_id)
+        for d in ReviewDecision.objects.select_related("run").iterator():
+            if d.run.case_id != d.case_id or not Finding.objects.filter(run_id=d.run_id, key=d.finding_key, fingerprint=d.fingerprint).exists():
+                problems.append("decision_without_finding:%s" % d.pk)
         head = AuditEvent.objects.order_by("-seq").values_list("hash", flat=True).first()
         report = {"ok": not problems, "problems": problems, "audit_events": AuditEvent.objects.count(), "audit_head": head, "documents": Document.objects.count(),
-                  "files_checked": files_checked, "artifacts": RecognitionArtifact.objects.count(), "runs": AnalysisRun.objects.count(), "findings": Finding.objects.count()}
+                  "files_checked": files_checked, "orphan_files": orphans, "decisions": ReviewDecision.objects.count(), "artifacts": RecognitionArtifact.objects.count(), "runs": AnalysisRun.objects.count(), "findings": Finding.objects.count()}
         self.stdout.write(json.dumps(report, sort_keys=True))
         if problems:
             raise SystemExit(1)

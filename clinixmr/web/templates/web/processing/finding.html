@@ -1,6 +1,8 @@
 {% extends "web/base.html" %}
+{% load casenav %}
 {% block title %}{{ f.title }}{% endblock %}
 {% block content %}
+{% case_nav case "findings" %}
 <div class="page-head"><h1>{{ f.title }}</h1><a class="btn" href="{% url 'processing:findings' case_id=case.pk %}">All findings</a></div>
 <p class="notice" role="note">{% if review.state == "machine" or review.state == "superseded" %}Machine-generated, unreviewed (run {{ run.number }}).{% else %}Machine-generated (run {{ run.number }}), reviewed.{% endif %} Review state:
   {% if review.state == "machine" %}<span class="badge">not reviewed</span>

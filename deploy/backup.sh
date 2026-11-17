@@ -7,7 +7,7 @@
 # The backup contains patient-related data: store it away from the host, with its own access control, and test a restore regularly (deploy/restore.sh, deploy/smoke_test.py does it).
 set -eu
 out="${1:?usage: backup.sh OUTPUT_DIR}"
-compose="docker compose -f deploy/compose.yaml"
+compose="docker compose -f deploy/compose.yaml${COMPOSE_OVERRIDE:+ -f $COMPOSE_OVERRIDE}"        # COMPOSE_OVERRIDE=deploy/compose.asr.yaml adds the experimental speech override
 pass="${BACKUP_PASSPHRASE_FILE:-}"
 if [ -z "$pass" ] && [ "${BACKUP_ALLOW_PLAINTEXT:-0}" != "1" ]; then
     echo "set BACKUP_PASSPHRASE_FILE (backups must be encrypted)" >&2

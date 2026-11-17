@@ -509,3 +509,99 @@ class LockOrderOnPostgres(PurgeableTransactionTestCase):
         self.assertFalse(any(t.is_alive() for t in threads))
         self.assertEqual(sorted(AuditEvent.objects.filter(case_id=case.pk).values_list("type", flat=True)), ["case.created", "web.event", "worker.event"])      # case.created: from creating the case
         self.assertTrue(audit.verify_chain())
+
+
+@needs_pg
+class UploadStressOnPostgres(PurgeableTransactionTestCase):
+    """The upload-500 regression as a stress test. Uploads arrive from several connections at once while a worker thread claims, reads and analyses the same case, for several rounds. Any
+    OperationalError at COMMIT (a deadlock the database resolved by failing one writer, the earlier HTTP 500) is an error here. Passing once is NOT proof (the original failure was
+    intermittent); the interleaving that caused it is pinned deterministically by LockOrderOnPostgres, and this test gives the stack-level coverage over many random interleavings."""
+
+    ROUNDS, THREADS, PER_THREAD = 3, 5, 4
+
+    def png(self, n):
+        import struct
+        import zlib
+        width, height = 40 + n, 30 + (n % 7)
+        raw = b"".join(b"\x00" + b"\xff\xff\xff" * width for _ in range(height))
+
+        def chunk(tag, data):
+            return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+        return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+    def test_parallel_uploads_while_a_worker_processes_never_fail_at_commit(self):
+        import shutil
+        import tempfile
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.test import override_settings
+
+        from clinixmr.cases import services as case_services
+        from clinixmr.clinical.testing import FakeEngines, sha_of
+        from clinixmr.documents import services as doc_services
+        from clinixmr.documents.models import Document
+        from clinixmr.processing import runner
+        from clinixmr.processing.models import AnalysisRun, Job
+
+        root = tempfile.mkdtemp(prefix="clinixmr-stress-")
+        self.addCleanup(shutil.rmtree, root, True)
+        with override_settings(PRIVATE_STORAGE_ROOT=root, FILE_UPLOAD_TEMP_DIR=os.path.join(root, "incoming")):
+            user = make_user("coord.stress", Role.COORDINATOR)
+            errors, lock = [], threading.Lock()
+            total = 0
+            for rnd in range(self.ROUNDS):
+                case = make_case(user, "STRESS-%d" % rnd)
+                blobs = {n: self.png(rnd * 1000 + n) for n in range(self.THREADS * self.PER_THREAD + 1)}
+                engines = FakeEngines(documents={sha_of(b): ["Tab. Metformin 500 mg BD after food"] for b in blobs.values()})
+                first = doc_services.store_upload(user, case, SimpleUploadedFile("first.png", blobs[0]), new_encounter=("E1", datetime_date(2025, 1, 6)))
+                enc = first.encounter
+                uploads_done = threading.Event()
+
+                def uploader(t):
+                    try:
+                        for i in range(self.PER_THREAD):
+                            n = 1 + t * self.PER_THREAD + i
+                            doc_services.store_upload(user, case, SimpleUploadedFile("u%d.png" % n, blobs[n]), encounter=enc)
+                    except Exception as exc:                                   # noqa: BLE001
+                        with lock:
+                            errors.append("upload: " + repr(exc))
+                    finally:
+                        connections.close_all()
+
+                def worker():
+                    try:
+                        idle_since = None
+                        while True:
+                            if runner.work("stress-worker", engines, max_jobs=1) == 0:
+                                if uploads_done.is_set():
+                                    pending = Job.objects.filter(case=case, state__in=["queued", "running"]).count()
+                                    if pending == 0:
+                                        break
+                                import time
+                                time.sleep(0.02)
+                    except Exception as exc:                                   # noqa: BLE001
+                        with lock:
+                            errors.append("worker: " + repr(exc))
+                    finally:
+                        connections.close_all()
+
+                wt = threading.Thread(target=worker)
+                ts = [threading.Thread(target=uploader, args=(t,)) for t in range(self.THREADS)]
+                wt.start()
+                for t in ts:
+                    t.start()
+                for t in ts:
+                    t.join(180)
+                uploads_done.set()
+                wt.join(180)
+                self.assertFalse(wt.is_alive() or any(t.is_alive() for t in ts), "a thread did not finish: a lock wait that never ended")
+                total += len(blobs)
+                self.assertEqual(Document.objects.filter(case=case, state="recognised").count(), len(blobs), "round %d: every upload must be read exactly once" % rnd)
+                self.assertGreaterEqual(AnalysisRun.objects.filter(case=case).count(), 1)
+            self.assertEqual(errors, [])
+            self.assertTrue(audit.verify_chain())
+            self.assertEqual(Document.objects.count(), total)
+
+
+def datetime_date(y, m, d):
+    import datetime
+    return datetime.date(y, m, d)

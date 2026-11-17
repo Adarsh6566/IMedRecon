@@ -82,9 +82,13 @@ jobs:
 
   deploy:
     # Builds the real images and runs the compose stack on a Linux runner with synthetic documents: the first and only place the containers, TLS, network isolation, database roles,
-    # backup and restore are exercised. Throw-away secrets are generated for the run.
+    # backup and restore are exercised. Throw-away secrets are generated for the run. The stack runs with the STAGING override that switches the experimental speech recognition on
+    # (worker-asr image: pinned libraries, pinned and verified model), so real recordings go through the isolated decoder in the container.
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
+    env:
+      COMPOSE_OVERRIDE: deploy/compose.asr.yaml
+      SMOKE_ASR: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -94,7 +98,7 @@ jobs:
         run: sh deploy/make_secrets.sh deploy/secrets localhost
       - name: Build the images and start the stack
         run: |
-          docker compose -f deploy/compose.yaml up -d --build
+          docker compose -f deploy/compose.yaml -f "$COMPOSE_OVERRIDE" up -d --build
           sh deploy/wait_healthy.sh
       - name: Deployment smoke test (synthetic documents, hardening, logs, worker failure, backup and restore)
         run: python deploy/smoke_test.py
@@ -117,7 +121,7 @@ jobs:
           path: ocr-container
       - name: Container logs
         if: always()
-        run: docker compose -f deploy/compose.yaml logs --no-color --tail=400 > compose-logs.txt 2>&1 || true
+        run: docker compose -f deploy/compose.yaml -f "$COMPOSE_OVERRIDE" logs --no-color --tail=1500 > compose-logs.txt 2>&1 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

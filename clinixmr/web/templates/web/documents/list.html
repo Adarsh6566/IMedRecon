@@ -1,11 +1,14 @@
 {% extends "web/base.html" %}
+{% load casenav %}
 {% block title %}Documents - {{ case.label }}{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Documents: {{ case.label }}</h1><a class="btn" href="{% url 'cases:detail' case_id=case.pk %}">Back to case</a></div>
+{% case_nav case "documents" %}
+<div class="page-head"><h1>Documents: {{ case.label }}</h1></div>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 {% if can_upload %}
 <section class="card narrow">
   <h2>Upload a file</h2>
+  <div class="uploadbox"><p><strong>What can be uploaded:</strong> PDF, image (scanned pages are read by OCR), plain text{% if asr_mode == "experimental" %} and audio (WAV; <strong>experimental speech recognition</strong>: findings from speech always need an explicit acknowledgement){% else %}. Audio is not read in this deployment: a recording is stored but is reported as <em>not read</em>{% endif %}. Each file is checked, stored privately and queued; the Processing tab shows its progress.</p></div>
   <form method="post" action="{% url 'documents:upload' case_id=case.pk %}" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
     {% include "web/_form.html" %}

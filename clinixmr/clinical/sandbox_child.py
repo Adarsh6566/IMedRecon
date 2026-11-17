@@ -19,6 +19,7 @@ def main(argv):
     p.add_argument("--whisper", default="small")
     p.add_argument("--asr", default="off")                       # off | experimental (see worker.Engines)
     p.add_argument("--vocab", default="")                        # comma-separated medication names for the speech prompt (sanitised again by the adapter)
+    p.add_argument("--asr-max-seconds", type=int, default=0)     # longest recording that will be transcribed (0: no limit)
     try:
         a = p.parse_args(argv)
     except SystemExit:
@@ -29,7 +30,7 @@ def main(argv):
     from clinixmr.clinical import artifacts, worker
     try:
         vocabulary = tuple(v for v in a.vocab.split(",") if v)
-        source = worker.recognise(worker.Engines(a.whisper, asr_mode=a.asr if a.asr in worker.ASR_MODES else "off"), a.input, a.type, a.sid, vocabulary=vocabulary)
+        source = worker.recognise(worker.Engines(a.whisper, asr_mode=a.asr if a.asr in worker.ASR_MODES else "off", asr_max_seconds=a.asr_max_seconds or None), a.input, a.type, a.sid, vocabulary=vocabulary)
         answer = {"status": "ok", "dump": artifacts.dump_source(source)}
     except worker.Unsupported:
         answer = {"status": "unsupported"}

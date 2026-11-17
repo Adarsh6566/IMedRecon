@@ -55,17 +55,32 @@ class Command(BaseCommand):
         else:
             log.info("decoder boundary self-test passed", extra={"controls": ",".join(report["controls"])})
 
+    def verify_speech_model(self, settings):
+        """With speech recognition switched on, the model the worker will load must be exactly the pinned one: otherwise the worker does not start (it never offers a feature it can not
+        deliver or whose weights are not the validated ones). Logs the revision and the digest of the weights."""
+        from django.core.management.base import CommandError
+        from clinixmr.clinical import asr_model
+        log = logging.getLogger("clinixmr.worker")
+        report = asr_model.verify()
+        if not report["ok"]:
+            for problem in report["problems"]:
+                log.error("speech model: %s", problem)
+            raise CommandError("CLINIXMR_ASR_MODE=experimental but the pinned speech model is not available intact; the worker will not start (set CLINIXMR_ASR_MODE=off to run without speech recognition)")
+        log.info("speech model verified", extra={"repo": report["repo"], "revision": report["revision"], "model_bin_sha256": report["files"].get("model.bin", "")})
+
     def handle(self, *args, once, poll, max_jobs, whisper_model, **options):
         from django.conf import settings
         from django.core.exceptions import ImproperlyConfigured
         from clinixmr.processing import runner
+        if settings.ASR_MODE == "experimental":
+            self.verify_speech_model(settings)
         if settings.WORKER_ISOLATION == "process":
             from clinixmr.clinical.isolated import IsolatedEngines     # imported here: only the worker process loads the intelligence readers
-            engines = IsolatedEngines(whisper_model, fs_mode=settings.FS_ISOLATION, asr_mode=settings.ASR_MODE)      # every uploaded file is opened by a restricted child process, not by this one
+            engines = IsolatedEngines(whisper_model, fs_mode=settings.FS_ISOLATION, asr_mode=settings.ASR_MODE, asr_max_seconds=settings.ASR_MAX_AUDIO_SECONDS)      # every uploaded file is opened by a restricted child process, not by this one
             self.preflight(engines, settings)
         elif settings.WORKER_ISOLATION == "none":
             from clinixmr.clinical.worker import Engines
-            engines = Engines(whisper_model, asr_mode=settings.ASR_MODE)      # development only: readers run inside the worker (settings.prod refuses this)
+            engines = Engines(whisper_model, asr_mode=settings.ASR_MODE, asr_max_seconds=settings.ASR_MAX_AUDIO_SECONDS)      # development only: readers run inside the worker (settings.prod refuses this)
         else:
             raise ImproperlyConfigured("CLINIXMR_WORKER_ISOLATION must be 'process' or 'none'")
         worker_id = "%s-%d" % (socket.gethostname()[:40], os.getpid())

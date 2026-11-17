@@ -85,16 +85,66 @@ def _model_revision(model_name: str) -> str:
         return "unknown"
 
 
+class AudioTooLong(AdapterError):
+    """The recording is longer than the configured limit: an explicit, permanent failure (retrying cannot help), decided BEFORE the model is loaded."""
+    code = "audio_too_long"
+
+
+def audio_seconds(path: str):
+    """Length of a recording in seconds without decoding it, or None if it cannot be determined. WAV: the header (standard library). Other formats: the container's duration, or the sum of the
+    packet durations (PyAV, no decoding)."""
+    import wave
+    try:
+        with wave.open(path, "rb") as w:
+            return w.getnframes() / float(w.getframerate())
+    except Exception:                                                      # noqa: BLE001  not a WAV (or a damaged one): try the container
+        pass
+    try:
+        av = importlib.import_module("av")
+        with av.open(path) as container:
+            if container.duration:
+                return container.duration / float(av.time_base)
+            stream = next((s for s in container.streams if s.type == "audio"), None)
+            if stream is None or not stream.time_base:
+                return None
+            total = sum((p.duration or 0) for p in container.demux(stream) if p.stream is stream)
+            return float(total * stream.time_base) if total else None
+    except Exception:                                                      # noqa: BLE001
+        return None
+
+
+_DIGESTS: dict = {}
+
+
+def model_digest(model_name: str) -> str:
+    """SHA-256 of the weights file the model loads from (the Hugging Face snapshot's model.bin); "unknown" if there is no such file. Cached per process."""
+    try:
+        base = importlib.import_module("faster_whisper.utils").download_model(model_name, local_files_only=True)
+        path = os.path.join(base, "model.bin")
+        key = (path, os.path.getsize(path), os.path.getmtime(path))
+        if key not in _DIGESTS:
+            h = hashlib.sha256()
+            with open(path, "rb") as fh:
+                for block in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(block)
+            _DIGESTS[key] = h.hexdigest()
+        return _DIGESTS[key]
+    except Exception:                                                      # noqa: BLE001
+        return "unknown"
+
+
 class ValidatedWhisperTranscriber(WhisperTranscriber):
-    """The I-4 validated configuration. `vocabulary` is the per-case list of medication names (may be empty: then no prompt is given)."""
+    """The I-4 validated configuration. `vocabulary` is the per-case list of medication names (may be empty: then no prompt is given). `max_audio_seconds` (None = no limit) refuses longer
+    recordings before the model is loaded; `digest_model` records the SHA-256 of the weights actually loaded."""
 
     name = "faster-whisper"
 
     def __init__(self, model: str = "small", vocabulary=(), device: str = "cpu", compute_type: str = "int8", language: str | None = None, beam_size: int = 5,
-                 local_files_only: bool = True, model_object=None, min_speech_seconds: float = MIN_SPEECH_SECONDS):
+                 local_files_only: bool = True, model_object=None, min_speech_seconds: float = MIN_SPEECH_SECONDS, max_audio_seconds: float | None = None, digest_model: bool = False):
         super().__init__(model=model, device=device, compute_type=compute_type, language=language, beam_size=beam_size, local_files_only=local_files_only, model_object=model_object)
         self.vocabulary = sanitize_vocabulary(vocabulary)
         self.min_speech_seconds = min_speech_seconds
+        self.max_audio_seconds, self.digest_model = max_audio_seconds, digest_model
 
     def options(self) -> dict:
         o = {"vad_filter": True, "condition_on_previous_text": False}
@@ -109,6 +159,12 @@ class ValidatedWhisperTranscriber(WhisperTranscriber):
         return self._model
 
     def transcribe(self, path: str, source_id: str) -> RecognizedSource:
+        if self.max_audio_seconds:
+            seconds = audio_seconds(path)
+            if seconds is None:
+                raise AdapterError("the length of this recording could not be determined, so the %d s limit cannot be applied" % self.max_audio_seconds)
+            if seconds > self.max_audio_seconds:
+                raise AudioTooLong("the recording is %d s long; the limit is %d s" % (round(seconds), self.max_audio_seconds))
         src = super().transcribe(path, source_id)                         # the baseline adapter, with the validated options applied inside the model call
         info = self._model.info or {"duration": 0.0, "kept": 0.0}
         if not src.units and info["kept"] >= self.min_speech_seconds:
@@ -120,7 +176,8 @@ class ValidatedWhisperTranscriber(WhisperTranscriber):
         notes = list(src.notes) + [LIMITATION_NOTE,
                                    "asr-config: voice-activity gate on (library default); condition_on_previous_text off; beam %d; temperature 0; no hotwords; prompt %s" % (
                                        self.beam_size, ("%d medication names from the case's earlier documents (sha256 %s)" % (len(self.vocabulary), vocabulary_hash(self.vocabulary)[:16])) if self.vocabulary else "none"),
-                                   "asr-model: %s, revision %s, %s, faster-whisper %s, ctranslate2 %s" % (self.model_name, revision, self.compute_type, fw, ct),
+                                   "asr-model: %s, revision %s, %s, faster-whisper %s, ctranslate2 %s%s" % (self.model_name, revision, self.compute_type, fw, ct,
+                                                                                                        (", model.bin sha256 %s" % model_digest(self.model_name)) if self.digest_model else ""),
                                    "asr-audio: %.1f s, %.1f s kept by the voice-activity gate" % (info["duration"], info["kept"])]
         if not src.units:
             notes.append("no speech was detected in this audio (the voice-activity gate kept %.1f s)" % info["kept"])

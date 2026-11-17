@@ -9,7 +9,7 @@
 # valid, same audit head hash, same counts, every file hash matching). Exit status 0 only if they agree.
 set -eu
 src="${1:?usage: restore.sh BACKUP_DIR}"
-compose="docker compose -f deploy/compose.yaml"
+compose="docker compose -f deploy/compose.yaml${COMPOSE_OVERRIDE:+ -f $COMPOSE_OVERRIDE}"        # COMPOSE_OVERRIDE=deploy/compose.asr.yaml adds the experimental speech override
 pass="${BACKUP_PASSPHRASE_FILE:-}"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -51,8 +51,9 @@ before = json.load(open(sys.argv[1]))["integrity"]
 after = json.load(open(sys.argv[2]))
 if not after["ok"]:
     sys.exit("restored system fails its own integrity check: %r" % after["problems"])
-for key in ("audit_events", "audit_head", "documents", "artifacts", "runs", "findings"):
-    if before[key] != after[key]:
-        sys.exit("restore mismatch on %s: %r != %r" % (key, before[key], after[key]))
-print("restore verified: %d audit events, %d documents, %d runs, %d findings" % (after["audit_events"], after["documents"], after["runs"], after["findings"]))
+for key in ("audit_events", "audit_head", "documents", "artifacts", "runs", "findings", "decisions"):
+    if before.get(key) != after.get(key):                                  # "decisions" is absent from backups made before human review existed (None) and then 0 in the restore: both mean none
+        if not (key == "decisions" and before.get(key) is None and after.get(key) == 0):
+            sys.exit("restore mismatch on %s: %r != %r" % (key, before.get(key), after.get(key)))
+print("restore verified: %d audit events, %d documents, %d runs, %d findings, %d decisions" % (after["audit_events"], after["documents"], after["runs"], after["findings"], after.get("decisions", 0)))
 PY

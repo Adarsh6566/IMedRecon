@@ -1,6 +1,8 @@
 {% extends "web/base.html" %}
+{% load casenav %}
 {% block title %}{{ case.label }}{% endblock %}
 {% block content %}
+{% case_nav case "overview" %}
 <div class="page-head"><h1>{{ case.label }}</h1>{% if can_edit %}<a class="btn" href="{% url 'cases:edit' case_id=case.pk %}">Edit case</a>{% endif %}</div>
 <div class="grid">
   <section class="card"><h2>Overview</h2>

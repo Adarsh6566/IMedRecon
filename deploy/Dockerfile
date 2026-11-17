@@ -44,6 +44,17 @@ ENV PYTHONPATH=/app/src
 USER 10001:10001
 CMD ["python", "manage.py", "process_jobs"]
 
+# ------------------------------------------------------------------ worker-asr: the worker plus EXPERIMENTAL speech recognition (pinned libraries, pinned and verified model; see deploy/compose.asr.yaml)
+FROM worker AS worker-asr
+USER root
+COPY requirements/asr.txt /tmp/req/asr.txt
+RUN pip install -r /tmp/req/asr.txt && rm -rf /tmp/req
+COPY deploy/asr_check/model-pin.json /opt/asr/model-pin.json
+COPY deploy/asr/install_model.py /opt/asr/install_model.py
+ENV HF_HOME=/opt/asr/hf CLINIXMR_ASR_PIN=/opt/asr/model-pin.json HF_HUB_OFFLINE=1
+RUN HF_HUB_OFFLINE=0 python /opt/asr/install_model.py && chmod -R a+rX /opt/asr
+USER 10001:10001
+
 # ------------------------------------------------------------------ proxy (TLS termination, static files, request limits)
 FROM ${NGINX_IMAGE} AS proxy
 COPY --from=web /app/staticfiles /srv/static

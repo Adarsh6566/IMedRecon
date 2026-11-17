@@ -1,8 +1,10 @@
 {% extends "web/base.html" %}
+{% load casenav %}
 {% block title %}Processing - {{ case.label }}{% endblock %}
 {% block head %}{% if active_jobs %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Processing: {{ case.label }}</h1><a class="btn" href="{% url 'cases:detail' case_id=case.pk %}">Back to case</a></div>
+{% case_nav case "processing" %}
+<div class="page-head"><h1>Processing: {{ case.label }}</h1></div>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <section class="card">
   <h2>Queue</h2>

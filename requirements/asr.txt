@@ -1,0 +1,28 @@
+# The experimental speech layer of the WORKER image (deploy/Dockerfile target worker-asr). Every package the speech stack installs, at the exact version that was validated in the
+# Linux worker container (CI run 43160148328, docs/benchmark/I-4_asr_validation.md): the four engine packages of requirements/engines.txt and everything they pull in.
+# Not hash-pinned yet (pip's --require-hashes needs a lock file generated for the target platform): a recorded open item.
+faster-whisper==1.2.1
+ctranslate2==4.8.4
+onnxruntime==1.20.1
+av==18.1.0
+huggingface-hub==2.4.0
+tokenizers==0.23.3
+numpy==2.4.6
+anyio==4.16.0
+click==8.5.1
+coloredlogs==15.0.1
+filelock==4.2.10
+flatbuffers==25.12.19
+fsspec==2026.9.0
+h11==0.16.0
+hf-xet==1.8.0
+httpcore2==2.16.0
+httpx2==2.16.0
+humanfriendly==10.0
+idna==3.20
+mpmath==1.3.0
+protobuf==7.36.2
+pyyaml==6.0.3
+sympy==1.14.0
+tqdm==4.70.1
+truststore==0.10.5

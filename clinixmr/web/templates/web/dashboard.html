@@ -10,14 +10,26 @@
   <p><a class="btn" href="{% url 'accounts:users' %}">Manage users</a> <a class="btn" href="{% url 'cases:access' %}">Case access</a></p>
 </section>
 {% else %}
-<div class="grid">
-  <section class="card"><h2>Open cases</h2><p class="figure">{{ open_cases }}</p></section>
-  <section class="card"><h2>Archived cases</h2><p class="figure">{{ archived_cases }}</p></section>
+<div class="tiles">
+  <div class="tile"><p class="num">{{ open_cases }}</p><p class="lbl">Open cases</p></div>
+  <div class="tile"><p class="num">{{ archived_cases }}</p><p class="lbl">Archived cases</p></div>
+  <div class="tile{% if totals.to_review %} attention{% endif %}"><p class="num">{{ totals.to_review }}</p><p class="lbl">Findings waiting for review</p></div>
+  <div class="tile{% if totals.failed %} warn{% endif %}"><p class="num">{{ totals.failed }}</p><p class="lbl">Files that could not be read</p></div>
 </div>
+{% if totals.speech_to_review %}<p class="notice" role="note">{{ totals.speech_to_review }} of the findings waiting rest on experimental speech recognition and need an explicit acknowledgement to confirm.</p>{% endif %}
 <section class="card">
-  <h2>Recently updated</h2>
-  <ul class="plain">{% for c in recent %}<li><a href="{% url 'cases:detail' case_id=c.pk %}">{{ c.label }}</a> <span class="mute">{{ c.get_status_display }}</span></li>{% empty %}<li>You are not a member of any case yet.</li>{% endfor %}</ul>
-  <p><a class="btn" href="{% url 'cases:list' %}">All my cases</a></p>
+  <h2>Open cases</h2>
+  {% if rows %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">Case</th><th scope="col">Files</th><th scope="col">Findings to review</th><th scope="col">Next step</th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <td><a href="{% url 'cases:detail' case_id=r.case.pk %}">{{ r.case.label }}</a></td>
+      <td>{{ r.files }}{% if r.waiting %} <span class="chip warn">{{ r.waiting }} reading</span>{% endif %}{% if r.failed %} <span class="chip bad">{{ r.failed }} failed</span>{% endif %}</td>
+      <td>{{ r.to_review }}{% if r.speech_to_review %} <span class="chip warn">{{ r.speech_to_review }} speech</span>{% endif %}</td>
+      <td>{{ r.next }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="empty"><strong>No open cases</strong>{% if can_create %}Create a case to start uploading documents.{% else %}You are not a member of any open case yet.{% endif %}</p>{% endif %}
+  <p><a class="btn" href="{% url 'cases:list' %}">All my cases</a>{% if can_create %} <a class="btn primary" href="{% url 'cases:create' %}">New case</a>{% endif %}</p>
 </section>
 {% endif %}
 {% endblock %}
