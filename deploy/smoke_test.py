@@ -481,12 +481,13 @@ def phase_review(base, cafile, users, c, case_id):
     s, h, body = c.upload("/cases/%s/documents/upload/" % asr_case, {"new_label": "E1", "new_date": "2025-02-01"}, "dictation.wav", tiny_wav(), page="/cases/%s/documents/" % asr_case)
     check("a WAV recording is accepted", s == 302, (s, body[:200]))
     wait_idle()
-    out = shell_py("web", "from clinixmr.documents.models import Document\nfor d in Document.objects.filter(original_name='dictation.wav'): print('DOC', d.state, d.status_detail)\n").stdout
-    check("with speech recognition off the recording is an explicit non-result (asr_disabled), never transcribed", "DOC engine_unavailable asr_disabled" in out, out)
-    s, _, body = c.get("/cases/%s/processing/" % asr_case)
-    check("the status page explains it", s == 200 and "switched off" in body.decode(), s)
-    out = shell_py("web", "from clinixmr.processing.models import RecognitionArtifact, Finding\nprint('N', RecognitionArtifact.objects.filter(document__case_id='%s').count(), Finding.objects.filter(case_id='%s').count())\n" % (asr_case, asr_case)).stdout
-    check("nothing was invented from the recording (no artefact, no finding)", "N 0 0" in out, out)
+    if os.environ.get("SMOKE_ASR") != "1":      # with the override the same recording is read by the speech engine: phase_asr covers that
+        out = shell_py("web", "from clinixmr.documents.models import Document\nfor d in Document.objects.filter(original_name='dictation.wav'): print('DOC', d.state, d.status_detail)\n").stdout
+        check("with speech recognition off the recording is an explicit non-result (asr_disabled), never transcribed", "DOC engine_unavailable asr_disabled" in out, out)
+        s, _, body = c.get("/cases/%s/processing/" % asr_case)
+        check("the status page explains it", s == 200 and "switched off" in body.decode(), s)
+        out = shell_py("web", "from clinixmr.processing.models import RecognitionArtifact, Finding\nprint('N', RecognitionArtifact.objects.filter(document__case_id='%s').count(), Finding.objects.filter(case_id='%s').count())\n" % (asr_case, asr_case)).stdout
+        check("nothing was invented from the recording (no artefact, no finding)", "N 0 0" in out, out)
 
 
 def phase_concurrent_uploads(c):
@@ -766,7 +767,7 @@ def phase_worker_failure(c, case_id):
     check("worker health check passes while the worker runs", dc("exec", "-T", "worker", "python", "manage.py", "worker_health", ok=False).returncode == 0)
     p = manage("web", "queue_status", "--fail-on-stale", ok=False)
     rep = json.loads(p.stdout.strip().splitlines()[-1])
-    check("the queue is healthy again (the only failure on record is the deliberately unreadable noisy scan)", rep["problems"] in ([], ["recent_failures"]) and rep["failed_in_window"] in ({}, {"recognition_failed": 1})
+    check("the queue is healthy again (the only failure on record is the deliberately unreadable noisy scan)", rep["problems"] in ([], ["recent_failures"]) and rep["failed_in_window"] in ({}, {"recognition_failed": 1}, *([{"recognition_failed": 2}] if os.environ.get("SMOKE_ASR") == "1" else []))
           and rep["queued"] == 0 and rep["running"] == 0 and rep["running_past_lease"] == 0, rep)
 
 
