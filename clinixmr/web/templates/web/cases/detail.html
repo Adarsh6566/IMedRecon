@@ -24,7 +24,7 @@
     <ul class="plain">{% for g in finding_groups %}<li>{{ g.group }}: {{ g.n }}</li>{% endfor %}</ul>
     {% else %}<p class="mute">No analysis has run yet. A separate worker reads uploaded files and analyses the case.</p>{% endif %}
     <p><a class="btn" href="{% url 'processing:findings' case_id=case.pk %}">Open findings</a>{% if can_see_activity %} <a class="btn" href="{% url 'cases:activity' case_id=case.pk %}">Activity history</a>{% endif %}</p>
-    <p class="mute">Analysis engine data contract: {{ pipeline.schema_version }}.</p>
+    <p class="mute">Analysis engine data contract: {% if pipeline.schema_version %}{{ pipeline.schema_version }} (of the latest run){% else %}none yet (no analysis has run){% endif %}.</p>
   </section>
 </div>
 {% endblock %}

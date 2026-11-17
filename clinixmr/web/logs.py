@@ -33,6 +33,10 @@ class JsonFormatter(logging.Formatter):
                 out[key] = value if isinstance(value, (str, int, float, bool, type(None))) else str(value)
         if record.exc_info and record.exc_info[0] is not None:
             out["exc_type"] = record.exc_info[0].__name__
+            exc = record.exc_info[1]
+            sqlstate = getattr(exc, "sqlstate", None) or getattr(getattr(exc, "__cause__", None), "sqlstate", None)         # the database's 5-character error class (a deadlock is 40P01): a code, never a message
+            if isinstance(sqlstate, str) and len(sqlstate) == 5:
+                out["sqlstate"] = sqlstate
             out["frames"] = ["%s:%d:%s" % (f.filename.replace("\\", "/").split("/clinixmr/")[-1], f.lineno, f.name)
                              for f in traceback.extract_tb(record.exc_info[2])][-12:]
         return json.dumps(out, ensure_ascii=False, separators=(",", ":"), default=str)

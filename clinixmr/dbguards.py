@@ -139,7 +139,8 @@ def install_statements(vendor, tables=None, review=False):
 
 
 def remove_statements(vendor, review=False):
-    return _remove_base(vendor) + (review_removal_statements(vendor) if review else [])
+    """The review guards come off FIRST: their PostgreSQL triggers use cmx_write_once(), which the base removal drops (PostgreSQL refuses to drop a function that triggers still use)."""
+    return (review_removal_statements(vendor) if review else []) + _remove_base(vendor)
 
 
 def _remove_base(vendor):

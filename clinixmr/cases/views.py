@@ -6,7 +6,6 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
-from clinixmr.clinical import service as clinical
 from clinixmr.processing.models import AnalysisRun
 
 from . import services
@@ -42,9 +41,12 @@ def case_create(request):
 def case_detail(request, case):
     actions = allowed_actions(request.user, case)
     members = CaseAccess.objects.filter(case=case).select_related("user").order_by("user__username")
-    return render(request, "web/cases/detail.html", {"case": case, "can_edit": "edit" in actions, "can_see_activity": "view_activity" in actions, "members": members, "pipeline": clinical.pipeline_info(), "document_count": case.documents.count(),
-                                                                 "doc_states": list(case.documents.values("state").annotate(n=Count("id")).order_by("state")), "run": AnalysisRun.objects.filter(case=case).first(),
-                                                                 "finding_groups": _finding_groups(case)})
+    run = AnalysisRun.objects.filter(case=case).first()
+    # The web image has no intelligence package (by design), so the web process must never import it: the data contract shown here is the one the latest analysis stored.
+    pipeline = {"schema_version": (run.pipeline or {}).get("schema") if run else None}
+    return render(request, "web/cases/detail.html", {"case": case, "can_edit": "edit" in actions, "can_see_activity": "view_activity" in actions, "members": members, "pipeline": pipeline,
+                                                                 "document_count": case.documents.count(), "doc_states": list(case.documents.values("state").annotate(n=Count("id")).order_by("state")),
+                                                                 "run": run, "finding_groups": _finding_groups(case)})
 
 
 ACTIVITY_LABELS = {"case.created": "Case created", "case.updated": "Case edited", "document.uploaded": "File uploaded", "document.downloaded": "Original file downloaded",

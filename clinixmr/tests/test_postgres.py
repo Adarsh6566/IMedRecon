@@ -457,3 +457,55 @@ class ApplicationRunsUnderLeastPrivilege(_three_base()):
         for sql in ("UPDATE accounts_user SET role = 'admin'", "DELETE FROM django_session", "UPDATE audit_auditevent SET type = 'x'", "INSERT INTO accounts_mfadevice (user_id) VALUES (gen_random_uuid())"):
             with self.subTest(sql), self.assertRaises(ProgrammingError), transaction.atomic(), connection.cursor() as cur:
                 cur.execute(sql)
+
+
+@needs_pg
+class LockOrderOnPostgres(PurgeableTransactionTestCase):
+    """The deployed stack returned HTTP 500 for an upload while the worker was busy: the web transaction held the audit advisory lock and then needed FOR KEY SHARE on the case row at COMMIT,
+    the worker held the case row FOR UPDATE and then wanted the advisory lock, and PostgreSQL broke the cycle by failing the web transaction. Foreign keys are now checked before the
+    advisory lock is taken, so both writers take the case row first and the advisory lock second. This test builds exactly that interleaving."""
+
+    def test_a_web_writer_and_a_worker_that_holds_the_case_row_do_not_deadlock(self):
+        import datetime
+        from django.db import transaction
+
+        from clinixmr.cases.models import Case, Encounter
+        user = make_user("coord.lock", Role.COORDINATOR)
+        case = make_case(user, "LOCK-ORDER")
+        worker_has_case_row, web_has_advisory = threading.Event(), threading.Event()
+        errors = []
+
+        def worker():                                                       # recognise/analyse settle: case row FOR UPDATE, then an audit event
+            try:
+                with transaction.atomic():
+                    Case.objects.select_for_update().get(pk=case.pk)
+                    worker_has_case_row.set()
+                    web_has_advisory.wait(3)                                  # in the old order the web writer holds the advisory lock by now
+                    audit.record("worker.event", case=case)
+            except Exception as exc:                                          # noqa: BLE001
+                errors.append("worker: " + repr(exc))
+            finally:
+                connections.close_all()
+
+        def web():                                                          # upload: rows with foreign keys to the case, an audit event, then COMMIT
+            try:
+                worker_has_case_row.wait(10)
+                with transaction.atomic():
+                    Encounter.objects.create(case=case, label="E1", date=datetime.date(2025, 1, 6), created_by=user)
+                    audit.record("web.event", case=case)
+                    web_has_advisory.set()
+            except Exception as exc:                                          # noqa: BLE001
+                errors.append("web: " + repr(exc))
+            finally:
+                web_has_advisory.set()
+                connections.close_all()
+
+        threads = [threading.Thread(target=worker), threading.Thread(target=web)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(60)
+        self.assertEqual(errors, [])
+        self.assertFalse(any(t.is_alive() for t in threads))
+        self.assertEqual(sorted(AuditEvent.objects.filter(case_id=case.pk).values_list("type", flat=True)), ["web.event", "worker.event"])
+        self.assertTrue(audit.verify_chain())

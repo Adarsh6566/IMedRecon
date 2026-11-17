@@ -26,6 +26,10 @@ def _serialise_writers():
     """
     if connection.vendor == "postgresql":
         with connection.cursor() as cur:
+            # Lock ORDER. Django's foreign keys are checked at COMMIT, which takes FOR KEY SHARE on the referenced rows (the case) AFTER this advisory lock was taken; the worker takes the case
+            # row FOR UPDATE and then wants this advisory lock. Two transactions can therefore wait for each other (a deadlock the database resolves by failing one: an upload returned HTTP 500
+            # at COMMIT while the worker was busy). Running every pending foreign-key check NOW takes the row locks first and the advisory lock second, the worker's order, in every writer.
+            cur.execute("SET CONSTRAINTS ALL IMMEDIATE")
             cur.execute("SELECT pg_advisory_xact_lock(%s)", [AUDIT_LOCK_KEY])
 
 

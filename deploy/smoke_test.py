@@ -292,7 +292,7 @@ def phase_workflow(base, cafile, users):
 def web_errors(n=3):
     """The last ERROR records of the web container (JSON: exception class and stack frames, never the message) - attached to a failed check so a 500 is diagnosable from the CI log."""
     out = dc("logs", "--no-color", "--tail", "400", "web", ok=False).stdout
-    return [re.sub(r"^\S+\s+\|\s", "", ln)[:700] for ln in out.splitlines() if '"level":"ERROR"' in ln][-n:]
+    return [re.sub(r"^\S+\s+\|\s", "", ln)[:2500] for ln in out.splitlines() if '"level":"ERROR"' in ln][-n:]
 
 
 def tiny_png(width=96, height=64, rgb=(255, 255, 255)):
@@ -330,7 +330,10 @@ def phase_ocr(c):
         names[cid] = fname
         fields = {"new_label": "O1", "new_date": "2025-02-01"} if first else {"encounter": encounter_id(case_id, "O1")}
         s, _, body = c.upload(url, fields, fname, files[cid], page=page)
-        check("upload of the synthetic scan %s accepted" % cid, s == 302, (s, body[:120], web_errors() if s >= 500 else ""))
+        if s >= 500:                                           # print the web container's error records IN FULL (a check's detail is truncated): exception class, SQLSTATE, frames
+            for rec in web_errors():
+                print("  web error record:", rec, flush=True)
+        check("upload of the synthetic scan %s accepted" % cid, s == 302, (s, body[:120]))
         first = False
     s, _, body = c.upload(url, {"encounter": encounter_id(case_id, "O1")}, "blank.png", tiny_png(), page=page)
     check("upload of a page with no text accepted", s == 302, (s, body[:200]))
