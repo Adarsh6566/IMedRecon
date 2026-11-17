@@ -1,0 +1,52 @@
+{
+ "coverage": {
+  "earlier_only": 11,
+  "later_only": 6,
+  "nowhere": 6,
+  "same_encounter": 93
+ },
+ "coverage_pct": {
+  "earlier_only": 9.5,
+  "later_only": 5.2,
+  "nowhere": 5.2,
+  "same_encounter": 80.2
+ },
+ "dictated_name_occurrences": 116,
+ "dictation_sources_read": 0,
+ "sources_read_by_modality": {
+  "document": 108,
+  "history": 81
+ },
+ "vocabulary_sizes_per_patient": [
+  2,
+  3,
+  8,
+  6,
+  8,
+  7,
+  3,
+  2,
+  3,
+  2,
+  2,
+  6,
+  5,
+  3,
+  2,
+  1,
+  6,
+  8,
+  5,
+  8,
+  2,
+  3,
+  4,
+  6,
+  2,
+  3,
+  8,
+  2,
+  6,
+  6
+ ]
+}

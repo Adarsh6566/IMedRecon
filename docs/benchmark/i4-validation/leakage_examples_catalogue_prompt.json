@@ -1,0 +1,42 @@
+[
+ {
+  "clip": "AUD-S-P003-4-DI-A0",
+  "profile": "A0",
+  "spoken": "change to tablet Telmira-H forty slash twelve point five milligram, twice a day, for one months.",
+  "transcript": "Change to Tablet Telmira H40 -12 .5 mg, twice a day, for one month's.",
+  "unspoken_prompt_terms": [
+   "telmira"
+  ],
+  "gold_name": "Telmira-H"
+ },
+ {
+  "clip": "AUD-S-P003-4-DI-A1",
+  "profile": "A1",
+  "spoken": "change to tablet Telmira-H forty slash twelve point five milligram, twice a day, for one months.",
+  "transcript": "Change to Tablet Telmira H 40 -12 .5 mg, twice a day, for one month,",
+  "unspoken_prompt_terms": [
+   "telmira"
+  ],
+  "gold_name": "Telmira-H"
+ },
+ {
+  "clip": "AUD-S-P003-4-DI-A2",
+  "profile": "A2",
+  "spoken": "change to tablet Telmira-H forty slash twelve point five milligram, twice a day, for one months.",
+  "transcript": "Change to Tablet Telmira H 40 slash 12 .5 milligram, twice a day, for one month.",
+  "unspoken_prompt_terms": [
+   "telmira"
+  ],
+  "gold_name": "Telmira-H"
+ },
+ {
+  "clip": "AUD-S-P028-5-DI-A2",
+  "profile": "A2",
+  "spoken": "tablet Aspira seventy five milligram, once a day, after food, for four weeks.",
+  "transcript": "Tablet aspirin 75 mg, once a day, after food, for 4 weeks.",
+  "unspoken_prompt_terms": [
+   "aspirin"
+  ],
+  "gold_name": "Aspira"
+ }
+]

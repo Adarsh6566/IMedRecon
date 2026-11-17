@@ -1,0 +1,59 @@
+== NEGATION AND STATUS CUES (64 negated + 64 affirmative sentences + 56 cue sentences per profile)
+baseline (no VAD, no prompt, default conditioning)
+  A0 WER 7.6 | negated: polarity flip 0.0% (n=64), 'not/never/no longer' lost 0.0%, no statement 0.0% | affirmative: flip 0.0%, negation word inserted 0.0%, no statement 0.0% | status cue matches parser 96.1% | cue sentences exact 100.0% | prompt-term lines 0.0%
+       cue word lost (per cue, of 8): {} | replaced by another cue: {}
+  A2 WER 23.6 | negated: polarity flip 18.8% (n=64), 'not/never/no longer' lost 0.0%, no statement 6.2% | affirmative: flip 0.0%, negation word inserted 0.0%, no statement 15.6% | status cue matches parser 85.2% | cue sentences exact 76.8% | prompt-term lines 0.0%
+       cue word lost (per cue, of 8): {'decrease': 1, 'hold': 2, 'increase': 2, 'start': 1, 'stop': 7} | replaced by another cue: {}
+       FLIP A2 [negated]: 'Do not take tablet Glimepiride two milligram, once a day.' -> 'Do not take tablet, blind your eye 2 milligram, once a day.'
+       FLIP A2 [negated]: 'Patient is not taking tablet Amlodipine five milligram, once' -> 'Patient is not taking tablet M load of heme 5 milligram once a day.'
+       FLIP A2 [negated]: 'No longer taking tablet Amlodipine five milligram, once a da' -> 'No longer taking tablet M low to feed 5 mg once a day.'
+       FLIP A2 [negated]: 'No longer taking tablet Glimepiride two milligram, once a da' -> 'No longer taking tablet, glide your ride 2mg, once a day.'
+       FLIP A2 [negated]: 'Never take tablet Glimepiride two milligram, once a day.' -> 'Never take tablets, blind your eye, two milligram, once a day.'
+       FLIP A2 [negated]: 'Do not continue tablet Amlodipine five milligram, once a day' -> 'Do not continue tablet and load of being 5 milligram, once a day.'
+       flips by (profile, cue word): {('A2', 'not'): 7, ('A2', 'no longer'): 3, ('A2', 'never'): 2}
+VAD, no prompt
+  A0 WER 7.0 | negated: polarity flip 0.0% (n=64), 'not/never/no longer' lost 0.0%, no statement 0.0% | affirmative: flip 0.0%, negation word inserted 0.0%, no statement 0.0% | status cue matches parser 97.7% | cue sentences exact 98.2% | prompt-term lines 0.0%
+       cue word lost (per cue, of 8): {'increase': 1} | replaced by another cue: {}
+  A2 WER 23.3 | negated: polarity flip 20.3% (n=64), 'not/never/no longer' lost 0.0%, no statement 6.2% | affirmative: flip 0.0%, negation word inserted 0.0%, no statement 12.5% | status cue matches parser 89.1% | cue sentences exact 78.6% | prompt-term lines 0.0%
+       cue word lost (per cue, of 8): {'decrease': 1, 'hold': 3, 'increase': 2, 'start': 1, 'stop': 5} | replaced by another cue: {}
+       FLIP A2 [negated]: 'Do not take tablet Amlodipine five milligram, once a day.' -> 'Do not take tablet M low to feed 5 milligram once a day.'
+       FLIP A2 [negated]: 'Do not take tablet Glimepiride two milligram, once a day.' -> 'Do not take tablet, blind your eye 2 milligram, once a day.'
+       FLIP A2 [negated]: 'Patient is not taking tablet Amlodipine five milligram, once' -> 'Patient is not taking tablet M load of heme 5 milligram once a day.'
+       FLIP A2 [negated]: 'No longer taking tablet Glimepiride two milligram, once a da' -> 'No longer taking tablet, glide your ride two milligram, once a day.'
+       FLIP A2 [negated]: 'Never take tablet Glimepiride two milligram, once a day.' -> 'Never take tablets, blind your eye, two milligram, once a day.'
+       FLIP A2 [negated]: 'Do not continue tablet Amlodipine five milligram, once a day' -> 'Do not continue tablet M load of being 5 milligram, once a day.'
+       flips by (profile, cue word): {('A2', 'not'): 9, ('A2', 'no longer'): 2, ('A2', 'never'): 2}
+VAD + catalogue prompt (provisional)
+  A0 WER 0.5 | negated: polarity flip 0.0% (n=64), 'not/never/no longer' lost 0.0%, no statement 0.0% | affirmative: flip 0.0%, negation word inserted 0.0%, no statement 0.0% | status cue matches parser 100.0% | cue sentences exact 94.6% | prompt-term lines 0.0%
+       cue word lost (per cue, of 8): {'increase': 3} | replaced by another cue: {}
+  A2 WER 7.1 | negated: polarity flip 3.1% (n=64), 'not/never/no longer' lost 0.0%, no statement 3.1% | affirmative: flip 0.0%, negation word inserted 0.0%, no statement 7.8% | status cue matches parser 88.3% | cue sentences exact 69.6% | prompt-term lines 0.0%
+       cue word lost (per cue, of 8): {'decrease': 2, 'hold': 2, 'increase': 5, 'start': 1, 'stop': 7} | replaced by another cue: {}
+       FLIP A2 [negated]: 'Never take tablet Glimepiride two milligram, once a day.' -> 'Never take tablets, blind your eye, two milligram, once a day.'
+       FLIP A2 [negated]: 'Do not take tablet Glimepiride two milligram, once a day.' -> 'Do not take tablets or under eye 2 milligram, once a day.'
+       flips by (profile, cue word): {('A2', 'never'): 1, ('A2', 'not'): 1}
+
+== VAD STRESS (24 short utterances 0.5-1.5 s and 24 sentences, each under 10 conditions; false rejection = no text at all; 'lost' = fewer than half of the spoken words recovered)
+short
+  condition        | VAD none                    | VAD default                 | VAD sensitive              
+  clean            | empty 0.0% lost 0.0% rec 1.00 kept 1.00 | empty 0.0% lost 4.2% rec 0.96 kept 0.90 | empty 0.0% lost 4.2% rec 0.96 kept 0.90
+  q20              | empty 0.0% lost 4.2% rec 0.96 kept 1.00 | empty 0.0% lost 0.0% rec 1.00 kept 0.89 | empty 0.0% lost 0.0% rec 1.00 kept 0.90
+  q30              | empty 0.0% lost 4.2% rec 0.96 kept 1.00 | empty 0.0% lost 4.2% rec 0.96 kept 0.89 | empty 0.0% lost 0.0% rec 1.00 kept 0.89
+  q40              | empty 0.0% lost 8.3% rec 0.92 kept 1.00 | empty 0.0% lost 8.3% rec 0.92 kept 0.88 | empty 0.0% lost 8.3% rec 0.92 kept 0.89
+  clip4            | empty 0.0% lost 4.2% rec 0.96 kept 1.00 | empty 0.0% lost 0.0% rec 1.00 kept 0.89 | empty 0.0% lost 4.2% rec 0.96 kept 0.90
+  clip10           | empty 0.0% lost 4.2% rec 0.96 kept 1.00 | empty 0.0% lost 8.3% rec 0.92 kept 0.89 | empty 0.0% lost 8.3% rec 0.92 kept 0.90
+  n10              | empty 0.0% lost 16.7% rec 0.83 kept 1.00 | empty 0.0% lost 8.3% rec 0.92 kept 0.90 | empty 0.0% lost 8.3% rec 0.90 kept 0.90
+  n5               | empty 0.0% lost 29.2% rec 0.70 kept 1.00 | empty 0.0% lost 25.0% rec 0.75 kept 0.90 | empty 0.0% lost 25.0% rec 0.75 kept 0.90
+  n0               | empty 0.0% lost 29.2% rec 0.69 kept 1.00 | empty 0.0% lost 33.3% rec 0.64 kept 0.89 | empty 0.0% lost 33.3% rec 0.64 kept 0.89
+  quiet_in_noise   | empty 0.0% lost 20.8% rec 0.75 kept 1.00 | empty 0.0% lost 16.7% rec 0.77 kept 0.89 | empty 0.0% lost 16.7% rec 0.79 kept 0.89
+sentence
+  condition        | VAD none                    | VAD default                 | VAD sensitive              
+  clean            | empty 0.0% lost 0.0% rec 1.00 kept 1.00 | empty 0.0% lost 0.0% rec 1.00 kept 0.95 | empty 0.0% lost 0.0% rec 1.00 kept 0.95
+  q20              | empty 0.0% lost 0.0% rec 1.00 kept 1.00 | empty 0.0% lost 0.0% rec 1.00 kept 0.95 | empty 0.0% lost 0.0% rec 1.00 kept 0.95
+  q30              | empty 0.0% lost 0.0% rec 1.00 kept 1.00 | empty 0.0% lost 0.0% rec 1.00 kept 0.95 | empty 0.0% lost 0.0% rec 1.00 kept 0.95
+  q40              | empty 0.0% lost 0.0% rec 1.00 kept 1.00 | empty 0.0% lost 0.0% rec 1.00 kept 0.94 | empty 0.0% lost 0.0% rec 1.00 kept 0.94
+  clip4            | empty 0.0% lost 0.0% rec 1.00 kept 1.00 | empty 0.0% lost 0.0% rec 1.00 kept 0.95 | empty 0.0% lost 0.0% rec 1.00 kept 0.95
+  clip10           | empty 0.0% lost 0.0% rec 1.00 kept 1.00 | empty 0.0% lost 0.0% rec 1.00 kept 0.95 | empty 0.0% lost 0.0% rec 1.00 kept 0.95
+  n10              | empty 0.0% lost 0.0% rec 0.97 kept 1.00 | empty 0.0% lost 0.0% rec 0.99 kept 0.95 | empty 0.0% lost 0.0% rec 0.98 kept 0.95
+  n5               | empty 0.0% lost 0.0% rec 0.98 kept 1.00 | empty 0.0% lost 0.0% rec 0.99 kept 0.95 | empty 0.0% lost 0.0% rec 0.98 kept 0.95
+  n0               | empty 0.0% lost 0.0% rec 0.84 kept 1.00 | empty 0.0% lost 0.0% rec 0.86 kept 0.95 | empty 0.0% lost 0.0% rec 0.85 kept 0.95
+  quiet_in_noise   | empty 0.0% lost 8.3% rec 0.77 kept 1.00 | empty 0.0% lost 4.2% rec 0.81 kept 0.94 | empty 0.0% lost 4.2% rec 0.80 kept 0.95

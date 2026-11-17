@@ -1,0 +1,9287 @@
+{
+ "audio_seconds": 1986.9,
+ "config": {
+  "cond": "0",
+  "prompt": "catalogue",
+  "vad": "none"
+ },
+ "prompt_terms": 40,
+ "rows": [
+  {
+   "after_vad": 2.70425,
+   "duration": 2.70425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "metformin",
+   "id": "VADS-00-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.70425,
+   "duration": 2.70425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "metformin",
+   "id": "VADS-00-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.70425,
+   "duration": 2.70425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin",
+   "id": "VADS-00-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.70425,
+   "duration": 2.70425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin.",
+   "id": "VADS-00-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.70425,
+   "duration": 2.70425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin",
+   "id": "VADS-00-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.70425,
+   "duration": 2.70425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin",
+   "id": "VADS-00-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.70425,
+   "duration": 2.70425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "metformin",
+   "id": "VADS-00-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.70425,
+   "duration": 2.70425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin.",
+   "id": "VADS-00-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.70425,
+   "duration": 2.70425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin.",
+   "id": "VADS-00-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.70425,
+   "duration": 2.70425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin.",
+   "id": "VADS-00-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.6693125,
+   "duration": 2.6693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.6693125,
+   "duration": 2.6693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.6693125,
+   "duration": 2.6693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.6693125,
+   "duration": 2.6693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.6693125,
+   "duration": 2.6693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.6693125,
+   "duration": 2.6693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.6693125,
+   "duration": 2.6693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.6693125,
+   "duration": 2.6693125,
+   "empty": false,
+   "foreign_terms": [
+    "amlodin"
+   ],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodin.",
+   "id": "VADS-01-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 0.0,
+   "wer": [
+    1,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.6693125,
+   "duration": 2.6693125,
+   "empty": false,
+   "foreign_terms": [
+    "amlodin"
+   ],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodin.",
+   "id": "VADS-01-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 0.0,
+   "wer": [
+    1,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.6693125,
+   "duration": 2.6693125,
+   "empty": false,
+   "foreign_terms": [
+    "amlodin"
+   ],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodin.",
+   "id": "VADS-01-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 0.0,
+   "wer": [
+    1,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.4644375,
+   "duration": 2.4644375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.4644375,
+   "duration": 2.4644375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.4644375,
+   "duration": 2.4644375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.4644375,
+   "duration": 2.4644375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.4644375,
+   "duration": 2.4644375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.4644375,
+   "duration": 2.4644375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.4644375,
+   "duration": 2.4644375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.4644375,
+   "duration": 2.4644375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.4644375,
+   "duration": 2.4644375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.4644375,
+   "duration": 2.4644375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.3594375,
+   "duration": 2.3594375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.3594375,
+   "duration": 2.3594375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.3594375,
+   "duration": 2.3594375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.3594375,
+   "duration": 2.3594375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.3594375,
+   "duration": 2.3594375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.3594375,
+   "duration": 2.3594375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.3594375,
+   "duration": 2.3594375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "God.",
+   "id": "VADS-03-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 0.0,
+   "wer": [
+    1,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.3594375,
+   "duration": 2.3594375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Oh.",
+   "id": "VADS-03-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 0.0,
+   "wer": [
+    1,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.3594375,
+   "duration": 2.3594375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Oh.",
+   "id": "VADS-03-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 0.0,
+   "wer": [
+    1,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.3594375,
+   "duration": 2.3594375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Oh.",
+   "id": "VADS-03-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 0.0,
+   "wer": [
+    1,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.479375,
+   "duration": 2.479375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.479375,
+   "duration": 2.479375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.479375,
+   "duration": 2.479375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.479375,
+   "duration": 2.479375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.479375,
+   "duration": 2.479375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.479375,
+   "duration": 2.479375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.479375,
+   "duration": 2.479375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.479375,
+   "duration": 2.479375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "\u8ddf\u7740\u4f60",
+   "id": "VADS-04-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 0.0,
+   "wer": [
+    1,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.479375,
+   "duration": 2.479375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "\uad1c\ucc2e\ub124\uc694.",
+   "id": "VADS-04-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 0.0,
+   "wer": [
+    1,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.479375,
+   "duration": 2.479375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "\uad1c\ucc2e\uc544\uc694.",
+   "id": "VADS-04-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 0.0,
+   "wer": [
+    1,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.87925,
+   "duration": 2.87925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5 milligram.",
+   "id": "VADS-05-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.87925,
+   "duration": 2.87925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5 milligram.",
+   "id": "VADS-05-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.87925,
+   "duration": 2.87925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5 milligram.",
+   "id": "VADS-05-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.87925,
+   "duration": 2.87925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5 milligram.",
+   "id": "VADS-05-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.87925,
+   "duration": 2.87925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5 milligram.",
+   "id": "VADS-05-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.87925,
+   "duration": 2.87925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5 milligram.",
+   "id": "VADS-05-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.87925,
+   "duration": 2.87925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5mg",
+   "id": "VADS-05-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.87925,
+   "duration": 2.87925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5 milligrams.",
+   "id": "VADS-05-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.87925,
+   "duration": 2.87925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5 milligrams.",
+   "id": "VADS-05-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.87925,
+   "duration": 2.87925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5 milligrams.",
+   "id": "VADS-05-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.5393125,
+   "duration": 2.5393125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5393125,
+   "duration": 2.5393125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5393125,
+   "duration": 2.5393125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5393125,
+   "duration": 2.5393125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5393125,
+   "duration": 2.5393125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5393125,
+   "duration": 2.5393125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5393125,
+   "duration": 2.5393125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5393125,
+   "duration": 2.5393125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Truise Day",
+   "id": "VADS-06-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 0.3333333333333333,
+   "wer": [
+    2,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5393125,
+   "duration": 2.5393125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5393125,
+   "duration": 2.5393125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.6344375,
+   "duration": 2.6344375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After food.",
+   "id": "VADS-07-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6344375,
+   "duration": 2.6344375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After food.",
+   "id": "VADS-07-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6344375,
+   "duration": 2.6344375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After food.",
+   "id": "VADS-07-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6344375,
+   "duration": 2.6344375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After food.",
+   "id": "VADS-07-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6344375,
+   "duration": 2.6344375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After food.",
+   "id": "VADS-07-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6344375,
+   "duration": 2.6344375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After Food.",
+   "id": "VADS-07-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6344375,
+   "duration": 2.6344375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After a food.",
+   "id": "VADS-07-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    1,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6344375,
+   "duration": 2.6344375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After a food.",
+   "id": "VADS-07-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    1,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6344375,
+   "duration": 2.6344375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After the food.",
+   "id": "VADS-07-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    1,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6344375,
+   "duration": 2.6344375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After a week.",
+   "id": "VADS-07-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 0.5,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4293125,
+   "duration": 3.4293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligram.",
+   "id": "VADS-08-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4293125,
+   "duration": 3.4293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligram.",
+   "id": "VADS-08-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4293125,
+   "duration": 3.4293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligram.",
+   "id": "VADS-08-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4293125,
+   "duration": 3.4293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligram.",
+   "id": "VADS-08-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4293125,
+   "duration": 3.4293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligram.",
+   "id": "VADS-08-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4293125,
+   "duration": 3.4293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligram.",
+   "id": "VADS-08-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4293125,
+   "duration": 3.4293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligram.",
+   "id": "VADS-08-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4293125,
+   "duration": 3.4293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligram.",
+   "id": "VADS-08-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4293125,
+   "duration": 3.4293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligrams.",
+   "id": "VADS-08-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4293125,
+   "duration": 3.4293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligrams.",
+   "id": "VADS-08-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.71925,
+   "duration": 2.71925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.71925,
+   "duration": 2.71925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.71925,
+   "duration": 2.71925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.71925,
+   "duration": 2.71925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.71925,
+   "duration": 2.71925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.71925,
+   "duration": 2.71925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.71925,
+   "duration": 2.71925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.71925,
+   "duration": 2.71925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.71925,
+   "duration": 2.71925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.71925,
+   "duration": 2.71925,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.59425,
+   "duration": 2.59425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "1 Tablet",
+   "id": "VADS-10-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.59425,
+   "duration": 2.59425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "1 Tablet",
+   "id": "VADS-10-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.59425,
+   "duration": 2.59425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "One tablet.",
+   "id": "VADS-10-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.59425,
+   "duration": 2.59425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "One tablet.",
+   "id": "VADS-10-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.59425,
+   "duration": 2.59425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "1 Tablet",
+   "id": "VADS-10-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.59425,
+   "duration": 2.59425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "One tablet.",
+   "id": "VADS-10-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.59425,
+   "duration": 2.59425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "One tablet.",
+   "id": "VADS-10-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.59425,
+   "duration": 2.59425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "One tablet.",
+   "id": "VADS-10-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.59425,
+   "duration": 2.59425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "One tablet.",
+   "id": "VADS-10-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.59425,
+   "duration": 2.59425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "One tablet.",
+   "id": "VADS-10-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.514375,
+   "duration": 2.514375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.514375,
+   "duration": 2.514375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.514375,
+   "duration": 2.514375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.514375,
+   "duration": 2.514375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.514375,
+   "duration": 2.514375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.514375,
+   "duration": 2.514375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.514375,
+   "duration": 2.514375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.514375,
+   "duration": 2.514375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "Tending.",
+   "id": "VADS-11-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.514375,
+   "duration": 2.514375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "\ucc9c\uc7ac\uc778",
+   "id": "VADS-11-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.514375,
+   "duration": 2.514375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "\u524d\u9762",
+   "id": "VADS-11-z",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.5193125,
+   "duration": 2.5193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "metformin",
+   "id": "VADS-00-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.5193125,
+   "duration": 2.5193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "metformin",
+   "id": "VADS-00-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.5193125,
+   "duration": 2.5193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin.",
+   "id": "VADS-00-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.5193125,
+   "duration": 2.5193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin.",
+   "id": "VADS-00-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.5193125,
+   "duration": 2.5193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin",
+   "id": "VADS-00-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.5193125,
+   "duration": 2.5193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin.",
+   "id": "VADS-00-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.5193125,
+   "duration": 2.5193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin.",
+   "id": "VADS-00-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.5193125,
+   "duration": 2.5193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin.",
+   "id": "VADS-00-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.5193125,
+   "duration": 2.5193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin.",
+   "id": "VADS-00-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.5193125,
+   "duration": 2.5193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Metformin.",
+   "hyp": "Metformin.",
+   "id": "VADS-00-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.604375,
+   "duration": 2.604375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "amlodipine",
+   "id": "VADS-01-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.604375,
+   "duration": 2.604375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.604375,
+   "duration": 2.604375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.604375,
+   "duration": 2.604375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.604375,
+   "duration": 2.604375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.604375,
+   "duration": 2.604375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.604375,
+   "duration": 2.604375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.604375,
+   "duration": 2.604375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.604375,
+   "duration": 2.604375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.604375,
+   "duration": 2.604375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Amlodipine.",
+   "hyp": "Amlodipine.",
+   "id": "VADS-01-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.389375,
+   "duration": 2.389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.389375,
+   "duration": 2.389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.389375,
+   "duration": 2.389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.389375,
+   "duration": 2.389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.389375,
+   "duration": 2.389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.389375,
+   "duration": 2.389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.389375,
+   "duration": 2.389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.389375,
+   "duration": 2.389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.389375,
+   "duration": 2.389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.389375,
+   "duration": 2.389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop.",
+   "hyp": "Stop.",
+   "id": "VADS-02-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.2744375,
+   "duration": 2.2744375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.2744375,
+   "duration": 2.2744375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.2744375,
+   "duration": 2.2744375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.2744375,
+   "duration": 2.2744375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.2744375,
+   "duration": 2.2744375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.2744375,
+   "duration": 2.2744375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.2744375,
+   "duration": 2.2744375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.2744375,
+   "duration": 2.2744375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.2744375,
+   "duration": 2.2744375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.2744375,
+   "duration": 2.2744375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold.",
+   "hyp": "Hold.",
+   "id": "VADS-03-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.47425,
+   "duration": 2.47425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.47425,
+   "duration": 2.47425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.47425,
+   "duration": 2.47425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.47425,
+   "duration": 2.47425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.47425,
+   "duration": 2.47425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.47425,
+   "duration": 2.47425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.47425,
+   "duration": 2.47425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.47425,
+   "duration": 2.47425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.47425,
+   "duration": 2.47425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.47425,
+   "duration": 2.47425,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue.",
+   "hyp": "Continue.",
+   "id": "VADS-04-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.9193125,
+   "duration": 2.9193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5 milligram.",
+   "id": "VADS-05-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.9193125,
+   "duration": 2.9193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5mg",
+   "id": "VADS-05-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.9193125,
+   "duration": 2.9193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5mg",
+   "id": "VADS-05-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.9193125,
+   "duration": 2.9193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5mg.",
+   "id": "VADS-05-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.9193125,
+   "duration": 2.9193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5mg",
+   "id": "VADS-05-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.9193125,
+   "duration": 2.9193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5mg.",
+   "id": "VADS-05-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.9193125,
+   "duration": 2.9193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5mg.",
+   "id": "VADS-05-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.9193125,
+   "duration": 2.9193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5mg.",
+   "id": "VADS-05-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.9193125,
+   "duration": 2.9193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5mg.",
+   "id": "VADS-05-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.9193125,
+   "duration": 2.9193125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Five milligram.",
+   "hyp": "5 milligrams.",
+   "id": "VADS-05-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.5693125,
+   "duration": 2.5693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5693125,
+   "duration": 2.5693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5693125,
+   "duration": 2.5693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5693125,
+   "duration": 2.5693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5693125,
+   "duration": 2.5693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5693125,
+   "duration": 2.5693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5693125,
+   "duration": 2.5693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5693125,
+   "duration": 2.5693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Twice a day.",
+   "id": "VADS-06-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5693125,
+   "duration": 2.5693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "Why so dear?",
+   "id": "VADS-06-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 0.0,
+   "wer": [
+    3,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.5693125,
+   "duration": 2.5693125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Twice a day.",
+   "hyp": "twice a day",
+   "id": "VADS-06-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    3
+   ]
+  },
+  {
+   "after_vad": 2.6043125,
+   "duration": 2.6043125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After food.",
+   "id": "VADS-07-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6043125,
+   "duration": 2.6043125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After food.",
+   "id": "VADS-07-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6043125,
+   "duration": 2.6043125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After food.",
+   "id": "VADS-07-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6043125,
+   "duration": 2.6043125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After food.",
+   "id": "VADS-07-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6043125,
+   "duration": 2.6043125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After food.",
+   "id": "VADS-07-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6043125,
+   "duration": 2.6043125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After food.",
+   "id": "VADS-07-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6043125,
+   "duration": 2.6043125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After food.",
+   "id": "VADS-07-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6043125,
+   "duration": 2.6043125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After proof.",
+   "id": "VADS-07-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 0.5,
+   "wer": [
+    1,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6043125,
+   "duration": 2.6043125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After boot.",
+   "id": "VADS-07-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 0.5,
+   "wer": [
+    1,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6043125,
+   "duration": 2.6043125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "After food.",
+   "hyp": "After Booth.",
+   "id": "VADS-07-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 0.5,
+   "wer": [
+    1,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4191875,
+   "duration": 3.4191875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligram.",
+   "id": "VADS-08-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4191875,
+   "duration": 3.4191875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligram.",
+   "id": "VADS-08-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4191875,
+   "duration": 3.4191875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligram.",
+   "id": "VADS-08-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4191875,
+   "duration": 3.4191875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75mg.",
+   "id": "VADS-08-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4191875,
+   "duration": 3.4191875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligram.",
+   "id": "VADS-08-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4191875,
+   "duration": 3.4191875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75 milligram.",
+   "id": "VADS-08-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4191875,
+   "duration": 3.4191875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75mg.",
+   "id": "VADS-08-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4191875,
+   "duration": 3.4191875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75mg.",
+   "id": "VADS-08-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4191875,
+   "duration": 3.4191875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75mg.",
+   "id": "VADS-08-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 3.4191875,
+   "duration": 3.4191875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Seventy five milligram.",
+   "hyp": "75mg.",
+   "id": "VADS-08-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 0.0,
+   "wer": [
+    2,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.819375,
+   "duration": 2.819375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel",
+   "id": "VADS-09-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.819375,
+   "duration": 2.819375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.819375,
+   "duration": 2.819375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.819375,
+   "duration": 2.819375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.819375,
+   "duration": 2.819375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.819375,
+   "duration": 2.819375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.819375,
+   "duration": 2.819375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.819375,
+   "duration": 2.819375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.819375,
+   "duration": 2.819375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.819375,
+   "duration": 2.819375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Clopidogrel.",
+   "hyp": "Clopidogrel.",
+   "id": "VADS-09-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    1
+   ]
+  },
+  {
+   "after_vad": 2.6293125,
+   "duration": 2.6293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "1. Tablet",
+   "id": "VADS-10-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6293125,
+   "duration": 2.6293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "1. Tablet",
+   "id": "VADS-10-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6293125,
+   "duration": 2.6293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "1 Tablet",
+   "id": "VADS-10-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6293125,
+   "duration": 2.6293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "One tablet.",
+   "id": "VADS-10-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6293125,
+   "duration": 2.6293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "1. Tablet",
+   "id": "VADS-10-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6293125,
+   "duration": 2.6293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "One tablet.",
+   "id": "VADS-10-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6293125,
+   "duration": 2.6293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "1 tablet.",
+   "id": "VADS-10-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6293125,
+   "duration": 2.6293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "One tablet.",
+   "id": "VADS-10-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6293125,
+   "duration": 2.6293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "One tablet.",
+   "id": "VADS-10-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.6293125,
+   "duration": 2.6293125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "One tablet.",
+   "hyp": "One tablet.",
+   "id": "VADS-10-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.529375,
+   "duration": 2.529375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.529375,
+   "duration": 2.529375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.529375,
+   "duration": 2.529375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.529375,
+   "duration": 2.529375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.529375,
+   "duration": 2.529375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.529375,
+   "duration": 2.529375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.529375,
+   "duration": 2.529375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.529375,
+   "duration": 2.529375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.529375,
+   "duration": 2.529375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 2.529375,
+   "duration": 2.529375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Ten days.",
+   "hyp": "10 days.",
+   "id": "VADS-11-d",
+   "meta": {
+    "kind": "short"
+   },
+   "name_outcome": null,
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    2
+   ]
+  },
+  {
+   "after_vad": 5.6835,
+   "duration": 5.6835,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 mg, once a day.",
+   "id": "VADL-f0-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6835,
+   "duration": 5.6835,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f0-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6835,
+   "duration": 5.6835,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f0-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6835,
+   "duration": 5.6835,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f0-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6835,
+   "duration": 5.6835,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f0-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6835,
+   "duration": 5.6835,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f0-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6835,
+   "duration": 5.6835,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f0-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6835,
+   "duration": 5.6835,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 mg, once a day.",
+   "id": "VADL-f0-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6835,
+   "duration": 5.6835,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue traveling next form in 500mg, once a day.",
+   "id": "VADL-f0-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "miss",
+   "profile": "n0",
+   "recall": 0.5,
+   "wer": [
+    5,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6835,
+   "duration": 5.6835,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablets metformin 500 mg once a day.",
+   "id": "VADL-f0-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.875,
+   "wer": [
+    1,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5189375,
+   "duration": 5.5189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f0-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5189375,
+   "duration": 5.5189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f0-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5189375,
+   "duration": 5.5189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f0-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5189375,
+   "duration": 5.5189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f0-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5189375,
+   "duration": 5.5189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f0-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5189375,
+   "duration": 5.5189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f0-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5189375,
+   "duration": 5.5189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f0-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5189375,
+   "duration": 5.5189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f0-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5189375,
+   "duration": 5.5189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f0-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5189375,
+   "duration": 5.5189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue childhood amlodipine 5 milligrams, once a day.",
+   "id": "VADL-f0-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.875,
+   "wer": [
+    1,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.4438125,
+   "duration": 5.4438125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 mg, once a day.",
+   "id": "VADL-f1-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.4438125,
+   "duration": 5.4438125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f1-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.4438125,
+   "duration": 5.4438125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f1-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.4438125,
+   "duration": 5.4438125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f1-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.4438125,
+   "duration": 5.4438125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f1-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.4438125,
+   "duration": 5.4438125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f1-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.4438125,
+   "duration": 5.4438125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f1-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.4438125,
+   "duration": 5.4438125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 mg, once a day.",
+   "id": "VADL-f1-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.4438125,
+   "duration": 5.4438125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablets, metformin, 500 mg, once a day.",
+   "id": "VADL-f1-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 0.875,
+   "wer": [
+    1,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.4438125,
+   "duration": 5.4438125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablets, metformin, 500 mg, once a day.",
+   "id": "VADL-f1-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.875,
+   "wer": [
+    1,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2789375,
+   "duration": 5.2789375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2789375,
+   "duration": 5.2789375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2789375,
+   "duration": 5.2789375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2789375,
+   "duration": 5.2789375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2789375,
+   "duration": 5.2789375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2789375,
+   "duration": 5.2789375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2789375,
+   "duration": 5.2789375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2789375,
+   "duration": 5.2789375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f1-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2789375,
+   "duration": 5.2789375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f1-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2789375,
+   "duration": 5.2789375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligrams, once a day.",
+   "id": "VADL-f1-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5936875,
+   "duration": 5.5936875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 mg, once a day.",
+   "id": "VADL-f2-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5936875,
+   "duration": 5.5936875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 mg, once a day.",
+   "id": "VADL-f2-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5936875,
+   "duration": 5.5936875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f2-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5936875,
+   "duration": 5.5936875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f2-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5936875,
+   "duration": 5.5936875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 mg, once a day.",
+   "id": "VADL-f2-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5936875,
+   "duration": 5.5936875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f2-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5936875,
+   "duration": 5.5936875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Star tablet metformin 500 mg, once a day.",
+   "id": "VADL-f2-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 0.875,
+   "wer": [
+    1,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5936875,
+   "duration": 5.5936875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 mg, once a day.",
+   "id": "VADL-f2-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5936875,
+   "duration": 5.5936875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Star tablet, metformin, 500mg, once a day.",
+   "id": "VADL-f2-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 0.625,
+   "wer": [
+    3,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5936875,
+   "duration": 5.5936875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Star-tablet, metformin, 500mg, one to day.",
+   "id": "VADL-f2-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.25,
+   "wer": [
+    6,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.433875,
+   "duration": 5.433875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start Tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f2-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.433875,
+   "duration": 5.433875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f2-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.433875,
+   "duration": 5.433875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f2-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.433875,
+   "duration": 5.433875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f2-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.433875,
+   "duration": 5.433875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f2-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.433875,
+   "duration": 5.433875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f2-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.433875,
+   "duration": 5.433875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f2-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.433875,
+   "duration": 5.433875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f2-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.433875,
+   "duration": 5.433875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Star-Tablet Amlodipine, 5mg, once a day.",
+   "id": "VADL-f2-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 0.5,
+   "wer": [
+    4,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.433875,
+   "duration": 5.433875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Star-tablet amlodipine, 5 milligrams, once a day.",
+   "id": "VADL-f2-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.75,
+   "wer": [
+    2,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6086875,
+   "duration": 5.6086875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 mg, once a day.",
+   "id": "VADL-f3-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6086875,
+   "duration": 5.6086875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f3-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6086875,
+   "duration": 5.6086875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f3-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6086875,
+   "duration": 5.6086875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f3-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6086875,
+   "duration": 5.6086875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 mg, once a day.",
+   "id": "VADL-f3-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6086875,
+   "duration": 5.6086875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f3-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6086875,
+   "duration": 5.6086875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f3-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6086875,
+   "duration": 5.6086875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 mg, once a day.",
+   "id": "VADL-f3-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6086875,
+   "duration": 5.6086875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stock tablet metformin 500 mg, once a day.",
+   "id": "VADL-f3-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 0.875,
+   "wer": [
+    1,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.6086875,
+   "duration": 5.6086875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stock tablets, metformin, 500 milligrams, once a day.",
+   "id": "VADL-f3-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.75,
+   "wer": [
+    2,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.448875,
+   "duration": 5.448875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f3-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.448875,
+   "duration": 5.448875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f3-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.448875,
+   "duration": 5.448875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f3-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.448875,
+   "duration": 5.448875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f3-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.448875,
+   "duration": 5.448875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f3-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.448875,
+   "duration": 5.448875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f3-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.448875,
+   "duration": 5.448875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f3-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.448875,
+   "duration": 5.448875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f3-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.448875,
+   "duration": 5.448875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f3-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.448875,
+   "duration": 5.448875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stock tablet and amlodipine, 5mg, once a day.",
+   "id": "VADL-f3-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.625,
+   "wer": [
+    4,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5186875,
+   "duration": 5.5186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 mg, once a day.",
+   "id": "VADL-f4-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5186875,
+   "duration": 5.5186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 mg, once a day.",
+   "id": "VADL-f4-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5186875,
+   "duration": 5.5186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f4-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5186875,
+   "duration": 5.5186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f4-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5186875,
+   "duration": 5.5186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 mg, once a day.",
+   "id": "VADL-f4-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5186875,
+   "duration": 5.5186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f4-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5186875,
+   "duration": 5.5186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 mg, once a day.",
+   "id": "VADL-f4-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5186875,
+   "duration": 5.5186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Cold tablets metformin 500 mg, once a day.",
+   "id": "VADL-f4-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 0.75,
+   "wer": [
+    2,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5186875,
+   "duration": 5.5186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold chaffers next form in 500 mg, once a day.",
+   "id": "VADL-f4-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "miss",
+   "profile": "n0",
+   "recall": 0.75,
+   "wer": [
+    4,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.5186875,
+   "duration": 5.5186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "12 tablets metformin, 500 milligrams, once a day.",
+   "id": "VADL-f4-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.75,
+   "wer": [
+    2,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3540625,
+   "duration": 5.3540625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f4-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3540625,
+   "duration": 5.3540625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f4-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3540625,
+   "duration": 5.3540625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f4-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3540625,
+   "duration": 5.3540625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f4-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3540625,
+   "duration": 5.3540625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f4-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3540625,
+   "duration": 5.3540625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f4-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3540625,
+   "duration": 5.3540625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Cold tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f4-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 0.875,
+   "wer": [
+    1,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3540625,
+   "duration": 5.3540625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f4-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3540625,
+   "duration": 5.3540625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet and amlodipine 5 mg, once a day.",
+   "id": "VADL-f4-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    1,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3540625,
+   "duration": 5.3540625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Full chamber and amlodipine, 5mg, once a day.",
+   "id": "VADL-f4-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.5,
+   "wer": [
+    5,
+    8
+   ]
+  },
+  {
+   "after_vad": 6.163625,
+   "duration": 6.163625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f5-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.163625,
+   "duration": 6.163625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f5-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.163625,
+   "duration": 6.163625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f5-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.163625,
+   "duration": 6.163625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f5-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.163625,
+   "duration": 6.163625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f5-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.163625,
+   "duration": 6.163625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f5-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.163625,
+   "duration": 6.163625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f5-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.163625,
+   "duration": 6.163625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 mg, once a day.",
+   "id": "VADL-f5-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.163625,
+   "duration": 6.163625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablets metformin 500 mg, once a day.",
+   "id": "VADL-f5-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 0.9,
+   "wer": [
+    1,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.163625,
+   "duration": 6.163625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 mg, once a day.",
+   "id": "VADL-f5-met-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 5.99875,
+   "duration": 5.99875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f5-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 5.99875,
+   "duration": 5.99875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f5-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 5.99875,
+   "duration": 5.99875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f5-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 5.99875,
+   "duration": 5.99875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f5-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 5.99875,
+   "duration": 5.99875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f5-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 5.99875,
+   "duration": 5.99875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f5-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 5.99875,
+   "duration": 5.99875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f5-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 5.99875,
+   "duration": 5.99875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f5-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 5.99875,
+   "duration": 5.99875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligrams once a day.",
+   "id": "VADL-f5-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 5.99875,
+   "duration": 5.99875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f5-aml-z",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 5.8986875,
+   "duration": 5.8986875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 mg, once a day.",
+   "id": "VADL-f0-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.8986875,
+   "duration": 5.8986875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 mg, once a day.",
+   "id": "VADL-f0-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.8986875,
+   "duration": 5.8986875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f0-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.8986875,
+   "duration": 5.8986875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f0-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.8986875,
+   "duration": 5.8986875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 mg, once a day.",
+   "id": "VADL-f0-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.8986875,
+   "duration": 5.8986875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f0-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.8986875,
+   "duration": 5.8986875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f0-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.8986875,
+   "duration": 5.8986875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablet metformin 500 mg, once a day.",
+   "id": "VADL-f0-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.8986875,
+   "duration": 5.8986875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablets metformin 500 milligrams, once again.",
+   "id": "VADL-f0-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 0.625,
+   "wer": [
+    3,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.8986875,
+   "duration": 5.8986875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Continue tablets metformin 500 milligram, once again.",
+   "id": "VADL-f0-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.625,
+   "wer": [
+    3,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.513875,
+   "duration": 5.513875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f0-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.513875,
+   "duration": 5.513875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f0-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.513875,
+   "duration": 5.513875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f0-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.513875,
+   "duration": 5.513875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f0-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.513875,
+   "duration": 5.513875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f0-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.513875,
+   "duration": 5.513875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f0-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.513875,
+   "duration": 5.513875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f0-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.513875,
+   "duration": 5.513875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f0-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.513875,
+   "duration": 5.513875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f0-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.513875,
+   "duration": 5.513875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Continue tablet Amlodipine five milligram, once a day.",
+   "hyp": "Continue tablet amlodipine 5 milligram, once again.",
+   "id": "VADL-f0-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.75,
+   "wer": [
+    2,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.59875,
+   "duration": 5.59875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 mg, once a day.",
+   "id": "VADL-f1-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.59875,
+   "duration": 5.59875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 mg, once a day.",
+   "id": "VADL-f1-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.59875,
+   "duration": 5.59875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f1-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.59875,
+   "duration": 5.59875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f1-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.59875,
+   "duration": 5.59875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 mg, once a day.",
+   "id": "VADL-f1-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.59875,
+   "duration": 5.59875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f1-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.59875,
+   "duration": 5.59875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f1-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.59875,
+   "duration": 5.59875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 mg, once a day.",
+   "id": "VADL-f1-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.59875,
+   "duration": 5.59875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "TIG tablet metformin 500 mg, once a day.",
+   "id": "VADL-f1-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 0.875,
+   "wer": [
+    1,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.59875,
+   "duration": 5.59875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Take tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f1-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2189375,
+   "duration": 5.2189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f1-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2189375,
+   "duration": 5.2189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2189375,
+   "duration": 5.2189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2189375,
+   "duration": 5.2189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2189375,
+   "duration": 5.2189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f1-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2189375,
+   "duration": 5.2189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2189375,
+   "duration": 5.2189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2189375,
+   "duration": 5.2189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2189375,
+   "duration": 5.2189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet and Lodipine 5 milligram, once a day.",
+   "id": "VADL-f1-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "miss",
+   "profile": "n0",
+   "recall": 0.875,
+   "wer": [
+    2,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2189375,
+   "duration": 5.2189375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Take tablet Amlodipine five milligram, once a day.",
+   "hyp": "Take tablet and Lodipine 5mg, once a day.",
+   "id": "VADL-f1-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "miss",
+   "profile": "quiet_in_noise",
+   "recall": 0.625,
+   "wer": [
+    3,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7488125,
+   "duration": 5.7488125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 mg, once a day.",
+   "id": "VADL-f2-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7488125,
+   "duration": 5.7488125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 mg, once a day.",
+   "id": "VADL-f2-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7488125,
+   "duration": 5.7488125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f2-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7488125,
+   "duration": 5.7488125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f2-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7488125,
+   "duration": 5.7488125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 mg, once a day.",
+   "id": "VADL-f2-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7488125,
+   "duration": 5.7488125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f2-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7488125,
+   "duration": 5.7488125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f2-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7488125,
+   "duration": 5.7488125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Start tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f2-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7488125,
+   "duration": 5.7488125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Dark tablets metformin 500 mg, once a day.",
+   "id": "VADL-f2-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 0.75,
+   "wer": [
+    2,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7488125,
+   "duration": 5.7488125,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Star-tablet metformin 500 mg, once a day.",
+   "id": "VADL-f2-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.75,
+   "wer": [
+    2,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3739375,
+   "duration": 5.3739375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f2-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3739375,
+   "duration": 5.3739375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f2-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3739375,
+   "duration": 5.3739375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f2-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3739375,
+   "duration": 5.3739375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f2-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3739375,
+   "duration": 5.3739375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f2-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3739375,
+   "duration": 5.3739375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Start tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f2-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3739375,
+   "duration": 5.3739375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Star tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f2-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 0.875,
+   "wer": [
+    1,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3739375,
+   "duration": 5.3739375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Star tablet and Lodipine 5 milligram, once a day.",
+   "id": "VADL-f2-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "miss",
+   "profile": "n5",
+   "recall": 0.75,
+   "wer": [
+    3,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3739375,
+   "duration": 5.3739375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Star tablet amlodipine 5 mg, once again.",
+   "id": "VADL-f2-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 0.625,
+   "wer": [
+    3,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3739375,
+   "duration": 5.3739375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Start tablet Amlodipine five milligram, once a day.",
+   "hyp": "Star tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f2-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.875,
+   "wer": [
+    1,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7186875,
+   "duration": 5.7186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 mg, once a day.",
+   "id": "VADL-f3-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7186875,
+   "duration": 5.7186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 mg, once a day.",
+   "id": "VADL-f3-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7186875,
+   "duration": 5.7186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f3-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7186875,
+   "duration": 5.7186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f3-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7186875,
+   "duration": 5.7186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 mg, once a day.",
+   "id": "VADL-f3-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7186875,
+   "duration": 5.7186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f3-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7186875,
+   "duration": 5.7186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 mg, once a day.",
+   "id": "VADL-f3-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7186875,
+   "duration": 5.7186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 mg, once a day.",
+   "id": "VADL-f3-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7186875,
+   "duration": 5.7186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 mg, once again.",
+   "id": "VADL-f3-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 0.75,
+   "wer": [
+    2,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.7186875,
+   "duration": 5.7186875,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Stop tablet metformin 500 mg, once again.",
+   "id": "VADL-f3-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.75,
+   "wer": [
+    2,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3389375,
+   "duration": 5.3389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f3-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3389375,
+   "duration": 5.3389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f3-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3389375,
+   "duration": 5.3389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f3-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3389375,
+   "duration": 5.3389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f3-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3389375,
+   "duration": 5.3389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f3-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3389375,
+   "duration": 5.3389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f3-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3389375,
+   "duration": 5.3389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f3-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3389375,
+   "duration": 5.3389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f3-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3389375,
+   "duration": 5.3389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f3-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.3389375,
+   "duration": 5.3389375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Stop tablet Amlodipine five milligram, once a day.",
+   "hyp": "Stop tablet and load of the 5mg, once again.",
+   "id": "VADL-f3-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "miss",
+   "profile": "quiet_in_noise",
+   "recall": 0.375,
+   "wer": [
+    7,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.67375,
+   "duration": 5.67375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 mg, once a day.",
+   "id": "VADL-f4-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.67375,
+   "duration": 5.67375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 mg, once a day.",
+   "id": "VADL-f4-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.67375,
+   "duration": 5.67375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f4-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.67375,
+   "duration": 5.67375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f4-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.67375,
+   "duration": 5.67375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 mg, once a day.",
+   "id": "VADL-f4-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.67375,
+   "duration": 5.67375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f4-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.67375,
+   "duration": 5.67375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Old tablet metformin 500 milligram, once a dick.",
+   "id": "VADL-f4-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 0.75,
+   "wer": [
+    2,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.67375,
+   "duration": 5.67375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet metformin 500 mg, once a day.",
+   "id": "VADL-f4-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.67375,
+   "duration": 5.67375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Whole tablet metformin 500 milligrams, once a hit.",
+   "id": "VADL-f4-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 0.75,
+   "wer": [
+    2,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.67375,
+   "duration": 5.67375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Hold tablet netformin 500mg once a day.",
+   "id": "VADL-f4-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "near",
+   "profile": "quiet_in_noise",
+   "recall": 0.625,
+   "wer": [
+    3,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2989375,
+   "duration": 5.2989375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f4-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2989375,
+   "duration": 5.2989375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f4-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2989375,
+   "duration": 5.2989375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f4-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2989375,
+   "duration": 5.2989375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f4-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2989375,
+   "duration": 5.2989375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f4-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2989375,
+   "duration": 5.2989375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f4-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2989375,
+   "duration": 5.2989375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f4-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2989375,
+   "duration": 5.2989375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f4-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2989375,
+   "duration": 5.2989375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Hold tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f4-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    8
+   ]
+  },
+  {
+   "after_vad": 5.2989375,
+   "duration": 5.2989375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Hold tablet Amlodipine five milligram, once a day.",
+   "hyp": "Whole tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f4-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 0.875,
+   "wer": [
+    1,
+    8
+   ]
+  },
+  {
+   "after_vad": 6.448625,
+   "duration": 6.448625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 mg, once a day.",
+   "id": "VADL-f5-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.448625,
+   "duration": 6.448625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 mg, once a day.",
+   "id": "VADL-f5-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.448625,
+   "duration": 6.448625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f5-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.448625,
+   "duration": 6.448625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f5-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.448625,
+   "duration": 6.448625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 mg, once a day.",
+   "id": "VADL-f5-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.448625,
+   "duration": 6.448625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f5-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.448625,
+   "duration": 6.448625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f5-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.448625,
+   "duration": 6.448625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 mg, once a day.",
+   "id": "VADL-f5-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.448625,
+   "duration": 6.448625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 mg, once a day.",
+   "id": "VADL-f5-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.448625,
+   "duration": 6.448625,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Metformin five hundred milligram, once a day.",
+   "hyp": "Patient is taking tablet metformin 500 milligram, once a day.",
+   "id": "VADL-f5-met-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.07375,
+   "duration": 6.07375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f5-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clean",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.07375,
+   "duration": 6.07375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f5-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q20",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.07375,
+   "duration": 6.07375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f5-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q30",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.07375,
+   "duration": 6.07375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f5-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "q40",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.07375,
+   "duration": 6.07375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f5-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip4",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.07375,
+   "duration": 6.07375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f5-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "clip10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.07375,
+   "duration": 6.07375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f5-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n10",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.07375,
+   "duration": 6.07375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once a day.",
+   "id": "VADL-f5-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n5",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.07375,
+   "duration": 6.07375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 milligram, once again.",
+   "id": "VADL-f5-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "n0",
+   "recall": 0.8,
+   "wer": [
+    2,
+    10
+   ]
+  },
+  {
+   "after_vad": 6.07375,
+   "duration": 6.07375,
+   "empty": false,
+   "foreign_terms": [],
+   "gold": "Patient is taking tablet Amlodipine five milligram, once a day.",
+   "hyp": "Patient is taking tablet amlodipine 5 mg, once a day.",
+   "id": "VADL-f5-aml-d",
+   "meta": {
+    "kind": "sentence"
+   },
+   "name_outcome": "exact",
+   "profile": "quiet_in_noise",
+   "recall": 1.0,
+   "wer": [
+    0,
+    10
+   ]
+  }
+ ],
+ "suite": "vad",
+ "summary": {
+  "clean/sentence": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0,
+   "mean_recall": 1.0,
+   "speech_kept_by_vad": 1.0
+  },
+  "clean/short": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0,
+   "mean_recall": 1.0,
+   "speech_kept_by_vad": 1.0
+  },
+  "clip10/sentence": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0,
+   "mean_recall": 1.0,
+   "speech_kept_by_vad": 1.0
+  },
+  "clip10/short": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0417,
+   "mean_recall": 0.958,
+   "speech_kept_by_vad": 1.0
+  },
+  "clip4/sentence": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0,
+   "mean_recall": 1.0,
+   "speech_kept_by_vad": 1.0
+  },
+  "clip4/short": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0417,
+   "mean_recall": 0.958,
+   "speech_kept_by_vad": 1.0
+  },
+  "n0/sentence": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0,
+   "mean_recall": 0.836,
+   "speech_kept_by_vad": 1.0
+  },
+  "n0/short": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.2917,
+   "mean_recall": 0.688,
+   "speech_kept_by_vad": 1.0
+  },
+  "n10/sentence": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0,
+   "mean_recall": 0.974,
+   "speech_kept_by_vad": 1.0
+  },
+  "n10/short": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.1667,
+   "mean_recall": 0.833,
+   "speech_kept_by_vad": 1.0
+  },
+  "n5/sentence": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0,
+   "mean_recall": 0.979,
+   "speech_kept_by_vad": 1.0
+  },
+  "n5/short": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.2917,
+   "mean_recall": 0.701,
+   "speech_kept_by_vad": 1.0
+  },
+  "q20/sentence": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0,
+   "mean_recall": 1.0,
+   "speech_kept_by_vad": 1.0
+  },
+  "q20/short": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0417,
+   "mean_recall": 0.958,
+   "speech_kept_by_vad": 1.0
+  },
+  "q30/sentence": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0,
+   "mean_recall": 1.0,
+   "speech_kept_by_vad": 1.0
+  },
+  "q30/short": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0417,
+   "mean_recall": 0.958,
+   "speech_kept_by_vad": 1.0
+  },
+  "q40/sentence": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0,
+   "mean_recall": 1.0,
+   "speech_kept_by_vad": 1.0
+  },
+  "q40/short": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0833,
+   "mean_recall": 0.917,
+   "speech_kept_by_vad": 1.0
+  },
+  "quiet_in_noise/sentence": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.0833,
+   "mean_recall": 0.771,
+   "speech_kept_by_vad": 1.0
+  },
+  "quiet_in_noise/short": {
+   "clips": 24,
+   "empty": 0.0,
+   "lost_over_half": 0.2083,
+   "mean_recall": 0.75,
+   "speech_kept_by_vad": 1.0
+  }
+ },
+ "versions": {
+  "ctranslate2": "4.8.4",
+  "faster_whisper": "1.2.1",
+  "model": "small",
+  "onnxruntime": "1.20.1"
+ },
+ "wall_seconds": 3676.9
+}

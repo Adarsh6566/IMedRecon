@@ -1,0 +1,348 @@
+{
+ "VAD + catalogue prompt (provisional)": {
+  "A0": {
+   "affirmative_flips": 0,
+   "affirmative_sentences": 64,
+   "drug_name_exact_in_negated": "64/64",
+   "flip_examples": [],
+   "flips_by_drug": {},
+   "flips_by_negation_wording": {},
+   "flips_where_parser_records_negation_once_name_is_repaired": "0/0",
+   "flips_with_correct_name": 0,
+   "flips_with_garbled_name": 0,
+   "negated_sentences": 64,
+   "negated_without_flip_but_garbled_name": 0,
+   "negation_word_inserted_in_affirmative": 0,
+   "negation_word_retained": 64,
+   "negation_word_retention_rate": 1.0,
+   "no_statement_affirmative": 0,
+   "no_statement_negated": 0,
+   "polarity_flip_rate": 0.0,
+   "polarity_flips": 0,
+   "status_cue_exact_word": 53,
+   "status_cue_inflected_but_recorded": 3,
+   "status_cue_misheard_and_status_unrecorded": {},
+   "status_cue_recorded_by_parser": 56,
+   "status_cue_sentences": 56
+  },
+  "A2": {
+   "affirmative_flips": 0,
+   "affirmative_sentences": 64,
+   "drug_name_exact_in_negated": "56/64",
+   "flip_examples": [
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": null,
+     "negation_word_in_transcript": true,
+     "spoken": "Never take tablet Glimepiride two milligram, once a day.",
+     "transcript": "Never take tablets, blind your eye, two milligram, once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "Do not take tablet Glimepiride two milligram, once a day.",
+     "transcript": "Do not take tablets or under eye 2 milligram, once a day."
+    }
+   ],
+   "flips_by_drug": {
+    "Glimepiride": 2
+   },
+   "flips_by_negation_wording": {
+    "never": 1,
+    "not": 1
+   },
+   "flips_where_parser_records_negation_once_name_is_repaired": "1/1",
+   "flips_with_correct_name": 0,
+   "flips_with_garbled_name": 2,
+   "negated_sentences": 64,
+   "negated_without_flip_but_garbled_name": 6,
+   "negation_word_inserted_in_affirmative": 0,
+   "negation_word_retained": 64,
+   "negation_word_retention_rate": 1.0,
+   "no_statement_affirmative": 5,
+   "no_statement_negated": 2,
+   "polarity_flip_rate": 0.0312,
+   "polarity_flips": 2,
+   "status_cue_exact_word": 39,
+   "status_cue_inflected_but_recorded": 7,
+   "status_cue_misheard_and_status_unrecorded": {
+    "hold->whole": 2,
+    "start->stark": 1,
+    "stop->stock": 7
+   },
+   "status_cue_recorded_by_parser": 46,
+   "status_cue_sentences": 56
+  }
+ },
+ "VAD, no prompt": {
+  "A0": {
+   "affirmative_flips": 0,
+   "affirmative_sentences": 64,
+   "drug_name_exact_in_negated": "36/64",
+   "flip_examples": [],
+   "flips_by_drug": {},
+   "flips_by_negation_wording": {},
+   "flips_where_parser_records_negation_once_name_is_repaired": "0/0",
+   "flips_with_correct_name": 0,
+   "flips_with_garbled_name": 0,
+   "negated_sentences": 64,
+   "negated_without_flip_but_garbled_name": 28,
+   "negation_word_inserted_in_affirmative": 0,
+   "negation_word_retained": 64,
+   "negation_word_retention_rate": 1.0,
+   "no_statement_affirmative": 0,
+   "no_statement_negated": 0,
+   "polarity_flip_rate": 0.0,
+   "polarity_flips": 0,
+   "status_cue_exact_word": 55,
+   "status_cue_inflected_but_recorded": 1,
+   "status_cue_misheard_and_status_unrecorded": {
+    "continue->continue": 1,
+    "decrease->decrease": 1,
+    "hold->hold": 1,
+    "increase->increase": 1,
+    "resume->resume": 2,
+    "start->start": 1
+   },
+   "status_cue_recorded_by_parser": 49,
+   "status_cue_sentences": 56
+  },
+  "A2": {
+   "affirmative_flips": 0,
+   "affirmative_sentences": 64,
+   "drug_name_exact_in_negated": "22/64",
+   "flip_examples": [
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "Do not take tablet Amlodipine five milligram, once a day.",
+     "transcript": "Do not take tablet M low to feed 5 milligram once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "Do not take tablet Glimepiride two milligram, once a day.",
+     "transcript": "Do not take tablet, blind your eye 2 milligram, once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "Patient is not taking tablet Amlodipine five milligram, once a day.",
+     "transcript": "Patient is not taking tablet M load of heme 5 milligram once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": null,
+     "negation_word_in_transcript": true,
+     "spoken": "No longer taking tablet Glimepiride two milligram, once a day.",
+     "transcript": "No longer taking tablet, glide your ride two milligram, once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": null,
+     "negation_word_in_transcript": true,
+     "spoken": "Never take tablet Glimepiride two milligram, once a day.",
+     "transcript": "Never take tablets, blind your eye, two milligram, once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "Do not continue tablet Amlodipine five milligram, once a day.",
+     "transcript": "Do not continue tablet M load of being 5 milligram, once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "Do not take tablet Amlodipine five milligram, once a day.",
+     "transcript": "Do not take tablet and load a beam 5 milligram once a day"
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "Do not start tablet Amlodipine five milligram, once a day.",
+     "transcript": "Do not start tablet and load up in 5 milligram, once a day."
+    }
+   ],
+   "flips_by_drug": {
+    "Amlodipine": 10,
+    "Glimepiride": 3
+   },
+   "flips_by_negation_wording": {
+    "never": 2,
+    "no longer": 2,
+    "not": 9
+   },
+   "flips_where_parser_records_negation_once_name_is_repaired": "11/11",
+   "flips_with_correct_name": 0,
+   "flips_with_garbled_name": 13,
+   "negated_sentences": 64,
+   "negated_without_flip_but_garbled_name": 29,
+   "negation_word_inserted_in_affirmative": 0,
+   "negation_word_retained": 64,
+   "negation_word_retention_rate": 1.0,
+   "no_statement_affirmative": 8,
+   "no_statement_negated": 4,
+   "polarity_flip_rate": 0.2031,
+   "polarity_flips": 13,
+   "status_cue_exact_word": 44,
+   "status_cue_inflected_but_recorded": 3,
+   "status_cue_misheard_and_status_unrecorded": {
+    "continue->continue": 3,
+    "decrease->decrease": 3,
+    "hold->hold": 2,
+    "hold->whole": 2,
+    "hold->whole-tablet": 1,
+    "increase->increase": 1,
+    "resume->resume": 2,
+    "start->stark": 1,
+    "start->start": 2,
+    "stop->stock": 5,
+    "stop->stop": 1
+   },
+   "status_cue_recorded_by_parser": 33,
+   "status_cue_sentences": 56
+  }
+ },
+ "baseline: no VAD, no prompt": {
+  "A0": {
+   "affirmative_flips": 0,
+   "affirmative_sentences": 64,
+   "drug_name_exact_in_negated": "35/64",
+   "flip_examples": [],
+   "flips_by_drug": {},
+   "flips_by_negation_wording": {},
+   "flips_where_parser_records_negation_once_name_is_repaired": "0/0",
+   "flips_with_correct_name": 0,
+   "flips_with_garbled_name": 0,
+   "negated_sentences": 64,
+   "negated_without_flip_but_garbled_name": 29,
+   "negation_word_inserted_in_affirmative": 0,
+   "negation_word_retained": 64,
+   "negation_word_retention_rate": 1.0,
+   "no_statement_affirmative": 0,
+   "no_statement_negated": 0,
+   "polarity_flip_rate": 0.0,
+   "polarity_flips": 0,
+   "status_cue_exact_word": 56,
+   "status_cue_inflected_but_recorded": 0,
+   "status_cue_misheard_and_status_unrecorded": {
+    "continue->continue": 1,
+    "decrease->decrease": 1,
+    "hold->hold": 2,
+    "increase->increase": 1,
+    "resume->resume": 2,
+    "start->start": 1,
+    "stop->stop": 1
+   },
+   "status_cue_recorded_by_parser": 47,
+   "status_cue_sentences": 56
+  },
+  "A2": {
+   "affirmative_flips": 0,
+   "affirmative_sentences": 64,
+   "drug_name_exact_in_negated": "24/64",
+   "flip_examples": [
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "Do not take tablet Glimepiride two milligram, once a day.",
+     "transcript": "Do not take tablet, blind your eye 2 milligram, once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "Patient is not taking tablet Amlodipine five milligram, once a day.",
+     "transcript": "Patient is not taking tablet M load of heme 5 milligram once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "No longer taking tablet Amlodipine five milligram, once a day.",
+     "transcript": "No longer taking tablet M low to feed 5 mg once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "No longer taking tablet Glimepiride two milligram, once a day.",
+     "transcript": "No longer taking tablet, glide your ride 2mg, once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": null,
+     "negation_word_in_transcript": true,
+     "spoken": "Never take tablet Glimepiride two milligram, once a day.",
+     "transcript": "Never take tablets, blind your eye, two milligram, once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "Do not continue tablet Amlodipine five milligram, once a day.",
+     "transcript": "Do not continue tablet and load of being 5 milligram, once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "Do not take tablet Amlodipine five milligram, once a day.",
+     "transcript": "Do not take tablet and load a beam 5 milligram, once a day."
+    },
+    {
+     "name_outcome": "miss",
+     "negation_recorded_when_name_repaired": true,
+     "negation_word_in_transcript": true,
+     "spoken": "Do not start tablet Amlodipine five milligram, once a day.",
+     "transcript": "Do not start tablet and load up in 5 milligram, once a day."
+    }
+   ],
+   "flips_by_drug": {
+    "Amlodipine": 9,
+    "Glimepiride": 3
+   },
+   "flips_by_negation_wording": {
+    "never": 2,
+    "no longer": 3,
+    "not": 7
+   },
+   "flips_where_parser_records_negation_once_name_is_repaired": "11/11",
+   "flips_with_correct_name": 0,
+   "flips_with_garbled_name": 12,
+   "negated_sentences": 64,
+   "negated_without_flip_but_garbled_name": 28,
+   "negation_word_inserted_in_affirmative": 0,
+   "negation_word_retained": 64,
+   "negation_word_retention_rate": 1.0,
+   "no_statement_affirmative": 10,
+   "no_statement_negated": 4,
+   "polarity_flip_rate": 0.1875,
+   "polarity_flips": 12,
+   "status_cue_exact_word": 43,
+   "status_cue_inflected_but_recorded": 3,
+   "status_cue_misheard_and_status_unrecorded": {
+    "continue->continue": 2,
+    "decrease->decrease": 3,
+    "hold->hold": 3,
+    "hold->whole": 2,
+    "increase->increase": 2,
+    "resume->resume": 2,
+    "start->stark": 1,
+    "start->start": 3,
+    "stop->stock": 7,
+    "stop->stop": 1
+   },
+   "status_cue_recorded_by_parser": 30,
+   "status_cue_sentences": 56
+  }
+ }
+}
