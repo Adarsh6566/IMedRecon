@@ -15,6 +15,7 @@ from django.apps import apps
 
 WRITE_ONCE_RESULTS = ("processing_recognitionartifact", "processing_analysisrun", "processing_finding")
 AUDIT = "audit_auditevent"
+REVIEW = "processing_reviewdecision"                                                # human decisions: written by the web role (a reviewer), append-only, never by the worker
 WEB_DELETE = ("django_session", "cases_caseaccess")
 WORKER_UPDATE = ("processing_job", "documents_document", "cases_case")            # cases_case: SELECT ... FOR UPDATE needs UPDATE privilege (the per-case lock)
 WORKER_INSERT = WRITE_ONCE_RESULTS + (AUDIT, "processing_job")
@@ -38,7 +39,7 @@ def grant_statements(web_role, worker_role):
     for t in tables:
         if t in WRITE_ONCE_RESULTS:
             continue                                                                  # the web role reads results; only the worker writes them
-        if t == AUDIT:
+        if t in (AUDIT, REVIEW):
             out.append("GRANT INSERT ON %s TO %s" % (_q(t), web))
         else:
             out.append("GRANT INSERT, UPDATE ON %s TO %s" % (_q(t), web))

@@ -22,6 +22,7 @@ class FakeEngines:
         self.fail_for = dict(fail_for or {})          # sha256 -> exception instance raised only when that file is read
         self.confidence = confidence
         self.calls = []
+        self.vocabularies = []                        # the per-case speech vocabulary each dictation was read with
 
     def unavailable(self, kind, file_type):
         return self.unavailable_map.get(kind)
@@ -40,8 +41,9 @@ class FakeEngines:
         lines = self.documents[digest]
         return StaticDocumentReader({path: [lines]}, confidence=self.confidence).read(path, sid)
 
-    def transcribe(self, path, sid):
+    def transcribe(self, path, sid, vocabulary=()):
         self.calls.append(("dictation", path))
+        self.vocabularies.append(tuple(vocabulary))
         if self.fail_with is not None:
             raise self.fail_with
         segs = self.dictations[sha_of(self._bytes(path))]
@@ -65,6 +67,17 @@ def real_readers_problem(sample_image_path):
     except AdapterError as exc:
         return "%s cannot read here: %s" % (getattr(reader, "name", "the OCR engine"), str(exc)[:80])
     return None
+
+
+def static_document_dump(lines, source_id="S1"):
+    """A stored-artefact dump of a replayed document (the static reader), for tests of what is derived from stored artefacts."""
+    from . import artifacts
+    return artifacts.dump_source(StaticDocumentReader({"p": [list(lines)]}).read("p", source_id))
+
+
+def static_dictation_dump(text, confidence=0.9, source_id="S2"):
+    from . import artifacts
+    return artifacts.dump_source(StaticTranscriber({"q": [(text, confidence)]}).transcribe("q", source_id))
 
 
 def speech_engine_available():

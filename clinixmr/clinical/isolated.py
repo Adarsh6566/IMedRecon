@@ -27,11 +27,13 @@ class IsolatedEngines:
 
     mode = "process"
 
-    def __init__(self, whisper_model="small", limits=None, python_paths=None, fs_mode="auto"):
-        """fs_mode: "off" | "auto" | "required" (see clinixmr.clinical.sandbox). "required" never starts a decoder without the kernel-enforced filesystem policy."""
+    def __init__(self, whisper_model="small", limits=None, python_paths=None, fs_mode="auto", asr_mode="off"):
+        """fs_mode: "off" | "auto" | "required" (see clinixmr.clinical.sandbox). "required" never starts a decoder without the kernel-enforced filesystem policy.
+        asr_mode: "off" (audio is never opened) | "experimental" (the I-4 validated speech configuration; see worker.Engines)."""
         self.whisper_model = whisper_model
         self.limits = limits or sandbox.Limits()
         self.fs_mode = fs_mode
+        self.asr_mode = asr_mode
         self.package_dirs = [os.path.dirname(os.path.abspath(clinixmr.__file__)), os.path.dirname(os.path.abspath(importlib.util.find_spec("imedrecon").origin))]
         self.paths = python_paths or [os.path.dirname(d) for d in self.package_dirs]
         self.last_controls = ()
@@ -40,21 +42,36 @@ class IsolatedEngines:
         """What actually isolated the last read, for the audit trail."""
         return "process+landlock" if any(c.startswith("fs_landlock") for c in self.last_controls) else "process"
 
-    def _policy(self, scratch, staged_path):
+    def asr_read_paths(self):
+        """The read-only additions a speech decoder needs and no other decoder gets (found by the I-4 container validation): the model cache (the Hugging Face cache directory that holds
+        the pinned model revision) and /proc/cpuinfo (ONNX Runtime, the voice-activity gate, aborts without it). Only paths that exist are listed."""
+        home = os.environ.get("HF_HOME") or os.path.join(os.path.expanduser("~"), ".cache", "huggingface")
+        return [p for p in (home, "/proc/cpuinfo") if os.path.exists(p)]
+
+    def _policy(self, scratch, staged_path, extra_read=()):
         """The decoder may read: its one input file, the interpreter and libraries, and exactly the two code packages it needs (linked into its scratch directory, so the rest of the
-        application tree, the storage directory and the secrets stay out of reach); it may write only in its scratch directory."""
+        application tree, the storage directory and the secrets stay out of reach); it may write only in its scratch directory. `extra_read` is empty for every file type except
+        audio with speech recognition switched on."""
         code = os.path.join(scratch, "code")
         os.makedirs(code, exist_ok=True)
         for name, target in (("clinixmr", self.package_dirs[0]), ("imedrecon", self.package_dirs[1])):
             os.symlink(target, os.path.join(code, name))
-        return fs_policy.decoder_policy(scratch, staged_path, extra_read_exec=self.package_dirs)
+        return fs_policy.decoder_policy(scratch, staged_path, extra_read_exec=list(self.package_dirs) + list(extra_read))
 
-    def isolated_read(self, staged_path, file_type, source_id):
+    def isolated_read(self, staged_path, file_type, source_id, vocabulary=()):
         args = ["--input", staged_path, "--type", file_type, "--sid", source_id, "--whisper", self.whisper_model]
+        speech = file_type in AUDIO_TYPES and self.asr_mode == "experimental"
+        if file_type in AUDIO_TYPES and not speech:                    # speech recognition is off: the recording is never opened by any decoder
+            raise worker.EngineUnavailable("asr_disabled")
+        if speech:
+            args += ["--asr", self.asr_mode]
+            if vocabulary:
+                args += ["--vocab", ",".join(vocabulary)]
+        extra_read = self.asr_read_paths() if speech else ()
         restricted = self.fs_mode != "off" and sandbox.fs_isolation_possible()
         cmd, extra = sandbox.python_child("clinixmr.clinical.sandbox_child", args, [] if restricted else self.paths)
         out = sandbox.run(cmd, _limits(file_type, self.limits), extra_env=extra, fs_mode=self.fs_mode,
-                          fs_policy=(lambda scratch: self._policy(scratch, staged_path)) if self.fs_mode != "off" else None)
+                          fs_policy=(lambda scratch: self._policy(scratch, staged_path, extra_read)) if self.fs_mode != "off" else None)
         self.last_controls = out.controls
         if not out.ok:
             raise worker.RecognitionFailed("recognition_failed", "sandbox_" + out.reason)

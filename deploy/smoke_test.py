@@ -405,6 +405,86 @@ def phase_ocr(c):
 
 
 
+def tiny_wav(frames=1600):
+    """A valid silent mono WAV, built with the standard library."""
+    import io
+    import wave
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(8000)
+        w.writeframes(bytes(2 * frames))
+    return buf.getvalue()
+
+
+def phase_review(base, cafile, users, c, case_id):
+    """Human review, the case activity history and the speech boundary in the real stack: a reviewer decides a finding through the proxy, the web role can only append decisions, the audit trail
+    records it, and a recording is stored but never opened while speech recognition is off (the default)."""
+    aname, apw, asecret, _ = users["admin"]
+    a = Client(base, cafile)
+    a.sign_in_full(aname, apw, asecret)
+    rev_pw = new_password()
+    s, _, _ = a.post("/manage/users/new/", {"username": "smokereviewer", "display_name": "Smoke Reviewer", "role": "reviewer", "password": rev_pw}, page="/manage/users/new/")
+    check("administrator creates a reviewer", s == 302, s)
+    out = shell_py("web", "from django.contrib.auth import get_user_model\nprint('UID', get_user_model().objects.get(username='smokereviewer').pk)\n").stdout
+    uid = re.search(r"^UID (\S+)$", out, re.M).group(1)
+    s, _, _ = a.post("/cases/%s/members/" % case_id, {"user": uid}, page="/cases/%s/members/" % case_id)
+    check("administrator grants the reviewer access to the case", s == 302, s)
+    a.sign_out()
+    r = Client(base, cafile)
+    r.sign_in_password("smokereviewer", rev_pw)
+    rev_pw2 = new_password()
+    r.change_password(rev_pw, rev_pw2)
+    secret, codes, s = r.enrol(rev_pw2)
+    check("reviewer TOTP enrolment", s == 200 and len(codes) == 10, s)
+    r.sign_out()
+    s, h, _ = r.sign_in_full("smokereviewer", rev_pw2, secret)
+    check("reviewer signs in with both factors", s == 302 and h.get("Location") == "/", (s, h))
+    s, _, body = r.get("/cases/%s/findings/" % case_id)
+    text = body.decode()
+    keys = re.findall(r"/findings/([0-9a-f]{16})/", text)
+    check("the reviewer sees the findings with their review state (nothing is reviewed yet)", s == 200 and bool(keys) and "not reviewed" in text and "Review queue" in text, (s, len(keys)))
+    key = keys[0]
+    furl = "/cases/%s/findings/%s/" % (case_id, key)
+    s, _, body = r.get(furl)
+    page = body.decode()
+    check("the finding page offers the decision to the reviewer and says the result is machine-generated", s == 200 and "Record decision" in page and "Machine-generated" in page and "not reviewed" in page, s)
+    s, _, body = r.post(furl + "decide/", {"action": "reject", "note": "x"}, page=furl)
+    check("a rejection without a reason is refused and nothing is recorded", s == 400 and "needs a reason" in body.decode(), s)
+    s, _, _ = r.post(furl + "decide/", {"action": "reject", "note": "smoke test: a reason of sufficient length"}, page=furl)
+    check("a reviewer's decision is recorded", s == 302, s)
+    s, _, body = r.get(furl)
+    check("the finding now shows who decided and the decision history", "rejected by Smoke Reviewer" in body.decode() and "Decision history" in body.decode(), s)
+    s, _, _ = c.post(furl + "decide/", {"action": "confirm"}, page="/cases/%s/" % case_id)
+    check("a coordinator cannot decide (403)", s == 403, s)
+    s, _, body = c.get("/cases/%s/activity/" % case_id)
+    text = body.decode()
+    check("the case activity history shows the reviewer decision, uploads and reads without file names", s == 200 and "Reviewer decision recorded" in text and "File uploaded" in text and "rx_e1.png" not in text, s)
+    out = shell_py("web", "from django.db import connection\nc = connection.cursor()\n"
+                          "for sql in (\"update processing_reviewdecision set note = 'forged'\", \"delete from processing_reviewdecision\"):\n"
+                          "    try:\n        c.execute(sql)\n        print('FORGE allowed')\n    except Exception as e:\n        print('FORGE', type(e).__name__)\n").stdout
+    check("the web role cannot update or delete a review decision", out.count("FORGE ProgrammingError") == 2, out)
+    out = shell_py("worker", "from django.db import connection\nc = connection.cursor()\n"
+                             "try:\n    c.execute(\"insert into processing_reviewdecision (id) values (gen_random_uuid())\")\n    print('WFORGE allowed')\nexcept Exception as e:\n    print('WFORGE', type(e).__name__)\n").stdout
+    check("the worker role can never write a human decision", "WFORGE ProgrammingError" in out, out)
+    rep = json.loads(manage("web", "verify_integrity").stdout.strip().splitlines()[-1])
+    check("the audit chain is still valid after the review", rep["ok"], rep)
+    r.sign_out()
+    # speech recognition is experimental and off by default: the recording is stored and never opened
+    s, h, _ = c.post("/cases/new/", {"label": "SMOKE-ASR"})
+    asr_case = re.search(r"/cases/([0-9a-f-]{36})/", h["Location"]).group(1)
+    s, h, body = c.upload("/cases/%s/documents/upload/" % asr_case, {"new_label": "E1", "new_date": "2025-02-01"}, "dictation.wav", tiny_wav(), page="/cases/%s/documents/" % asr_case)
+    check("a WAV recording is accepted", s == 302, (s, body[:200]))
+    wait_idle()
+    out = shell_py("web", "from clinixmr.documents.models import Document\nfor d in Document.objects.filter(original_name='dictation.wav'): print('DOC', d.state, d.status_detail)\n").stdout
+    check("with speech recognition off the recording is an explicit non-result (asr_disabled), never transcribed", "DOC engine_unavailable asr_disabled" in out, out)
+    s, _, body = c.get("/cases/%s/processing/" % asr_case)
+    check("the status page explains it", s == 200 and "switched off" in body.decode(), s)
+    out = shell_py("web", "from clinixmr.processing.models import RecognitionArtifact, Finding\nprint('N', RecognitionArtifact.objects.filter(document__case_id='%s').count(), Finding.objects.filter(case_id='%s').count())\n" % (asr_case, asr_case)).stdout
+    check("nothing was invented from the recording (no artefact, no finding)", "N 0 0" in out, out)
+
+
 def phase_containers():
     for svc in ("web", "worker", "proxy", "migrate"):
         cid = dc("ps", "--all", "-q", svc).stdout.strip().splitlines()[0]
@@ -589,6 +669,7 @@ def main():
         users = phase_accounts(base, cafile)
         c, case_id, rep = phase_workflow(base, cafile, users)
         phase_ocr(c)
+        phase_review(base, cafile, users, c, case_id)
         phase_containers()
         phase_decoder_boundary()
         phase_database()

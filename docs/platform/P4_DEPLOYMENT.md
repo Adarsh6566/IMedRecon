@@ -92,7 +92,7 @@ CI results are recorded in the commit history of this branch; the smoke test pri
 ## Known gaps and blockers
 
 * **Image reading on Linux** is done by Tesseract 5 with English data (selected on measured results, `docs/benchmark/I-3_linux_ocr_report.md`). Known weak spots: tables, heavy scan noise (reported as an explicit failure), binarised or very low-resolution pages; handwriting is not supported; languages other than English and pages rotated by 90/180 degrees are not handled. Real-world accuracy is unmeasured.
-* Speech recognition models are not in the worker image.
+* Speech recognition models are not in the worker image: audio is an explicit `asr_disabled` non-result in the deployed stack (speech recognition is experimental and off by default; see D1_END_TO_END.md for what a deployment with it switched on needs).
 * Single host, single database: no high availability, no failover, no zero-downtime deploy; `up` re-runs the migrate job before web and worker restart.
 * No WAF, no DDoS protection, no intrusion detection, no host hardening guide, no monitoring/alerting stack, no log retention policy, no external audit-chain anchoring.
 * The self-signed certificate and generated secrets are for tests. A real deployment needs a certificate, a secret manager, a firewall in front of ports 80/443, and a documented update procedure for base images and dependencies.

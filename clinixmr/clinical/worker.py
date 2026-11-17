@@ -43,12 +43,20 @@ class RecognitionFailed(Exception):
         self.code, self.detail = code, SCRATCH_PATH.sub("<path>", str(detail))[:200]
 
 
-class Engines:
-    """The real engines: Windows OCR for images, Ghostscript for PDFs (text layer first), faster-whisper for audio. Created on first use."""
+ASR_MODES = ("off", "experimental")
 
-    def __init__(self, whisper_model="small"):
-        self.whisper_model = whisper_model
-        self._doc = self._asr = None
+
+class Engines:
+    """The real engines: Windows OCR for images, Ghostscript for PDFs (text layer first), faster-whisper for audio. Created on first use.
+
+    Speech recognition is behind an explicit boundary: `asr_mode` "off" (the default) never opens an audio file (an explicit `asr_disabled` non-result); "experimental" uses the I-4 validated
+    configuration (`whisper_validated`: voice-activity gate, per-case medication prompt, provenance, standing limitation note). The unvalidated baseline configuration is not offered here."""
+
+    def __init__(self, whisper_model="small", asr_mode="off", vocabulary=()):
+        if asr_mode not in ASR_MODES:
+            raise ValueError("asr_mode must be one of %s" % ", ".join(ASR_MODES))
+        self.whisper_model, self.asr_mode, self.vocabulary = whisper_model, asr_mode, tuple(vocabulary)
+        self._doc = None
 
     def unavailable(self, kind, file_type):
         """None if the engine for this input exists on this worker, else the reason code."""
@@ -57,6 +65,8 @@ class Engines:
                 return None if ghostscript_available() else "pdf_engine_unavailable"
             return None if image_ocr_available() else "ocr_unavailable"
         if kind == "dictation":
+            if self.asr_mode != "experimental":
+                return "asr_disabled"
             from imedrecon.ingest.adapters.whisper_asr import whisper_available
             return None if whisper_available(self.whisper_model) else "asr_unavailable"
         return None
@@ -67,14 +77,34 @@ class Engines:
             self._doc = default_document_reader()
         return self._doc.read(path, sid)
 
-    def transcribe(self, path, sid):
-        if self._asr is None:
-            from imedrecon.ingest.adapters.whisper_asr import WhisperTranscriber
-            self._asr = WhisperTranscriber(model=self.whisper_model)
-        return self._asr.transcribe(path, sid)
+    def transcribe(self, path, sid, vocabulary=None):
+        from imedrecon.ingest.adapters.whisper_validated import ValidatedWhisperTranscriber
+        terms = self.vocabulary if vocabulary is None else vocabulary
+        return ValidatedWhisperTranscriber(model=self.whisper_model, vocabulary=terms).transcribe(path, sid)
 
 
-def recognise(engines, staged_path, file_type, source_id):
+def case_vocabulary(dumps) -> list:
+    """Medication names for the speech prompt, from recognition artefacts of the case's NON-dictation documents that already exist (the caller passes only those). The names are found by the
+    unchanged parser, then sanitised (`whisper_validated.sanitize_vocabulary`): no free text, at most 40 names. Best effort: a source the parser cannot read contributes nothing."""
+    from imedrecon.ingest import parse
+    from imedrecon.ingest.adapters.whisper_validated import sanitize_vocabulary
+    names = set()
+    for d in dumps:
+        try:
+            src = artifacts.load_source(d)
+            if src.modality == "speech":
+                continue
+            for unit in src.units:
+                for st in parse.extract_statements(unit):
+                    fv = st.fields.get("identity")
+                    if fv is not None and isinstance(fv.value, str):
+                        names.update(re.split(r"[+/\s]+", fv.value))
+        except Exception:                                   # noqa: BLE001  vocabulary is an aid; it must never stop a recording being read
+            continue
+    return sanitize_vocabulary(names)
+
+
+def recognise(engines, staged_path, file_type, source_id, vocabulary=()):
     """RecognizedSource for one staged file, or one of the three explicit non-results."""
     route = ROUTES.get(file_type)
     if route is None:
@@ -87,7 +117,7 @@ def recognise(engines, staged_path, file_type, source_id):
         if kind == "document":
             return engines.read_document(staged_path, source_id)
         if kind == "dictation":
-            return engines.transcribe(staged_path, source_id)
+            return engines.transcribe(staged_path, source_id, vocabulary=tuple(vocabulary))
         return read_history(staged_path, source_id)
     except AdapterError as exc:
         raise RecognitionFailed("recognition_failed", exc)

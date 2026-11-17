@@ -15,7 +15,7 @@ from django.utils import timezone
 from clinixmr.processing.models import Job
 
 # job outcomes that mean "this file cannot be read on this deployment" (explicit non-results), as opposed to something going wrong
-EXPECTED_NON_RESULTS = {"unsupported_format", "ocr_unavailable", "pdf_engine_unavailable", "asr_unavailable"}
+EXPECTED_NON_RESULTS = {"unsupported_format", "ocr_unavailable", "pdf_engine_unavailable", "asr_unavailable", "asr_disabled"}
 
 
 class Command(BaseCommand):

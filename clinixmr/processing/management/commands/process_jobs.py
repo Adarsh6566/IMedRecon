@@ -61,11 +61,11 @@ class Command(BaseCommand):
         from clinixmr.processing import runner
         if settings.WORKER_ISOLATION == "process":
             from clinixmr.clinical.isolated import IsolatedEngines     # imported here: only the worker process loads the intelligence readers
-            engines = IsolatedEngines(whisper_model, fs_mode=settings.FS_ISOLATION)      # every uploaded file is opened by a restricted child process, not by this one
+            engines = IsolatedEngines(whisper_model, fs_mode=settings.FS_ISOLATION, asr_mode=settings.ASR_MODE)      # every uploaded file is opened by a restricted child process, not by this one
             self.preflight(engines, settings)
         elif settings.WORKER_ISOLATION == "none":
             from clinixmr.clinical.worker import Engines
-            engines = Engines(whisper_model)                           # development only: readers run inside the worker (settings.prod refuses this)
+            engines = Engines(whisper_model, asr_mode=settings.ASR_MODE)      # development only: readers run inside the worker (settings.prod refuses this)
         else:
             raise ImproperlyConfigured("CLINIXMR_WORKER_ISOLATION must be 'process' or 'none'")
         worker_id = "%s-%d" % (socket.gethostname()[:40], os.getpid())

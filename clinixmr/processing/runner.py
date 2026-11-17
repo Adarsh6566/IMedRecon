@@ -85,6 +85,14 @@ def _settle(job, doc, state, detail, outcome, ok, error_class="", dump=None, san
     return job
 
 
+def _speech_vocabulary(doc):
+    """The medication names a speech prompt may use: names the parser finds in the artefacts of this case's NON-dictation documents that have ALREADY been recognised when this job runs (never
+    documents that arrive later, never another case, never this recording's own output). Empty when there is none: then no prompt is given."""
+    dumps = [a.source_json for a in RecognitionArtifact.objects.filter(document__case_id=doc.case_id, document__state=Document.State.RECOGNISED).exclude(document__kind=Document.Kind.DICTATION)
+             .exclude(document_id=doc.pk).order_by("created_at")]
+    return tuple(worker.case_vocabulary(dumps))
+
+
 def _recognise(job, engines):
     doc = Document.objects.select_related("encounter").get(pk=job.document_id)
     stored = RecognitionArtifact.objects.filter(document=doc).order_by("created_at").first()
@@ -102,6 +110,7 @@ def _recognise(job, engines):
     route = worker.ROUTES.get(doc.file_type)
     if route is None:
         return _settle(job, doc, Document.State.UNSUPPORTED, "unsupported_format", "unsupported_format", False)
+    vocabulary = _speech_vocabulary(doc) if route[0] == "dictation" else ()
     storage = get_storage()
     try:
         with storage.open(doc.storage_key) as fh:
@@ -114,9 +123,9 @@ def _recognise(job, engines):
         with storage.stage(doc.storage_key, route[1]) as staged:
             sid = worker.provisional_source_id(doc.pk)
             if hasattr(engines, "isolated_read"):      # the reader runs in a restricted child process; this process only receives its JSON answer
-                dump = engines.isolated_read(staged, doc.file_type, sid)
+                dump = engines.isolated_read(staged, doc.file_type, sid, vocabulary=vocabulary) if route[0] == "dictation" else engines.isolated_read(staged, doc.file_type, sid)
             else:
-                dump = artifacts.dump_source(worker.recognise(engines, staged, doc.file_type, sid))
+                dump = artifacts.dump_source(worker.recognise(engines, staged, doc.file_type, sid, vocabulary=vocabulary))
     except worker.Unsupported:
         return _settle(job, doc, Document.State.UNSUPPORTED, "unsupported_format", "unsupported_format", False, sandbox=label())
     except worker.EngineUnavailable as exc:

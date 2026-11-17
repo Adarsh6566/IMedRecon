@@ -131,7 +131,7 @@ class SuccessfulProcessing(Base):
     def test_the_worker_command_is_a_separate_entry_point(self):
         self.upload("rx1.png", fixture("rx_e1.png"), "E1", "2025-01-06")
         out = StringIO()
-        with override_settings(WORKER_ISOLATION="none"), mock.patch("clinixmr.clinical.worker.Engines", lambda model="small": engines_for_fixtures()):     # in-process readers: the test double cannot cross a process boundary
+        with override_settings(WORKER_ISOLATION="none"), mock.patch("clinixmr.clinical.worker.Engines", lambda model="small", **kw: engines_for_fixtures()):     # in-process readers: the test double cannot cross a process boundary
             call_command("process_jobs", "--once", stdout=out)
         self.assertRegex(out.getvalue(), r"processed [2-9] job\(s\)")
         self.assertEqual(Document.objects.get().state, "recognised")
@@ -324,8 +324,8 @@ class NotRead(Base):
         self.assertEqual(Job.objects.filter(kind="analyse").get().outcome, "no_inputs")
 
     def test_audio_without_the_speech_engine_is_explicit(self):
-        if speech_engine_available():
-            self.skipTest("a speech engine is installed here")
+        """Speech recognition is experimental and off by default: the recording is stored, never opened, and the status says why (asr_disabled). Switched on but with no model on the
+        worker the status is asr_unavailable. Neither produces text."""
         import wave
         buf = io.BytesIO()
         with wave.open(buf, "wb") as w:
@@ -335,6 +335,13 @@ class NotRead(Base):
             w.writeframes(b"\x00\x00" * 800)
         d = self.upload("dictation.wav", buf.getvalue(), "E1", "2025-01-06")
         self.work(worker.Engines())
+        d.refresh_from_db()
+        self.assertEqual((d.state, d.status_detail), ("engine_unavailable", "asr_disabled"))
+        self.assertEqual((RecognitionArtifact.objects.count(), Finding.objects.count()), (0, 0))
+        if speech_engine_available():
+            return                                                                  # a model is installed here: the "switched on but no model" case cannot be shown
+        jobs.retry_document(d.pk, self.coord)
+        self.work(worker.Engines(asr_mode="experimental"))
         d.refresh_from_db()
         self.assertEqual((d.state, d.status_detail), ("engine_unavailable", "asr_unavailable"))
         self.assertEqual((RecognitionArtifact.objects.count(), Finding.objects.count()), (0, 0))

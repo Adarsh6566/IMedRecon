@@ -55,6 +55,11 @@ class WriteOnceRows(Guarded):
                 self.assertIn("cmx_%s_rows" % table, have)
                 self.assertIn("cmx_%s_truncate" % table, have)
         self.assertGreaterEqual(len(have), 10)
+        review = dbguards.REVIEW_TABLE                                      # review decisions are append-only and belong to their run's case (installed by processing migration 0004)
+        if connection.vendor == "sqlite":
+            self.assertTrue({"cmx_%s_no_update" % review, "cmx_%s_no_delete" % review, "cmx_review_same_case"} <= have)
+        else:
+            self.assertTrue({"cmx_%s_rows" % review, "cmx_%s_truncate" % review, "cmx_review_guard_rows"} <= have)
 
     def test_audit_events_cannot_be_updated_or_deleted_by_sql(self):
         seq = AuditEvent.objects.first().seq

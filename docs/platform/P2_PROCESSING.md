@@ -55,6 +55,7 @@ What SQLite cannot show: the simulation and the race tests run steps in order on
 |---|---|---|
 | File type with no reading route | `unsupported` / `unsupported_format` | nothing stored |
 | Engine not installed on the worker (`ocr_unavailable`, `pdf_engine_unavailable`, `asr_unavailable`) | `engine_unavailable` | nothing stored |
+| Audio while speech recognition is off (the default, `CLINIXMR_ASR_MODE=off`) | `engine_unavailable` / `asr_disabled` | the recording is stored, never opened, nothing stored from it (see D1_END_TO_END.md) |
 | Reader raises on this file | `failed` / `recognition_failed` or `unreadable_input` | nothing stored; message is not persisted |
 | Stored file altered or missing | `failed` / `integrity_mismatch` or `file_missing` | never read |
 | Unexpected error | `failed` / `internal_error` | job failed, class name recorded |

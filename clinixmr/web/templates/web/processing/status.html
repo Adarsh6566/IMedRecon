@@ -37,7 +37,7 @@
     <thead><tr><th scope="col">File</th><th scope="col">Encounter</th><th scope="col">Status</th><th scope="col">Attempts</th><th scope="col">Last job</th><th scope="col">In latest run</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
     <tbody>{% for r in rows %}
       <tr><th scope="row">{{ r.doc.original_name }}</th><td>{{ r.doc.encounter.label|default:"none" }}</td>
-      <td><span class="badge status-{{ r.doc.state }}">{{ r.label }}</span>{% if r.doc.status_detail %} <span class="mute">{{ r.doc.status_detail }}</span>{% endif %}{% if r.retry_note %}<br><span class="help">{{ r.retry_note }}</span>{% endif %}</td>
+      <td><span class="badge status-{{ r.doc.state }}">{{ r.label }}</span>{% if r.doc.status_detail %} <span class="mute">{{ r.doc.status_detail }}</span>{% endif %}{% if r.detail_help %}<br><span class="help">{{ r.detail_help }}</span>{% endif %}{% if r.retry_note %}<br><span class="help">{{ r.retry_note }}</span>{% endif %}</td>
       <td>{{ r.attempts }}</td>
       <td>{% if r.job %}{{ r.job.get_state_display }}{% if r.job.outcome %} <span class="mute">{{ r.job.outcome }}</span>{% endif %}{% if r.job.finished_at %}<br><span class="help">{{ r.job.finished_at|date:"Y-m-d H:i:s" }} UTC</span>{% endif %}{% else %}-{% endif %}</td>
       <td>{% if r.in_run %}yes{% else %}no{% endif %}</td>

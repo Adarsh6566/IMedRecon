@@ -17,6 +17,8 @@ def main(argv):
     p.add_argument("--type", required=True)
     p.add_argument("--sid", required=True)
     p.add_argument("--whisper", default="small")
+    p.add_argument("--asr", default="off")                       # off | experimental (see worker.Engines)
+    p.add_argument("--vocab", default="")                        # comma-separated medication names for the speech prompt (sanitised again by the adapter)
     try:
         a = p.parse_args(argv)
     except SystemExit:
@@ -26,7 +28,8 @@ def main(argv):
         return 2
     from clinixmr.clinical import artifacts, worker
     try:
-        source = worker.recognise(worker.Engines(a.whisper), a.input, a.type, a.sid)
+        vocabulary = tuple(v for v in a.vocab.split(",") if v)
+        source = worker.recognise(worker.Engines(a.whisper, asr_mode=a.asr if a.asr in worker.ASR_MODES else "off"), a.input, a.type, a.sid, vocabulary=vocabulary)
         answer = {"status": "ok", "dump": artifacts.dump_source(source)}
     except worker.Unsupported:
         answer = {"status": "unsupported"}

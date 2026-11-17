@@ -2,7 +2,12 @@
 {% block title %}{{ f.title }}{% endblock %}
 {% block content %}
 <div class="page-head"><h1>{{ f.title }}</h1><a class="btn" href="{% url 'processing:findings' case_id=case.pk %}">All findings</a></div>
-<p class="notice" role="note">Machine-generated, unreviewed (run {{ run.number }}). Human review is separate and is not available yet.</p>
+<p class="notice" role="note">{% if review.state == "machine" or review.state == "superseded" %}Machine-generated, unreviewed (run {{ run.number }}).{% else %}Machine-generated (run {{ run.number }}), reviewed.{% endif %} Review state:
+  {% if review.state == "machine" %}<span class="badge">not reviewed</span>
+  {% elif review.state == "superseded" %}<span class="badge status-failed">earlier decision superseded: the machine answer changed since</span>
+  {% else %}<span class="badge status-recognised">{{ review.state }} by {{ review.decision.decided_by.display_name }}, {{ review.decision.decided_at|date:"Y-m-d H:i" }} UTC</span>{% endif %}
+  The machine result below is never edited; a decision is recorded separately.</p>
+{% if asr %}<p class="error" role="alert"><strong>Speech recognition (experimental).</strong> {{ asr_notice }}{% if status_sensitive %} <strong>This finding concerns a medication status: do not treat the status shown, or its absence, as definitive.</strong>{% endif %}</p>{% endif %}
 <section class="card">
   <h2>{{ group_title }}</h2>
   <p>{{ p.summary }}</p>
@@ -25,7 +30,8 @@
 <h2>Supporting evidence</h2>
 {% for c in cards %}
 <section class="card evidence">
-  <h3>{{ c.document_name }} <span class="badge">{{ c.ev.role }}</span></h3>
+  <h3>{{ c.document_name }} <span class="badge">{{ c.ev.role }}</span>{% if c.speech %} <span class="badge status-failed">speech recognition, experimental</span>{% endif %}</h3>
+  {% if c.speech %}<p class="help">Spoken evidence: the time span below is on the original recording{% if can_download %}; download the original to listen to it{% endif %}. Words below 0.85 confidence are degraded evidence{% if c.low_confidence %}; <strong>this evidence is degraded or has no confidence</strong>{% endif %}.</p>{% endif %}
   <dl>
     <dt>Encounter</dt><dd>{{ c.encounter|default:"-" }}</dd>
     <dt>Where</dt><dd>{{ c.ev.location|default:"not located" }}</dd>
@@ -36,9 +42,39 @@
     {% if c.ev.flags %}<dt>Flags</dt><dd>{{ c.ev.flags|join:", " }}</dd>{% endif %}
   </dl>
   <p class="recognised"><span class="mute">Recognised text:</span> {{ c.before }}{% if c.hit %}<mark>{{ c.hit }}</mark>{% endif %}{{ c.after }}</p>
+  {% if c.asr_notes %}<details><summary>Speech recognition provenance</summary><ul class="plain">{% for n in c.asr_notes %}<li class="mono">{{ n }}</li>{% endfor %}</ul></details>{% endif %}
   {% if can_download and c.document_id %}<p><a class="btn" href="{% url 'documents:download' case_id=case.pk document_id=c.document_id %}">Download the original</a></p>{% endif %}
 </section>
 {% empty %}<p class="mute">No evidence items are attached to this finding.</p>{% endfor %}
+<section class="card" id="review">
+  <h2>Human review</h2>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if can_decide %}
+  <form method="post" action="{% url 'processing:decide' case_id=case.pk key=f.key %}">{% csrf_token %}
+    <p><label for="action">Decision</label>
+      <select id="action" name="action">
+        <option value="confirm"{% if form.action == "confirm" %} selected{% endif %}>Confirm the machine answer</option>
+        <option value="correct"{% if form.action == "correct" %} selected{% endif %}>Correct it</option>
+        <option value="reject"{% if form.action == "reject" %} selected{% endif %}>Reject it</option>
+      </select></p>
+    <p><label for="corrected_value">Corrected value (for a correction){% if status_sensitive %}: one of {{ status_values|join:", " }}{% endif %}</label>
+      <input id="corrected_value" name="corrected_value" maxlength="300" value="{{ form.corrected_value|default:'' }}"></p>
+    <p><label for="note">Reason (at least 10 characters for a correction or a rejection)</label>
+      <textarea id="note" name="note" rows="3" maxlength="2000">{{ form.note|default:'' }}</textarea></p>
+    {% if asr %}<p><label><input type="checkbox" name="asr_checked"{% if form.asr_checked %} checked{% endif %}> I have listened to the audio at the time span shown and checked the transcript. (Required to confirm a finding that rests on speech recognition.)</label></p>{% endif %}
+    <p class="help">Do not enter patient identifiers in the reason. Your decision, its time and your name are recorded and can not be changed or deleted; a later decision follows it.</p>
+    <button class="btn" type="submit">Record decision</button>
+  </form>
+  {% else %}<p class="mute">Your role can read this finding but not decide it.</p>{% endif %}
+  <h3>Decision history</h3>
+  {% if decisions %}
+  <table class="table">
+    <thead><tr><th scope="col">When (UTC)</th><th scope="col">Reviewer</th><th scope="col">Decision</th><th scope="col">Against run</th><th scope="col">Value</th><th scope="col">Reason</th><th scope="col">Speech</th></tr></thead>
+    <tbody>{% for d in decisions %}<tr><td>{{ d.decided_at|date:"Y-m-d H:i:s" }}</td><td>{{ d.decided_by.display_name }}</td><td>{{ d.get_action_display }}{% if d.fingerprint != f.fingerprint %} <span class="badge status-failed">machine answer changed since</span>{% endif %}</td>
+      <td>{{ d.run.number }}</td><td>{{ d.corrected_value|default:"-" }}</td><td>{{ d.note|default:"-" }}</td><td>{% if d.asr_derived %}{% if d.asr_acknowledged %}audio and transcript checked{% else %}speech-derived{% endif %}{% else %}-{% endif %}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<p class="mute">No decision has been recorded.</p>{% endif %}
+</section>
 <section class="card">
   <h2>Provenance</h2>
   <dl>

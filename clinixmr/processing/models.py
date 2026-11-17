@@ -8,6 +8,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Length
 from django.utils import timezone
 
 
@@ -136,3 +137,39 @@ class Finding(WriteOnce):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["run", "key"], name="finding_key_unique_per_run")]
         indexes = [models.Index(fields=["run", "group"]), models.Index(fields=["case", "key"])]
+
+
+class ReviewDecision(WriteOnce):
+    """A human reviewer's decision about one finding: append-only. It is bound to the finding by (key, fingerprint) and to the run in which the reviewer saw it; a changed mind is a new row
+    that follows the earlier one. Nothing in the machine results is ever edited by a decision (the Finding rows stay as the machine wrote them). See `processing.review`."""
+
+    class Action(models.TextChoices):
+        CONFIRM = "confirm", "Confirm"
+        CORRECT = "correct", "Correct"
+        REJECT = "reject", "Reject"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    case = models.ForeignKey("cases.Case", on_delete=models.PROTECT, related_name="decisions")
+    run = models.ForeignKey(AnalysisRun, on_delete=models.PROTECT, related_name="decisions")
+    finding_key = models.CharField(max_length=32)
+    fingerprint = models.CharField(max_length=80)
+    action = models.CharField(max_length=8, choices=Action.choices)
+    corrected_value = models.CharField(max_length=300, blank=True)
+    note = models.CharField(max_length=2000, blank=True)
+    machine_summary = models.CharField(max_length=300)               # what the machine said when the reviewer decided
+    previous = models.ForeignKey("self", on_delete=models.PROTECT, related_name="followed_by", null=True, blank=True)
+    asr_derived = models.BooleanField(default=False)                 # the finding rested on machine speech recognition
+    asr_acknowledged = models.BooleanField(default=False)            # the reviewer stated that the audio and transcript were checked
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    decided_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-decided_at"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(action__in=["confirm", "correct", "reject"]), name="review_action_valid"),
+            models.CheckConstraint(condition=~models.Q(action="correct") | ~models.Q(corrected_value=""), name="review_correct_has_value"),
+            models.CheckConstraint(condition=models.Q(action="correct") | models.Q(corrected_value=""), name="review_only_correct_has_value"),
+            models.CheckConstraint(condition=models.Q(action="confirm") | models.Q(models.lookups.GreaterThanOrEqual(Length("note"), 10)), name="review_reason_required"),
+            models.CheckConstraint(condition=~models.Q(action="confirm", asr_derived=True) | models.Q(asr_acknowledged=True), name="review_asr_confirm_acknowledged"),
+        ]
+        indexes = [models.Index(fields=["case", "finding_key", "decided_at"])]

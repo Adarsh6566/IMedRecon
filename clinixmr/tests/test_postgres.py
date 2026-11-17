@@ -345,6 +345,12 @@ class LeastPrivilegeRoles(TestCase):
         self.assertTrue(self.can("cmx_test_web", "audit_auditevent", "INSERT"))
         for p in ("UPDATE", "DELETE", "TRUNCATE"):
             self.assertFalse(self.can("cmx_test_web", "audit_auditevent", p), p)
+        self.assertTrue(self.can("cmx_test_web", self.dbroles.REVIEW, "INSERT"))               # a reviewer decides through the web role: insert only, like the audit trail
+        for p in ("UPDATE", "DELETE", "TRUNCATE"):
+            self.assertFalse(self.can("cmx_test_web", self.dbroles.REVIEW, p), p)
+        for p in ("INSERT", "UPDATE", "DELETE", "TRUNCATE"):
+            self.assertFalse(self.can("cmx_test_worker", self.dbroles.REVIEW, p), p)            # the worker never writes a human decision
+        self.assertTrue(self.can("cmx_test_worker", self.dbroles.REVIEW, "SELECT"))
 
     def test_the_web_role_deletes_only_sessions_and_access_grants_and_never_documents(self):
         for t in self.dbroles.all_tables():

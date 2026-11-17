@@ -2,7 +2,8 @@
 {% block title %}Findings - {{ case.label }}{% endblock %}
 {% block content %}
 <div class="page-head"><h1>Medication findings: {{ case.label }}</h1><a class="btn" href="{% url 'cases:detail' case_id=case.pk %}">Back to case</a></div>
-<p class="notice" role="note">Machine-generated, unreviewed. These are what the sources say and where they disagree; nothing here is a clinical recommendation, and no human review has been applied.</p>
+<p class="notice" role="note">Machine-generated, unreviewed until a reviewer decides each finding. These are what the sources say and where they disagree; nothing here is a clinical recommendation. The badge on each finding shows its review state.</p>
+{% if queue %}<p>Review queue: <strong>{{ queue.unreviewed }}</strong> finding{{ queue.unreviewed|pluralize }} not reviewed (or whose earlier decision was superseded){% if queue.asr %}; <strong>{{ queue.asr }}</strong> rest{{ queue.asr|pluralize:"s," }} on experimental speech recognition ({{ queue.asr_unreviewed }} not reviewed){% endif %}.</p>{% endif %}
 {% if not run %}
 <section class="card"><p>No analysis has run for this case yet.</p>
   <p class="mute">Upload documents on the <a href="{% url 'documents:list' case_id=case.pk %}">Documents</a> page. A separate worker reads them and runs the analysis; refresh this page when the files show as read.</p></section>
@@ -42,7 +43,8 @@
   <table class="table">
     <thead><tr><th scope="col">Finding</th><th scope="col">What the machine says</th><th scope="col">Evidence</th></tr></thead>
     <tbody>{% for f in items %}
-      <tr><th scope="row"><a href="{% url 'processing:finding' case_id=case.pk key=f.key %}">{{ f.title }}</a></th><td>{{ f.payload.summary }}</td><td>{{ f.payload.evidence|length }} item{{ f.payload.evidence|length|pluralize }}{% if f.payload.machine.weak %} <span class="badge">weak</span>{% endif %}</td></tr>
+      <tr><th scope="row"><a href="{% url 'processing:finding' case_id=case.pk key=f.key %}">{{ f.title }}</a>
+        <br>{% if f.review.state == "machine" %}<span class="badge">not reviewed</span>{% elif f.review.state == "superseded" %}<span class="badge status-failed">decision superseded</span>{% else %}<span class="badge status-recognised">{{ f.review.state }}</span>{% endif %}{% if f.asr %} <span class="badge status-failed">speech recognition, experimental: needs human review</span>{% endif %}</th><td>{{ f.payload.summary }}</td><td>{{ f.payload.evidence|length }} item{{ f.payload.evidence|length|pluralize }}{% if f.payload.machine.weak %} <span class="badge">weak</span>{% endif %}</td></tr>
     {% endfor %}</tbody>
   </table>
   {% else %}<p class="mute">None.</p>{% endif %}

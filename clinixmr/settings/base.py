@@ -166,6 +166,11 @@ WORKER_ISOLATION = env("CLINIXMR_WORKER_ISOLATION", "process")
 FS_ISOLATION = env("CLINIXMR_FS_ISOLATION", "auto")
 if FS_ISOLATION not in ("off", "auto", "required"):
     raise ImproperlyConfigured("CLINIXMR_FS_ISOLATION must be off, auto or required")
+# Speech recognition is EXPERIMENTAL and off by default: "off" never opens a recording (an explicit `asr_disabled` result), "experimental" runs the I-4 validated configuration (voice-activity
+# gate, per-case medication prompt, provenance) and marks everything derived from speech as needing human review. It was validated on synthetic audio only (docs/benchmark/I-4_asr_validation.md).
+ASR_MODE = env("CLINIXMR_ASR_MODE", "off")
+if ASR_MODE not in ("off", "experimental"):
+    raise ImproperlyConfigured("CLINIXMR_ASR_MODE must be off or experimental")
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 

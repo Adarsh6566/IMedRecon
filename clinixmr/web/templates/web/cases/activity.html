@@ -1,0 +1,15 @@
+{% extends "web/base.html" %}
+{% block title %}Activity - {{ case.label }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Activity: {{ case.label }}</h1><a class="btn" href="{% url 'cases:detail' case_id=case.pk %}">Back to case</a></div>
+<p class="notice" role="note">The audit history of this case, newest first: who did what and when. It holds identifiers and non-content facts only (no file names, notes or clinical values). It can not be edited or deleted; its integrity is checked by an administrator with <span class="mono">manage.py verify_integrity</span>.</p>
+<section class="card">
+  {% if rows %}
+  <table class="table">
+    <thead><tr><th scope="col">#</th><th scope="col">When (UTC)</th><th scope="col">What</th><th scope="col">Who</th><th scope="col">Details</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td>{{ r.seq }}</td><td>{{ r.at|date:"Y-m-d H:i:s" }}</td><td>{{ r.label }} <span class="mute mono">{{ r.type }}</span></td><td>{{ r.actor }}</td><td class="mono">{{ r.details|default:"-" }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% if truncated %}<p class="help">Only the latest {{ limit }} events are shown.</p>{% endif %}
+  {% else %}<p class="mute">No activity has been recorded for this case.</p>{% endif %}
+</section>
+{% endblock %}
