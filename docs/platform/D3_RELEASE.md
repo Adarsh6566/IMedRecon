@@ -28,16 +28,24 @@ Not changed: E1/E2/E3, the scorer, frozen baselines, the statistical methodology
 
 ## 3. Verification record
 
-See section 4 (filled in from the final runs). Verified means: observed in a run whose log exists. Where something could not be run it is listed in section 5.
+Verified means: observed in a run whose log exists. Where something could not be run it is listed in section 5.
 
 ## 4. Results
 
-*(final CI run, commit and counts are recorded in the release report below.)*
+**CI, commit `5e9e66c` (all five jobs green):** `test` (24+15 package and tooling tests incl. the 16 monitor tests, 625 root tests with the lock check), `web` (458 web tests), `postgres` (458 tests on PostgreSQL incl. roles, triggers, lock order and the upload stress test), `sandbox-linux` (Landlock against a real kernel), `deploy` (**194 smoke-test checks, 0 failed**).
+
+**Deploy job, new this release (real containers, Linux runner):** SIGKILL of the worker while a job was observed running -> the claimed job was left behind, taken back after its lease, requeued once (audit event), every file read once, integrity clean, no orphan file; off-host backup to a directory destination (only encrypted files and the manifest, private permissions, decrypts and matches the manifest checksum, a failed backup copies nothing); monitor healthy -> worker stopped (critical, exit 2, alert with the action) -> recovered (alert on change, no repeat while unchanged); secrets directory mode 0700 and certificates verified; plus everything from Day 2 (HTTPS, two-step sign-in, upload, OCR, reconciliation, review, activity history, database roles, log redaction, 20 parallel uploads, speech recognition on a real recording inside the Landlock container, backup and restore into empty volumes).
+
+**Release check from a clean clone** (`scripts/verify_release.sh --with-asr`, run on the developer workstation, Docker Desktop): the clone is clean; no secret, key, database or generated artefact is tracked (history of 84 commits scanned for file names and key/token patterns: none); lock files consistent; both Compose configurations valid; the default configuration does not switch speech on; images `web` (293 MB), `worker` (518 MB), `proxy` (70 MB), `db` (631 MB) and `worker-asr` (2.0 GB) built from the clone with `--require-hashes`; `pip check` clean in all; the web image holds no `imedrecon`, Ghostscript, Tesseract or ffmpeg; the default worker image has no speech library; the wheel builds and installs into a fresh virtual environment and behaves like the source tree.
+
+**Workstation run of the full smoke test** (Windows host, Docker Desktop, real containers incl. `worker-asr`): 170 checks passed up to the backup phase, including the worker kill; the backup and later phases could not run there because the backup script needs a POSIX `python3` on the host (a limitation of that workstation, not of the stack). Those phases are covered by the CI run above; the off-host backup and the monitor were additionally run by hand against that live stack.
+
+**Local suites:** web 458 tests OK (59 skipped: PostgreSQL/Landlock tests that need Linux), root 625 tests with the 4 environment errors of item 12.
 
 ## 5. Known limitations and open items
 
 **Infrastructure**
-1. No real host, domain or certificate; the runbook is unexecuted on one **[host]** steps are marked.
+1. No real host, domain or certificate; the runbook has not been executed on one (steps marked **[host]**).
 2. Off-host backup was tested against a directory destination only; the ssh/rsync branch is not exercised by any test.
 3. No automatic certificate renewal, no central log shipping, no external anchoring of the audit chain, no intrusion detection, no WAF.
 4. Debian packages in the worker image (Ghostscript, Tesseract) are not version-pinned (their versions are recorded per run by the CI OCR step); Python packages and base images are hash/digest-pinned.

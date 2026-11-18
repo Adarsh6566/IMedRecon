@@ -30,7 +30,7 @@ The first sign-in forces a password change and TOTP enrolment (production settin
 ## Images (`deploy/Dockerfile`, one file, targets `web`, `worker`, `proxy`, `db`)
 
 * Python 3.11 slim base, pinned requirements (`requirements/web.txt`, plus `prod.txt` for gunicorn in the web image, `ci.txt` for Pillow in the worker). Non-root user `10001`, no shell login, no pip cache, no bytecode.
-* **Not done**: base images are pinned by tag, not by digest; pip installs are version-pinned but not hash-pinned (needs `pip-compile --generate-hashes`); no image scan, no SBOM, no signing.
+* Day 3: base images are pinned by digest and pip installs use hash-pinned lock files (`requirements/lock/`, `pip --require-hashes`); see RUNBOOK.md section 9. **Still not done**: no image scan, no SBOM, no signing; Debian packages in the worker are not version-pinned.
 
 ## Container hardening (compose)
 

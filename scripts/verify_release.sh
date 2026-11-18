@@ -19,7 +19,6 @@ for a in "$@"; do
         *) echo "unknown option $a" >&2; exit 2 ;;
     esac
 done
-export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL="*"          # Git for Windows: do not rewrite /CN=... style arguments
 here=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -46,15 +45,15 @@ step "lock files agree with the pins"
 "$PY" scripts/check_locks.py
 
 step "compose configuration"
-sh deploy/make_secrets.sh "$work/secrets" localhost >/dev/null
+MSYS_NO_PATHCONV=1 sh deploy/make_secrets.sh deploy/secrets localhost >/dev/null     # (Git for Windows: do not rewrite /CN=... arguments)
 if command -v docker >/dev/null 2>&1; then
-    SECRETS_DIR="$work/secrets" docker compose -f deploy/compose.yaml config -q && echo "deploy/compose.yaml is valid"
-    SECRETS_DIR="$work/secrets" docker compose -f deploy/compose.yaml -f deploy/compose.asr.yaml config -q && echo "deploy/compose.yaml + compose.asr.yaml is valid"
-    SECRETS_DIR="$work/secrets" docker compose -f deploy/compose.yaml config | grep -q "CLINIXMR_ASR_MODE" && { echo "the default configuration sets CLINIXMR_ASR_MODE explicitly: it must be left to the default (off)"; exit 1; } || echo "speech recognition is not switched on by the default configuration"
+    SECRETS_DIR="$PWD/deploy/secrets" docker compose -f deploy/compose.yaml config -q && echo "deploy/compose.yaml is valid"
+    SECRETS_DIR="$PWD/deploy/secrets" docker compose -f deploy/compose.yaml -f deploy/compose.asr.yaml config -q && echo "deploy/compose.yaml + compose.asr.yaml is valid"
+    SECRETS_DIR="$PWD/deploy/secrets" docker compose -f deploy/compose.yaml config | grep -q "CLINIXMR_ASR_MODE" && { echo "the default configuration sets CLINIXMR_ASR_MODE explicitly: it must be left to the default (off)"; exit 1; } || echo "speech recognition is not switched on by the default configuration"
 else
     echo "docker not found: compose validation skipped"
 fi
-sh deploy/check_secrets.sh "$work/secrets" localhost | grep -v "^ok" || true
+sh deploy/check_secrets.sh deploy/secrets localhost | grep -v "^ok" || true
 
 if [ "$skip_docker" = 0 ]; then
     step "images build from the clean clone (hash-pinned dependencies)"
