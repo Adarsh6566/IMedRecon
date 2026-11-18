@@ -6,6 +6,7 @@ cannot change a document, store an artefact or overwrite the outcome that the ne
 """
 import datetime
 import logging
+import os
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -17,7 +18,9 @@ from clinixmr.documents.models import Document
 from .models import Job
 
 log = logging.getLogger("clinixmr.queue")
-LEASE_SECONDS = 600
+# How long a claimed job may run before another worker may take it back. The default is the production value; the deployed-stack kill test shortens it (compose passes the variable through)
+# so that a worker that was really killed is recovered within seconds. Never below 10 s: a lease shorter than a normal read would hand a running job to a second worker.
+LEASE_SECONDS = max(10, int(os.environ.get("CLINIXMR_JOB_LEASE_SECONDS", "600")))
 ACTIVE = ("queued", "running")
 # documents in these states can be tried again; everything else is permanent (an unsupported type, an altered or missing file) or already fine
 RETRYABLE_FAILURES = {"recognition_failed", "unreadable_input", "internal_error", "worker_lost"}

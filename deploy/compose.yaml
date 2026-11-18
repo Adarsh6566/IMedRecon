@@ -110,6 +110,7 @@ services:
       CLINIXMR_WORKER_ISOLATION: process
       CLINIXMR_WORK_ROOT: /scratch/work
       CLINIXMR_HEARTBEAT_FILE: /tmp/worker.heartbeat
+      CLINIXMR_JOB_LEASE_SECONDS: ${CLINIXMR_JOB_LEASE_SECONDS:-600}      # production default; only the kill test shortens it
     secrets: [django_secret_key, field_keys, db_worker_password, db_ca_crt]
     volumes: ["storage:/data:ro"]            # the worker reads uploaded files and can never change them
     tmpfs: ["/tmp:size=16m", "/scratch:uid=10001,gid=10001,mode=0700,size=1g", *appsecrets-tmpfs]

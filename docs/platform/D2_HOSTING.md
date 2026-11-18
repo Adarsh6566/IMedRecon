@@ -60,7 +60,7 @@ worker start; documents sit in a private volume under opaque names; the worker r
 ## 6. Backup, restore, health, logs
 
 * `deploy/backup.sh` / `restore.sh`: database dump plus the document volume; restore is checked by comparing document and review-decision counts and the audit chain in the deploy job.
-* Health: proxy `/nginx-health`, web and worker (`manage.py worker_health`) container health checks, `deploy/wait_healthy.sh`; `manage.py queue_status` and `verify_integrity` for the operator.
+* Health: `/healthz/` and `/readyz/` through the proxy (public, no detail), the proxy's own `/nginx-health` on the plain-HTTP port, web and worker (`manage.py worker_health`) container health checks, `deploy/wait_healthy.sh`; `manage.py queue_status` and `verify_integrity` for the operator.
 * Logs: structured lines with a request id on stdout (`docker compose logs`); no document content, file names or clinical values in logs or in the audit trail.
 
 ## 7. Interface changes

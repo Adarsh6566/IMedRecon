@@ -3,9 +3,10 @@
 #   docker build -f deploy/Dockerfile --target web .
 # The web image holds NO image/PDF/audio decoder and NO intelligence package: an uploaded file is never opened by the internet-facing process.
 # The worker image holds Ghostscript, Tesseract (+ English data) and the intelligence package (src/imedrecon) and nothing that serves HTTP.
-ARG PYTHON_IMAGE=python:3.11-slim-bookworm
-ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.27-alpine
-ARG POSTGRES_IMAGE=postgres:16
+# Base images are pinned by digest (the tag is only a label for humans). To take security updates: pull the tags, copy the new digests here, rebuild, run the smoke test (docs/platform/RUNBOOK.md, Upgrades).
+ARG PYTHON_IMAGE=python:3.11-slim-bookworm@sha256:a83ba18aef0f865b1a4a611c2cf460fe446f2795673bbb9fe43be570439e3b39
+ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.27-alpine@sha256:65e3e85dbaed8ba248841d9d58a899b6197106c23cb0ff1a132b7bfe0547e4c0
+ARG POSTGRES_IMAGE=postgres:16@sha256:dd2bf3ce2dc83a81674cf7f217fcfd8a5009a4b325dda5b843bfee82a06cff6f
 
 FROM ${PYTHON_IMAGE} AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
@@ -17,8 +18,8 @@ ENTRYPOINT ["/app/deploy/entrypoint.sh"]
 
 # ------------------------------------------------------------------ web
 FROM base AS web
-COPY requirements/web.txt requirements/prod.txt /tmp/req/
-RUN pip install -r /tmp/req/web.txt -r /tmp/req/prod.txt && rm -rf /tmp/req
+COPY requirements/lock/web.lock /tmp/req/web.lock
+RUN pip install --require-hashes --no-deps -r /tmp/req/web.lock && rm -rf /tmp/req
 COPY manage.py /app/manage.py
 COPY clinixmr /app/clinixmr
 COPY deploy/entrypoint.sh deploy/healthcheck.py /app/deploy/
@@ -33,8 +34,8 @@ CMD ["gunicorn", "clinixmr.wsgi:application", "--bind", "0.0.0.0:8000", "--worke
 # ------------------------------------------------------------------ worker
 FROM base AS worker
 RUN apt-get update && apt-get install -y --no-install-recommends ghostscript tesseract-ocr tesseract-ocr-eng && rm -rf /var/lib/apt/lists/*
-COPY requirements/web.txt requirements/ci.txt /tmp/req/
-RUN pip install -r /tmp/req/web.txt -r /tmp/req/ci.txt && rm -rf /tmp/req
+COPY requirements/lock/worker.lock /tmp/req/worker.lock
+RUN pip install --require-hashes --no-deps -r /tmp/req/worker.lock && rm -rf /tmp/req
 COPY manage.py /app/manage.py
 COPY clinixmr /app/clinixmr
 COPY src /app/src
@@ -47,8 +48,8 @@ CMD ["python", "manage.py", "process_jobs"]
 # ------------------------------------------------------------------ worker-asr: the worker plus EXPERIMENTAL speech recognition (pinned libraries, pinned and verified model; see deploy/compose.asr.yaml)
 FROM worker AS worker-asr
 USER root
-COPY requirements/asr.txt /tmp/req/asr.txt
-RUN pip install -r /tmp/req/asr.txt && rm -rf /tmp/req
+COPY requirements/lock/asr.lock /tmp/req/asr.lock
+RUN pip install --require-hashes --no-deps -r /tmp/req/asr.lock && rm -rf /tmp/req
 COPY deploy/asr_check/model-pin.json /opt/asr/model-pin.json
 COPY deploy/asr/install_model.py /opt/asr/install_model.py
 ENV HF_HOME=/opt/asr/hf CLINIXMR_ASR_PIN=/opt/asr/model-pin.json HF_HUB_OFFLINE=1

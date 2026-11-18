@@ -5,7 +5,7 @@
 #
 # For a REAL deployment replace proxy.crt / proxy.key with a certificate issued for your host name (the generated one is self-signed and meant for tests), and consider
 # producing the other files from your secret manager instead of this script. The files are made world-READABLE on purpose so that the container user (uid 10001) can read
-# them through the bind mount; protect the directory itself (mode 0700 owned by the deploying user, or a tmpfs) and never commit it (it is git-ignored).
+# them through the bind mount; the directory itself is created mode 0700 and owned by the deploying user (docker bind-mounts the single files, so the container user needs no access to the directory) and never commit it (it is git-ignored).
 set -eu
 dir="${1:-deploy/secrets}"
 host="${2:-localhost}"
@@ -14,7 +14,7 @@ if [ -e "$dir/django_secret_key" ]; then
     exit 1
 fi
 mkdir -p "$dir"
-chmod 0755 "$dir"
+chmod 0700 "$dir"          # the directory is the protection: closed to other users of this host (deploy/check_secrets.sh verifies it)
 rand() { openssl rand -base64 96 | tr -dc 'A-Za-z0-9' | cut -c1-"$1"; }
 put() { printf '%s' "$2" > "$dir/$1"; chmod 0444 "$dir/$1"; }
 

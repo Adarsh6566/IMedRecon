@@ -562,6 +562,89 @@ def phase_crash_recovery(c, case_id, enc):
     check("no orphan file is left in the file store", rep["orphan_files"] == 0, rep["orphan_files"])
 
 
+def big_blank_png(width=3000, height=2200, rgb=(255, 255, 255)):
+    """A valid blank PNG of several megapixels: tiny on the wire, but decoding and straightening it takes the worker a moment, so a job is in flight long enough to be killed."""
+    import struct
+    import zlib
+    row = b"\x00" + bytes(rgb) * width
+    comp = zlib.compressobj(6)
+    data = b"".join(comp.compress(row) for _ in range(height)) + comp.flush()
+
+    def chunk(tag, d):
+        return struct.pack(">I", len(d)) + tag + d + struct.pack(">I", zlib.crc32(tag + d) & 0xFFFFFFFF)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)) + chunk(b"IDAT", data) + chunk(b"IEND", b"")
+
+
+def phase_worker_kill(c):
+    """A worker that is REALLY killed (SIGKILL, no clean shutdown) while it holds a job. A backlog of larger pages is queued, the worker container is killed the moment a job is observed
+    running, and the stack must recover by itself: the abandoned claim is taken back after its lease (shortened to 20 s for this phase only), every file ends recognised exactly once,
+    no half-written result or orphan file is left and the audit chain is intact. Unlike phase_crash_recovery nothing here is written by the test: the kill is the cause."""
+    import collections
+    env = dict(os.environ, CLINIXMR_JOB_LEASE_SECONDS="20")
+    p = subprocess.run(COMPOSE + ["up", "-d", "--no-deps", "worker"], capture_output=True, text=True, cwd=ROOT, env=env, timeout=300)
+    check("the worker runs with a 20 s job lease for this phase", p.returncode == 0, (p.stdout + p.stderr)[-500:])
+    for _ in range(60):
+        cid = dc("ps", "-q", "worker").stdout.strip()
+        health = subprocess.run(["docker", "inspect", "--format", "{{.State.Health.Status}}", cid], capture_output=True, text=True).stdout.strip() if cid else ""
+        if health == "healthy":
+            break
+        time.sleep(3)
+    check("the shortened lease is in effect in the worker", dc("exec", "-T", "worker", "printenv", "CLINIXMR_JOB_LEASE_SECONDS", ok=False).stdout.strip() == "20")
+    s, h, _ = c.post("/cases/new/", {"label": "SMOKE-KILL"})
+    case_id = re.search(r"/cases/([0-9a-f-]{36})/", h["Location"]).group(1)
+    url, page = "/cases/%s/documents/upload/" % case_id, "/cases/%s/documents/" % case_id
+    s, _, _ = c.upload(url, {"new_label": "K1", "new_date": "2025-05-01"}, "k_first.png", big_blank_png(3000, 2200, (255, 255, 254)), page=page)
+    enc = encounter_id(case_id, "K1")
+    total = 12
+    for i in range(1, total):
+        s, _, body = c.upload(url, {"encounter": enc}, "k_%d.png" % i, big_blank_png(3000, 2200 - i, (255, 255 - i, 254)), page=page)
+        if s != 302:
+            check("kill-test upload %d accepted" % i, False, (s, body[:200]))
+    watch = ("import time\nfrom clinixmr.processing.models import Job\nend = time.time() + 40\nseen = None\n"
+             "while time.time() < end and seen is None:\n    j = Job.objects.filter(case_id='%s', state='running').first()\n    seen = j.pk if j else None\n    time.sleep(0.05)\n"
+             "print('RUNNING', seen)\n" % case_id)
+    out = shell_py("web", watch).stdout
+    running = re.search(r"^RUNNING (\S+)$", out, re.M)
+    seen = running.group(1) if running and running.group(1) != "None" else None
+    killed = None
+    if seen:
+        killed = subprocess.run(["docker", "kill", "--signal", "KILL", dc("ps", "-q", "worker").stdout.strip()], capture_output=True, text=True)
+    check("a job was observed running and the worker container was then killed with SIGKILL", bool(seen) and killed is not None and killed.returncode == 0, (out[-300:], killed.stderr if killed else ""))
+    out = shell_py("web", "from clinixmr.processing.models import Job\nj = Job.objects.filter(case_id='%s', state='running').first()\nprint('LEFT', j.pk if j else None, j.locked_by if j else '')\n"
+                          "print('DONE', Job.objects.filter(case_id='%s', state='succeeded').count())\n" % (case_id, case_id)).stdout
+    left = re.search(r"^LEFT (\S+)", out, re.M)
+    check("the kill left a claimed job behind (the worker really died mid-job)", bool(left) and left.group(1) != "None", out)
+    time.sleep(3)
+    if dc("ps", "-q", "worker", "--status", "running", ok=False).stdout.strip() == "":
+        dc("start", "worker")                     # a restart policy would normally have done this
+    end = time.time() + 240
+    state = {}
+    while time.time() < end:
+        state = wait_idle(timeout=60)
+        if state.get("queued") == 0 and state.get("running") == 0:
+            break
+    check("after the restart the abandoned job is taken back after its lease and the queue drains", state.get("queued") == 0 and state.get("running") == 0, state)
+    out = shell_py("web", "from clinixmr.processing.models import Job\nfrom clinixmr.documents.models import Document\nfrom clinixmr.audit.models import AuditEvent\nfrom django.db.models import Count\n"
+                          "for r in Document.objects.filter(case_id='%s').values('state').annotate(n=Count('id')): print('ST', r['state'], r['n'])\n"
+                          "print('REQ', AuditEvent.objects.filter(type='job.requeued', case_id='%s').count())\n"
+                          "print('JOBS', Job.objects.filter(case_id='%s', kind='recognise').count())\n" % (case_id, case_id, case_id)).stdout
+    sts = {m.group(1): int(m.group(2)) for m in re.finditer(r"^ST (\S+) (\d+)$", out, re.M)}
+    req = re.search(r"^REQ (\d+)", out, re.M)
+    jobs_n = re.search(r"^JOBS (\d+)", out, re.M)
+    check("all %d files are recognised, none lost" % total, sts == {"recognised": total}, sts)
+    check("the killed job was requeued by the lease reclaim (audit event) and no file got a second job beyond its retry", bool(req) and int(req.group(1)) >= 1 and bool(jobs_n) and int(jobs_n.group(1)) == total, out)
+    rep = json.loads(manage("web", "verify_integrity").stdout.strip().splitlines()[-1])
+    check("after the kill the stored files, results, decisions and audit chain still agree, no orphan file", rep["ok"] and rep["problems"] == [] and rep["orphan_files"] == 0, rep)
+    dc("up", "-d", "--no-deps", "worker")          # back to the production lease
+    for _ in range(60):
+        cid = dc("ps", "-q", "worker").stdout.strip()
+        health = subprocess.run(["docker", "inspect", "--format", "{{.State.Health.Status}}", cid], capture_output=True, text=True).stdout.strip() if cid else ""
+        if health == "healthy":
+            break
+        time.sleep(3)
+    check("the worker is back on the production lease (600 s)", dc("exec", "-T", "worker", "printenv", "CLINIXMR_JOB_LEASE_SECONDS", ok=False).stdout.strip() == "600")
+
+
 def phase_asr(c):
     """EXPERIMENTAL speech recognition in the real worker container (read-only root, internal network, Landlock): real recordings through upload, queue, the isolated decoder, the verified
     model, the analysis and the finding page; the limits and the explicit non-results. Only run when the stack was started with deploy/compose.asr.yaml (SMOKE_ASR=1)."""
@@ -716,6 +799,11 @@ def phase_database():
 
 
 def phase_secrets_and_logs(secrets_dir):
+    if os.name != "nt":                    # POSIX permissions only mean something on a POSIX host (the CI runner, a Linux VM)
+        p = subprocess.run(["sh", os.path.join(ROOT, "deploy", "check_secrets.sh"), secrets_dir, "localhost"], capture_output=True, text=True, cwd=ROOT)
+        check("secret files: directory closed (0700), nothing writable or tracked by git, certificates match and are valid", p.returncode == 0, p.stdout[-600:])
+        mode = oct(os.stat(secrets_dir).st_mode & 0o777)
+        check("the secrets directory is mode 0700", mode == "0o700", mode)
     values = []
     for name in ("django_secret_key", "field_keys", "db_admin_password", "db_owner_password", "db_web_password", "db_worker_password", "backup_passphrase"):
         with open(os.path.join(secrets_dir, name)) as fh:
@@ -802,6 +890,77 @@ def phase_backup_restore(base, cafile, users, case_id, tmp):
     return c
 
 
+def phase_ops(base, cafile, backup_dir):
+    """Operations on the real stack: the off-host backup path (to a directory standing in for the remote destination: no remote host is available here), and the health monitor with its
+    alerts - healthy, then with the worker stopped (critical, alert sent with the action), then recovered (alert on recovery)."""
+    import hashlib
+    import tempfile
+    secrets_dir = os.path.join(ROOT, "deploy", "secrets")
+    pw_file = os.path.join(secrets_dir, "backup_passphrase")
+    remote = tempfile.mkdtemp(prefix="offsite-")
+    env = dict(os.environ, BACKUP_PASSPHRASE_FILE=pw_file, OFFSITE_TARGET=remote)
+    p = subprocess.run(["sh", os.path.join(ROOT, "deploy", "backup_offsite.sh"), backup_dir], env=env, capture_output=True, text=True, cwd=ROOT, timeout=900)
+    check("backup_offsite.sh: backup taken, copied off-host and the copy confirmed", p.returncode == 0 and "confirmed" in p.stdout, (p.stdout + p.stderr)[-600:])
+    copies = sorted(os.listdir(remote))
+    files = sorted(os.listdir(os.path.join(remote, copies[-1]))) if copies else []
+    check("the off-host copy holds only the encrypted files and the manifest", files == ["db.dump.gpg", "files.tar.gpg", "manifest.json"], files)
+    check("the off-host copy is private to its owner (no group or world access)", bool(copies) and all((os.stat(os.path.join(remote, copies[-1], f)).st_mode & 0o077) == 0 for f in files))
+    if copies:
+        manifest = json.load(open(os.path.join(remote, copies[-1], "manifest.json")))
+        dec = subprocess.run(["gpg", "--batch", "--quiet", "--pinentry-mode", "loopback", "--passphrase-file", pw_file, "--decrypt", os.path.join(remote, copies[-1], "db.dump.gpg")], capture_output=True)
+        check("the off-host copy decrypts with the passphrase and matches the manifest checksum", dec.returncode == 0 and hashlib.sha256(dec.stdout).hexdigest() == manifest["db_dump_sha256_plain"])
+        check("the passphrase was not copied off-host", not any("passphrase" in n for d in copies for n in os.listdir(os.path.join(remote, d))))
+    noenv = {k: v for k, v in env.items() if k != "BACKUP_PASSPHRASE_FILE"}
+    p = subprocess.run(["sh", os.path.join(ROOT, "deploy", "backup_offsite.sh"), backup_dir], env=noenv, capture_output=True, text=True, cwd=ROOT, timeout=120)
+    check("without a passphrase the off-host script refuses to run (never a plaintext copy)", p.returncode != 0 and not os.path.exists(os.path.join(remote, "plain")), (p.returncode, p.stderr[-200:]))
+    broken = dict(env, BACKUP_PASSPHRASE_FILE=os.path.join(secrets_dir, "no-such-passphrase"))
+    before_copies = sorted(os.listdir(remote))
+    p = subprocess.run(["sh", os.path.join(ROOT, "deploy", "backup_offsite.sh"), backup_dir], env=broken, capture_output=True, text=True, cwd=ROOT, timeout=300)
+    check("a failed backup is a failed off-host run: non-zero exit and nothing copied", p.returncode != 0 and sorted(os.listdir(remote)) == before_copies and "confirmed" not in p.stdout, (p.returncode, p.stderr[-200:]))
+    os.makedirs(os.path.join(backup_dir, "20000101T000000Z"), exist_ok=True)
+    pr = subprocess.run(["sh", os.path.join(ROOT, "deploy", "backup_prune.sh"), backup_dir, "14"], capture_output=True, text=True, cwd=ROOT)
+    check("pruning keeps the newest backups and removes only old ones", pr.returncode == 0 and any(d for d in os.listdir(backup_dir) if d[:1].isdigit()), pr.stdout + pr.stderr)
+
+    state = os.path.join(tempfile.mkdtemp(), "state.json")
+    alert_file = os.path.join(tempfile.mkdtemp(), "alert.txt")
+    menv = dict(os.environ, ALERT_COMMAND="cat >> %s" % alert_file)
+    host_url = base
+    mon = [sys.executable, os.path.join(ROOT, "deploy", "monitor.py"), "--url", host_url, "--cafile", cafile, "--backup-dir", backup_dir, "--offsite-marker", os.path.join(backup_dir, ".offsite_ok"),
+           "--state-file", state, "--root", ROOT, "--deep",
+           "--disk-warn", "0.999", "--disk-crit", "0.9999"]          # a shared CI runner is often fuller than a real host: the disk thresholds are covered by the unit tests
+
+    def run_monitor():
+        r = subprocess.run(mon, env=menv, capture_output=True, text=True, cwd=ROOT, timeout=300)
+        try:
+            rep = json.loads(r.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            rep = {"status": "unparsable", "checks": [], "raw": (r.stdout + r.stderr)[-600:]}
+        return r.returncode, rep, {x["check"]: x["status"] for x in rep.get("checks", [])}
+
+    code, rep, by = run_monitor()
+    check("monitor: containers, HTTPS, certificate, backup, off-host copy and integrity are ok on the healthy stack",
+          by.get("containers") == "ok" and by.get("https") == "ok" and by.get("certificate") == "ok" and by.get("backup") == "ok" and by.get("offsite") == "ok" and by.get("integrity") == "ok", rep)
+    check("monitor: the overall state of the healthy stack is not critical", code in (0, 1) and rep["status"] in ("ok", "warn"), (code, rep.get("status"), rep.get("raw")))
+    dc("stop", "worker")
+    code, rep, by = run_monitor()
+    check("monitor: with the worker stopped the state is critical (exit 2) and names the worker", code == 2 and by.get("containers") == "crit" and "worker" in json.dumps(rep), (code, by))
+    text = open(alert_file).read() if os.path.exists(alert_file) else ""
+    check("monitor: an alert was delivered with the action to take", "CRIT" in text and "worker is exited" in text and "docker compose" in text, text[-400:])
+    size = os.path.getsize(alert_file) if os.path.exists(alert_file) else 0
+    run_monitor()
+    check("monitor: a standing critical state is not re-alerted on every run", (os.path.getsize(alert_file) if os.path.exists(alert_file) else 0) == size)
+    dc("start", "worker")
+    for _ in range(40):
+        cid = dc("ps", "-q", "worker").stdout.strip()
+        if cid and subprocess.run(["docker", "inspect", "--format", "{{.State.Health.Status}}", cid], capture_output=True, text=True).stdout.strip() == "healthy":
+            break
+        time.sleep(3)
+    code, rep, by = run_monitor()
+    text = open(alert_file).read()
+    check("monitor: after the worker is back the state is no longer critical and the change is alerted", code in (0, 1) and by.get("containers") == "ok" and text.count("IMedRecon") >= 2, (code, by))
+    os.remove(os.path.join(backup_dir, ".offsite_ok")) if os.path.exists(os.path.join(backup_dir, ".offsite_ok")) else None
+
+
 def phase_rate_limit(c):
     codes = []
     for _ in range(16):
@@ -831,6 +990,7 @@ def main():
         phase_review(base, cafile, users, c, case_id)
         stress_case, stress_enc = phase_concurrent_uploads(c)
         phase_crash_recovery(c, stress_case, stress_enc)
+        phase_worker_kill(c)
         if os.environ.get("SMOKE_ASR") == "1":
             phase_asr(c)
         phase_containers()
@@ -841,6 +1001,7 @@ def main():
         if not a.skip_restore:
             os.makedirs(a.backup_dir, exist_ok=True)
             c = phase_backup_restore(base, cafile, users, case_id, a.backup_dir)
+            phase_ops(base, cafile, a.backup_dir)
         phase_rate_limit(c)
     except Exception as exc:                                    # noqa: BLE001
         import traceback
