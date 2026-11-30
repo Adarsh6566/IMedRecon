@@ -8,6 +8,19 @@ IMedRecon reads prescriptions (images, PDFs), structured history files and, expe
 across encounters and sources; and reports where they **agree, change over time, contradict each other, or cannot be established**. A reviewer then confirms, corrects or rejects each
 finding; every step is recorded in an append-only audit history. It does not diagnose, recommend treatment, prescribe or alter medication instructions.
 
+## Start here (collaborators)
+
+New to the project? Read these in order. The three **new** files are the project's hand-over material.
+
+| Read | What it gives you |
+|---|---|
+| **[PROJECT_STATUS.md](PROJECT_STATUS.md)** *(new)* | where the project stands, what is verified and what is not, a map of every folder and file, the rules you must not break, a prioritised list of what to do next, a glossary |
+| **[CONTRIBUTING.md](CONTRIBUTING.md)** *(new)* | how to work here: branches, the tests to run, dependency and documentation rules, commit and authorship rules |
+| **[interview.md](interview.md)** *(new)* | a technical study guide for explaining and defending the project: pitches, architecture, every design decision and its alternative, measured numbers, war stories, hard questions with answers |
+| [docs/DEMO.md](docs/DEMO.md) | a guided synthetic walk-through of the whole workflow |
+| [docs/platform/RUNBOOK.md](docs/platform/RUNBOOK.md) | provisioning, deployment, backups, monitoring, upgrades |
+| [docs/platform/D3_RELEASE.md](docs/platform/D3_RELEASE.md) | the verification record and the full list of known limitations |
+
 ## 1. Architecture
 
 One modular monolith plus one worker. No microservices, no message broker, no object-storage service.
