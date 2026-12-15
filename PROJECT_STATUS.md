@@ -26,6 +26,16 @@ It is two things in one repository: (1) **`src/imedrecon`**, a standard-library-
 | Experimental speech recognition | **Implemented, off by default**, review-only, validated on synthetic audio only. | `docs/benchmark/I-4_asr_validation.md`, `docs/platform/D1_END_TO_END.md` |
 | Clinical readiness | **Not claimed, not close.** | everywhere |
 
+### How much is done (judgement, not a measurement)
+
+| Scope | Done | Missing |
+|---|---|---|
+| Research-prototype software that was scoped (platform, review, audit, deployment tooling, docs) | **about 85-90%** | a real host and certificate, second-reviewer approval, export, auditor view |
+| Original research mission (STAGE0 objectives and evaluation) | **roughly half** | handwriting and Hindi/Telugu; a **calibrated** uncertainty model; GPU real-time processing; frozen benchmark; tested primary hypothesis; B1 baseline; literature audit |
+| Clinical or production use | **not a goal, not claimed** | everything |
+
+The per-objective table with estimates is in `interview.md` section 11 ("How complete is it?").
+
 ### Milestone history (newest last)
 
 | Milestone | What it delivered |
@@ -78,6 +88,7 @@ Full stack with Docker (Linux or Docker Desktop): see `README.md` section 4 and 
 | `README.md` | overview, architecture and data-flow diagrams, quick start, configuration, testing, ASR boundary, limitations |
 | **`PROJECT_STATUS.md`** (this file) | state of the project, file map, rules, next steps |
 | **`CONTRIBUTING.md`** | how to work in this repo: branches, tests, commit and authorship rules, frozen areas |
+| **`UNDERSTANDING_THE_PROJECT.md`** | a plain-language tour for complete newcomers: the problem, the restaurant analogy, glossary, repo map, the 11-step journey of one file with real function names, how the intelligence works, security, how to run it, exercises, a 7-day plan; **complements `interview.md`** (understand vs defend) |
 | **`interview.md`** | a complete technical study guide for defending the project: pitches, architecture, every design decision and its alternative, numbers, war stories, hard questions |
 | `docs/DEMO.md` | step-by-step synthetic demonstration (users, case, uploads, findings, review, activity, optional speech) |
 | `docs/platform/RUNBOOK.md` | host provisioning, deployment, backups, off-host copy, monitoring and alerts, upgrades, recovery |

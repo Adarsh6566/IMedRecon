@@ -16,6 +16,7 @@ New to the project? Read these in order. The three **new** files are the project
 |---|---|
 | **[PROJECT_STATUS.md](PROJECT_STATUS.md)** *(new)* | where the project stands, what is verified and what is not, a map of every folder and file, the rules you must not break, a prioritised list of what to do next, a glossary |
 | **[CONTRIBUTING.md](CONTRIBUTING.md)** *(new)* | how to work here: branches, the tests to run, dependency and documentation rules, commit and authorship rules |
+| **[UNDERSTANDING_THE_PROJECT.md](UNDERSTANDING_THE_PROJECT.md)** *(new)* | a guided tour for complete newcomers: the problem in plain language, a glossary, a map of the repository, the step-by-step journey of one uploaded file through the real code, how to run and test it, exercises and a 7-day learning plan |
 | **[interview.md](interview.md)** *(new)* | a technical study guide for explaining and defending the project: pitches, architecture, every design decision and its alternative, measured numbers, war stories, hard questions with answers |
 | [docs/DEMO.md](docs/DEMO.md) | a guided synthetic walk-through of the whole workflow |
 | [docs/platform/RUNBOOK.md](docs/platform/RUNBOOK.md) | provisioning, deployment, backups, monitoring, upgrades |

@@ -4,7 +4,7 @@ A study guide for defending this project in any technical interview: ML/NLP, bac
 Everything here is **true to what was built and measured**, with the number and where it comes from. Where something was **not** done, the guide says so: an honest "not built, here is
 why and what I would do" beats a confident guess, and this project gives you plenty of real material for it.
 
-**Up to date with:** release `2baa538` (2026-11-30). Companion files: `PROJECT_STATUS.md` (state, file map), `README.md` (architecture), `docs/platform/*`, `docs/benchmark/*`.
+**Up to date with:** release `2baa538` plus the documentation commits after it (reviewed 2026-12-15). Companion files: **[`UNDERSTANDING_THE_PROJECT.md`](UNDERSTANDING_THE_PROJECT.md)** (a plain-language tour for newcomers: read it first if the project is new to you), [`PROJECT_STATUS.md`](PROJECT_STATUS.md) (state, rules, next steps), `README.md` (architecture), `docs/platform/*`, `docs/benchmark/*`.
 
 ---
 
@@ -354,6 +354,23 @@ The single PostgreSQL queue/audit advisory lock (serialised audit writes) and si
 **Q: Why does the UI show "next step"?**
 Case-level `next_step()` turns queue/run/review state into one sentence ("3 files could not be read: open Processing…"), so coordinators don't need to understand the pipeline. Empty states say what to do.
 
+**Q: How complete is it? (give a straight answer)**
+Two honest numbers, both my judgement from a checklist, not a measurement. **The research-prototype software that was scoped (platform, review, audit, deployment tooling, documentation): about 85 to 90% done**; what is missing is a real host, second-reviewer approval and export. **The original research mission (STAGE0 objectives and hypothesis): roughly half**:
+
+| STAGE0 objective | State | My estimate |
+|---|---|---|
+| 1. Extract events from printed/handwritten prescriptions, dictations (incl. Hindi/Telugu), history | printed prescriptions, PDFs, history files and English dictation (experimental) work on synthetic data; handwriting and Hindi/Telugu are not supported | ~50% |
+| 2. Align across modalities with traceable evidence | done: evidence on every statement, timeline across encounters | ~85% |
+| 3. Distinguish recognition errors from contradictions, temporal changes, duplicates | rule-based reconciliation implemented and measured on synthetic data only | ~70% |
+| 4. Calibrated field-level uncertainty and prioritised verification | prioritisation by flags, unresolved items, review queue and speech marking exists; a **calibrated** model does not (ECE was only measured for ASR) | ~20% |
+| 5. Real-time multimodal processing on one 8 GB GPU | not done; everything runs on CPU, GPU never used | ~5% |
+| Evaluation: frozen benchmark, tested primary hypothesis, B1 baseline, literature audit | benchmark is a draft, nothing frozen, hypothesis untested, B1 not built, literature audit not started | ~35% |
+
+Clinical use is not a goal and is not claimed. If pushed for one number: *"The engineering is nearly there; the science is about half there, and I can tell you exactly which half is missing."*
+
+**Q: Why does the analysis wait, and how do you avoid a stale or duplicate result?**
+`runner._analyse` first locks the case row and checks whether any file is still unsettled; if so it ends as `deferred` (a partial answer would look final) and each finishing file queues a new analysis. It hashes the inputs (`inputs_hash`) and skips if a run with that hash exists. After computing, it re-gathers the inputs **under the lock** and, if they changed meanwhile, ends as `inputs_changed` and queues another analysis rather than publishing an out-of-date run. A unique constraint plus `IntegrityError` handling covers two workers writing the same run. Result: runs are immutable, numbered per case, and never reflect a half-read case.
+
 **Q: What did you get wrong?**
 (1) The v0.2 statistical bound (withdrawn after simulation). (2) Assuming dead-simple upload code was safe (500s from lock ordering). (3) A pipe masked a failing backup's exit status in the off-host script, found while testing it. (4) My heredoc edit injected a NUL byte into a Python file once (fixed, learned to use file tools). Each is in the record.
 
@@ -383,7 +400,8 @@ Real host deployment and restore drill; validate on authorised de-identified rea
 | Images | web ≈ 293 MB, worker ≈ 518 MB, proxy ≈ 70 MB, db ≈ 631 MB, worker-asr ≈ 2.0 GB |
 | Backup retention (local) | 14 days, newest two always kept |
 | Monitor thresholds | cert warn 21 d / crit 7 d; backup warn 26 h / crit 50 h; disk warn 80% / crit 90% |
-| Repo | 86 commits, all authored by Adarsh6566 |
+| Repo | every commit authored and committed by Adarsh6566; no AI co-author lines |
+| Completion (judgement) | scoped platform ~85-90%; research mission ~half (objective table in §11) |
 
 ---
 
@@ -432,3 +450,17 @@ If you hesitate on any, re-read the section and say it again out loud.
 * **Trade-offs:** modular monolith vs services; rules vs models; explicit failure vs best guess.
 * **Verification mindset:** tests that go around the application layer (raw SQL), mutation checks, a smoke test that kills the worker for real, clean-clone release check.
 * **Collaboration:** `PROJECT_STATUS.md`, `CONTRIBUTING.md`, runbook, demo: written so someone else can continue without me.
+
+---
+
+## 16. The documentation set and how this guide fits it
+
+You now have two companion hand-over documents and one status document. Use them as a pair:
+
+| Need | Open |
+|---|---|
+| "I have never seen this project: what is it, where is everything, what happens to a file?" | [`UNDERSTANDING_THE_PROJECT.md`](UNDERSTANDING_THE_PROJECT.md) |
+| "I must explain, defend and be questioned on it" | this file |
+| "What is verified, what are the rules, what do I do next?" | [`PROJECT_STATUS.md`](PROJECT_STATUS.md) |
+
+Suggested sequence for an interview: read `UNDERSTANDING_THE_PROJECT.md` once (concepts and the 11-step journey of a file), then this file §0, §11, §12, §13, then rehearse §14. Each section of the guide names the matching section here, and §15 of the guide is a topic-by-topic cross-reference. If the two ever disagree with `PROJECT_STATUS.md` or the code, **the code and `PROJECT_STATUS.md` win**: fix the guides.

@@ -1,6 +1,6 @@
 # Contributing to IMedRecon
 
-Read [PROJECT_STATUS.md](PROJECT_STATUS.md) first (state, file map, rules, next steps). This file is the working agreement.
+New here? Read [UNDERSTANDING_THE_PROJECT.md](UNDERSTANDING_THE_PROJECT.md) first, then [PROJECT_STATUS.md](PROJECT_STATUS.md) (state, file map, rules, next steps). This file is the working agreement.
 
 ## Ground rules
 * Research prototype; **synthetic or de-identified data only**; no clinical or production-readiness claims.
